@@ -21,6 +21,7 @@ from pathlib import Path
 import license_gate
 
 REPOS_DIR_NAME = "repos"
+FETCH_BATCH = 2000                 # blob ids per `git fetch --stdin` call
 
 
 class CorpusError(RuntimeError):
@@ -108,10 +109,23 @@ def fetch_repo(url: str, sha: str, dest: Path, subpaths: list[str], file_types: 
         _git(dest, "cat-file", "-e", f"{sha}^{{commit}}")
     except CorpusError:
         _git(dest, "fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", sha)
-    listing = _git(dest, "ls-tree", "-r", "--name-only", "-z", sha).stdout.decode("utf-8", "replace")
-    selected = select_files([p for p in listing.split("\0") if p], subpaths, file_types)
+    listing = _git(dest, "ls-tree", "-r", "-z", sha).stdout.decode("utf-8", "replace")
+    oids: dict[str, str] = {}                                   # path -> blob id
+    for rec in listing.split("\0"):
+        meta, tab, path = rec.partition("\t")
+        parts = meta.split()
+        if tab and len(parts) == 3 and parts[1] == "blob":
+            oids[path] = parts[2]
+    selected = select_files(list(oids), subpaths, file_types)
     missing = [p for p in selected if not (dest / p).is_file()]
     if missing:
+        # Fetch the needed blobs explicitly instead of relying on git's lazy (promisor) fetch during restore: explicit
+        # fetches report their own errors and behave the same on every platform (lazy fetch failed silently on Windows).
+        wanted = sorted({oids[p] for p in missing})
+        for i in range(0, len(wanted), FETCH_BATCH):
+            batch = "\n".join(wanted[i:i + FETCH_BATCH]).encode("ascii") + b"\n"
+            _git(dest, "fetch", "-q", "--no-tags", "--no-write-fetch-head", "--recurse-submodules=no",
+                 "--filter=blob:none", "--stdin", "origin", input=batch)
         spec = "\0".join(missing).encode("utf-8") + b"\0"
         _git(dest, "restore", f"--source={sha}", "--worktree", "--pathspec-from-file=-", "--pathspec-file-nul", input=spec)
     (dest / ".corpus-ref").write_text(sha)
