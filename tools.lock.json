@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "comment": "Pinned versions and checksums of everything install.py downloads. Change a pin only together with its checksum.",
+  "minimum": {"python": "3.10", "node": "18", "java": "11"},
+  "antlr": {
+    "version": "4.13.2",
+    "url": "https://repo1.maven.org/maven2/org/antlr/antlr4/4.13.2/antlr4-4.13.2-complete.jar",
+    "file": "antlr4-4.13.2-complete.jar",
+    "size": 2140045,
+    "sha256": "eae2dfa119a64327444672aff63e9ec35a20180dc5b8090b7a6ab85125df4d76",
+    "sha1_maven": "7df86c341abb175a0f4b76a7845074cc45f82ff8",
+    "python_runtime": "antlr4-python3-runtime==4.13.2",
+    "license": "BSD-3-Clause"
+  },
+  "codegraph": {
+    "version": "1.6.2",
+    "directory": "tools/node",
+    "license": "MIT",
+    "note": "Exact version and integrity hashes live in tools/node/package.json and package-lock.json; installed with `npm ci --ignore-scripts`."
+  }
+}

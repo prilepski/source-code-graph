@@ -13,3 +13,8 @@ venv/
 
 # Test corpora cache (license verdicts, fetched third-party repos): never commit third-party code
 tests/corpora/.cache/
+
+# Installer output: downloaded and installed third-party tools (pins and lockfiles are committed)
+tools/antlr/
+tools/node/node_modules/
+build/

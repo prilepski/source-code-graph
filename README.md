@@ -9,6 +9,28 @@ Design and plan: [designs/legacy-code-graph-design-and-plan.md](designs/legacy-c
 - Phase 1 (foundations): complete. `legacy-graph build` classifies files, runs adapters, merges and validates their output and loads it into
   one SQLite database with reports and a manifest. No real adapters yet; Phase 2 (project/build graph) is next.
 
+## Install
+
+```
+./install.sh                          # macOS / Linux
+powershell -ExecutionPolicy Bypass -File .\install.ps1      # Windows
+```
+
+The script checks for Python 3.10+, offers to install it with your package manager (Homebrew, apt, dnf, zypper, pacman, apk, or winget)
+if it is missing, and then runs `install.py`, which creates `.venv` and installs `legacy-graph` with its development and test
+dependencies. Nothing system-wide is installed without asking (`--yes` / `-Yes` answers yes for unattended use).
+
+| Option (`install.sh` / `install.ps1`) | Effect |
+|---|---|
+| `--check` / `-Check` | Report what is present and what is missing; change nothing. |
+| `--runtime-only` / `-RuntimeOnly` | Install only what `legacy-graph build` needs. |
+| `--with-codegraph` / `-WithCodegraph` | Also install codegraph 1.6.2 (needs Node.js 18+; the script can install it). Installed with `npm ci --ignore-scripts` from a lockfile with integrity hashes. |
+| `--with-antlr` / `-WithAntlr` | Also install ANTLR 4.13.2 and its Python runtime (needs Java 11+; the script can install it). The jar is downloaded from Maven Central and checked against a pinned SHA-256 before use. |
+| `--dry-run` / `-DryRun` | Print the steps without running them. |
+
+`python install.py` can also be run directly (it needs Python 3.10+ and uses only the standard library); versions and checksums are
+pinned in `tools.lock.json`. Nothing downloaded is executed during installation.
+
 ## Use
 
 ```

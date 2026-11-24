@@ -1,0 +1,8 @@
+{
+  "name": "legacy-graph-tools",
+  "private": true,
+  "description": "Third-party Node tools used by legacy-graph adapters, pinned to exact versions (see ../tools.lock.json)",
+  "dependencies": {
+    "@colbymchenry/codegraph": "1.6.2"
+  }
+}
