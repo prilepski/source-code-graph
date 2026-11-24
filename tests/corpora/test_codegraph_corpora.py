@@ -15,9 +15,13 @@ from legacy_graph import config, orchestrator
 pytestmark = pytest.mark.codegraph
 
 
+NEEDED = ("csharp_dotnet", "vbnet", "javascript")         # the three file sets of Dnn.Platform this adapter reads; the tree is shared and additive
+
+
 @pytest.fixture(scope="module")
 def dnn(tmp_path_factory):
-    c = fetch.fetch_technology("csharp_dotnet")
+    for tech in NEEDED:                                    # a clean checkout has only what was fetched: never rely on an earlier test
+        c = fetch.fetch_technology(tech)
     tmp = tmp_path_factory.mktemp("cg-dnn")
     cfg = tmp / "config.json"
     cfg.write_text(json.dumps({"version": 1, "output": {"dir": str(tmp / "out"), "keep_intermediate": True},

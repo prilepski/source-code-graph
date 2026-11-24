@@ -99,7 +99,8 @@ def run() -> dict:
     import fetch
     from legacy_graph import config, orchestrator
     from legacy_graph.jsonl import read_jsonl
-    corpus = fetch.fetch_technology("csharp_dotnet")
+    for tech in ("csharp_dotnet", "vbnet", "javascript"):                # the C#, VB.NET and JavaScript files of the same repository (additive)
+        corpus = fetch.fetch_technology(tech)
     gold = load_gold()
     assert corpus.ref == gold["ref"], "the corpus is not at the commit the gold set was labelled on"
     with tempfile.TemporaryDirectory() as d:
