@@ -18,6 +18,10 @@ ADAPTER_PLACEHOLDERS = {"repo_name", "repo_path", "out_dir", "work_dir", "scope"
 BUILTIN_ADAPTERS = {
     "project-build": ["-I", "-m", "legacy_graph.adapters.project_build", "--repo-name", "{repo_name}", "--repo-path", "{repo_path}",
                       "--out", "{out_dir}", "--files-from", "{work_dir}/classify/{repo_name}/nodes.jsonl"],
+    # needs codegraph (python install.py --with-codegraph) and, for assembly names and cross-project checks, the project-build adapter first
+    "codegraph": ["-I", "-m", "legacy_graph.adapters.codegraph", "--repo-name", "{repo_name}", "--repo-path", "{repo_path}",
+                  "--out", "{out_dir}", "--files-from", "{work_dir}/classify/{repo_name}/nodes.jsonl",
+                  "--projects-from", "{work_dir}/adapters/project-build/{repo_name}"],
     "tsql": ["-I", "-m", "legacy_graph.adapters.tsql", "--repo-name", "{repo_name}", "--repo-path", "{repo_path}",
              "--out", "{out_dir}", "--files-from", "{work_dir}/classify/{repo_name}/nodes.jsonl",
              "--cache-dir", "{work_dir}/cache/tsql"],

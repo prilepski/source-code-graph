@@ -1,0 +1,1081 @@
+{
+ "version": 1,
+ "corpus": "csharp_dotnet (Dnn.Platform, C# and VB.NET)",
+ "ref": "d6c3af4d78c2a064913bfd72f0bac4a992997e3a",
+ "configuration": "project-build + codegraph adapters, default settings",
+ "adjudicator": "Claude (AI assistant), 2026-11-25. Not reviewed by a human yet: see tests/codegraph-eval/gold/README.md",
+ "precision": {
+  "population": {
+   "A cs calls": 25697,
+   "B cs calls, no project reference": 342,
+   "F heuristic interface dispatch": 5058,
+   "C vb calls": 385,
+   "E js calls by name": 4860,
+   "D js calls via import": 155,
+   "I implements": 687,
+   "H inherits": 1217,
+   "G instantiates": 4825,
+   "J uses type": 20993
+  },
+  "sample": [
+   {
+    "from": "dotnet:dnn.editbar.ui:Dnn.EditBar.UI.Controllers.ContentEditorManager.ProxyPage.ProxyPage(IPortalController,IApplicationStatusInfo,IHostSettings,IUserController,IHostSettingsService,Page)",
+    "rel": "CALLS",
+    "to": "dotnet:dnn.editbar.ui:Dnn.EditBar.UI.Controllers.ContentEditorManager.ProxyPage.CopyProperty(Page,string)",
+    "stratum": "A cs calls",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke.tests.core:DotNetNuke.Tests.Core.Services.Mobile.RedirectionControllerTests.RedirectionController_PurgeInvalidRedirections_DoPurgeRuleForDeletedSource()",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke:DotNetNuke.Services.Mobile.RedirectionController.GetRedirectionsByPortal(int)",
+    "stratum": "A cs calls",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke:DotNetNuke.Collections.Internal.SharedDictionary.GetEnumerator()",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke:DotNetNuke.Collections.Internal.SharedDictionary.IEnumerable_GetEnumerator()",
+    "stratum": "A cs calls",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke:DotNetNuke.Entities.Tabs.TabVersions.TabVersionBuilder.GetCurrentVersion(int,bool)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke:DotNetNuke.Entities.Tabs.TabVersions.ITabVersionController.GetTabVersions(int,bool)",
+    "stratum": "A cs calls",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke.tests.content:DotNetNuke.Tests.Content.ContentControllerTests.ContentController_GetContentItemsByContentType_Invalid_Id_Returns_No_Elements()",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke.tests.content:DotNetNuke.Tests.Content.Mocks.MockHelper.CreateEmptyContentItemReader()",
+    "stratum": "A cs calls",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dnn.personabar.extensions:Dnn.PersonaBar.Extensions.Components.BulkInstall.WebAPI.BulkInstallSessionController.Summary(string)",
+    "rel": "CALLS",
+    "to": "dotnet:dnn.personabar.extensions:Dnn.PersonaBar.Extensions.Components.BulkInstall.Deployment.Summary()",
+    "stratum": "A cs calls",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke:DotNetNuke.Entities.Modules.ModuleController.UpdateTabModuleOrder(int)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke:DotNetNuke.Common.Utilities.CBO.CloseDataReader(IDataReader,bool)",
+    "stratum": "A cs calls",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke.web:DotNetNuke.Web.UI.RibbonBarManager.SaveTabInfoObject(IBusinessControllerProvider,IPermissionDefinitionService,TabInfo,TabInfo,TabRelativeLocation,string)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke:DotNetNuke.Services.Exceptions.Exceptions.LogException(ModuleLoadException)",
+    "stratum": "A cs calls",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke.log4net:log4net.Util.OptionConverter.ConvertTypeTo(object,Type)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke.log4net:log4net.Util.TypeConverters.ConverterRegistry.GetConvertTo(Type,Type)",
+    "stratum": "A cs calls",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke:DotNetNuke.Services.GeneratedImage.FilterTransform.ImageResizeTransform.ProcessImage(Image)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke:DotNetNuke.Services.GeneratedImage.FilterTransform.ImageResizeTransform.CropImage(Image,int,int)",
+    "stratum": "A cs calls",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke:DotNetNuke.Common.Utils.NetworkUtils.Network2IpRange(string,uint,uint)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke:DotNetNuke.Common.Utils.NetworkUtils.IP2Int(string)",
+    "stratum": "A cs calls",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke:DotNetNuke.UI.Skins.Pane.LoadModuleContainer(ModuleInfo)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke:DotNetNuke.Security.Permissions.DesktopModulePermissionCollection.ToString(string)",
+    "stratum": "A cs calls",
+    "label": "FP",
+    "note": "int.ToString resolved to an unrelated ToString"
+   },
+   {
+    "from": "dotnet:dnn.personabar.ui:Dnn.PersonaBar.UI.Services.LocalizationController.GetTable(string)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke:DotNetNuke.Services.Exceptions.Exceptions.LogException(ModuleLoadException)",
+    "stratum": "A cs calls",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke.tests.core:DotNetNuke.Tests.Core.FriendlyUrlControllerTests.ConvertRussianDiacritics()",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke.tests.core:DotNetNuke.Tests.Core.FriendlyUrlControllerTests.CreateFriendlyUrlOptions(string,string,bool,string,string,string,bool,Dictionary<string,string>,PageExtensionUsageType,string)",
+    "stratum": "A cs calls",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke:DotNetNuke.Security.Permissions.TabPermissionController.CanViewPage()",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke:DotNetNuke.Security.Permissions.TabPermissionController.CanViewPage(TabInfo)",
+    "stratum": "A cs calls",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke:DotNetNuke.Collections.Internal.NaiveLockingList.Remove(T)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke:DotNetNuke.Collections.Internal.SharedList.Remove(T)",
+    "stratum": "A cs calls",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke:DotNetNuke.Services.Upgrade.Upgrade.IsNETFrameworkCurrent(string)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke:DotNetNuke.Common.Utilities.Config.Load()",
+    "stratum": "A cs calls",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dnn.personabar.extensions:Dnn.PersonaBar.Pages.Components.PagesControllerImpl.ValidatePageUrlSettings(PortalSettings,PageSettings,TabInfo,string,string)",
+    "rel": "CALLS",
+    "to": "dotnet:dnn.personabar.extensions:Dnn.PersonaBar.Pages.Components.IFriendlyUrlWrapper.CleanNameForUrl(string,FriendlyUrlOptions,bool)",
+    "stratum": "A cs calls",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke:DotNetNuke.Security.Permissions.AdvancedPermissionProvider.GetFolderPermissionsCollectionByFolder(int,string)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke:DotNetNuke.Security.Permissions.AdvancedPermissionProvider.GetFolderPath(List<FolderPermissionInfo>)",
+    "stratum": "A cs calls",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke:DotNetNuke.Services.Assets.AssetManager.RenameFolder(int,string)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke:DotNetNuke.Services.Assets.AssetManager.HasPermission(IFolderInfo,string)",
+    "stratum": "A cs calls",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke:DotNetNuke.UI.Containers.ActionManager.ProcessAction(ModuleAction)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke:DotNetNuke.UI.Containers.ActionManager.DoAction(ModuleAction)",
+    "stratum": "A cs calls",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke.tests.core:DotNetNuke.Tests.Core.Security.Roles.RoleGroupInfoTests.ReadXml_WithNoRoles_ReadsZeroRoles()",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke.tests.core:DotNetNuke.Tests.Core.Security.Roles.RoleGroupInfoTests.ReadXml(string)",
+    "stratum": "A cs calls",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke:DotNetNuke.UI.WebControls.DateTimeEditControl.CreateChildControls()",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke.web:DotNetNuke.Web.UI.WebControls.DnnFormItemBase.CreateChildControls()",
+    "stratum": "B cs calls, no project reference",
+    "label": "FP",
+    "note": "no project reference: resolved by name to an unrelated method"
+   },
+   {
+    "from": "dotnet:dnn.personabar.extensions:Dnn.PersonaBar.Connectors.Services.ConnectorsController.SaveConnection(object)",
+    "rel": "CALLS",
+    "to": "dotnet:dnn.azureconnector:Dnn.AzureConnector.Components.AzureConnector.SaveConfig(int,IDictionary<string,string>,bool,string)",
+    "stratum": "B cs calls, no project reference",
+    "label": "FP",
+    "note": "no project reference: resolved by name to an unrelated method"
+   },
+   {
+    "from": "dotnet:dnn.authservices.jwt:Dnn.AuthServices.Jwt.Components.Common.Controllers.JwtController.LoginUser(HttpRequestMessage,LoginData)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke.bulkinstall.deployclient:DotNetNuke.BulkInstall.DeployClient.ILogger.LogTrace(LogLevel,string)",
+    "stratum": "B cs calls, no project reference",
+    "label": "FP",
+    "note": "no project reference: resolved by name to an unrelated method"
+   },
+   {
+    "from": "dotnet:dotnetnuke:DotNetNuke.UI.WebControls.CollectionEditorInfoAdapter.UpdateValue(PropertyEditorEventArgs)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke.web.mvc:DotNetNuke.Web.Mvc.Common.PropertyHelper.GetValue(object)",
+    "stratum": "B cs calls, no project reference",
+    "label": "FP",
+    "note": "no project reference: resolved by name to an unrelated method"
+   },
+   {
+    "from": "dotnet:dotnetnuke.tests.data:DotNetNuke.Tests.Data.RepositoryBaseTests.RepositoryBase_Get_Calls_GetAllInternal_If_Cacheable_And_Cache_Expired()",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke.tests.core:DotNetNuke.Tests.Core.Providers.Folder.FileDeletionControllerTests.Setup()",
+    "stratum": "B cs calls, no project reference",
+    "label": "FP",
+    "note": "no project reference: resolved by name to an unrelated method"
+   },
+   {
+    "from": "dotnet:dotnetnuke:DotNetNuke.UI.WebControls.PropertyEditorControl.DataBind()",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke.web:DotNetNuke.Web.UI.WebControls.DnnGenericHiddenField.TrackViewState()",
+    "stratum": "B cs calls, no project reference",
+    "label": "FP",
+    "note": "no project reference: resolved by name to an unrelated method"
+   },
+   {
+    "from": "dotnet:dotnetnuke:DotNetNuke.UI.UserControls.Address.OnLoad(EventArgs)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke.web:DotNetNuke.Web.Mvp.ModulePresenterBase.OnLoad()",
+    "stratum": "B cs calls, no project reference",
+    "label": "FP",
+    "note": "no project reference: resolved by name to an unrelated method"
+   },
+   {
+    "from": "dotnet:dotnetnuke.log4net:log4net.Util.ILogExtensions.InfoExt(ILog,Func<object>,Exception)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke.instrumentation:DotNetNuke.Instrumentation.ILog.Info(object,Exception)",
+    "stratum": "B cs calls, no project reference",
+    "label": "FP",
+    "note": "no project reference: resolved by name to an unrelated method"
+   },
+   {
+    "from": "dotnet:dotnetnuke:DotNetNuke.UI.WebControls.CommandButton.OnPreRender(EventArgs)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke.web.razor:DotNetNuke.Web.Razor.RazorModuleBase.OnPreRender(EventArgs)",
+    "stratum": "B cs calls, no project reference",
+    "label": "FP",
+    "note": "no project reference: resolved by name to an unrelated method"
+   },
+   {
+    "from": "dotnet:dotnetnuke.bulkinstall.deployclient:DotNetNuke.BulkInstall.DeployClient.PackageFileSource.GetPackageFiles(string,SearchOption)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke:DotNetNuke.Services.FileSystem.Internal.IDirectory.GetFiles(string,string,SearchOption)",
+    "stratum": "B cs calls, no project reference",
+    "label": "FP",
+    "note": "no project reference: resolved by name to an unrelated method"
+   },
+   {
+    "from": "dotnet:dotnetnuke.siteexportimport.library:Dnn.ExportImport.Repository.ExportImportRepository.UpdateItem(T)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke.web.ddrmenu:DotNetNuke.Web.DDRMenu.MenuNode.FindById(int)",
+    "stratum": "B cs calls, no project reference",
+    "label": "FP",
+    "note": "no project reference: resolved by name to an unrelated method"
+   },
+   {
+    "from": "dotnet:dotnetnuke.tests.data:DotNetNuke.Tests.Data.RepositoryBaseTests.RepositoryBase_GetPage_Does_Not_Call_GetAllByPageInternal_If_Cacheable_And_Cache_Valid()",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke.tests.core:DotNetNuke.Tests.Core.Providers.Folder.FileDeletionControllerTests.Setup()",
+    "stratum": "B cs calls, no project reference",
+    "label": "FP",
+    "note": "no project reference: resolved by name to an unrelated method"
+   },
+   {
+    "from": "dotnet:dotnetnuke:DotNetNuke.Entities.Content.Workflow.Repositories.WorkflowRepository.UpdateWorkflow(Entities.Workflow)",
+    "rel": "CALLS",
+    "to": "dotnet:dnn.editbar.ui:Dnn.EditBar.UI.Items.WorkflowBaseMenuItem.Workflow",
+    "stratum": "B cs calls, no project reference",
+    "label": "FP",
+    "note": "no project reference: resolved by name to an unrelated method"
+   },
+   {
+    "from": "file:dnn/Build/Tasks/SetPackageVersions.cs",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke:DotNetNuke.Common.Utilities.FileExtensionWhitelist.ToString()",
+    "stratum": "B cs calls, no project reference",
+    "label": "FP",
+    "note": "no project reference: resolved by name to an unrelated method"
+   },
+   {
+    "from": "dotnet:dotnetnuke.web.client.resourcemanager:DotNetNuke.Web.Client.ResourceManager.ClientResourceController.RenderDependencies(ResourceType,string,string)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke.web:DotNetNuke.Web.UI.WebControls.Internal.DnnCheckBoxList.Select(string,bool)",
+    "stratum": "B cs calls, no project reference",
+    "label": "FP",
+    "note": "no project reference: resolved by name to an unrelated method"
+   },
+   {
+    "from": "dotnet:dotnetnuke.web.ddrmenu:DotNetNuke.Web.DDRMenu.Actions.OnLoad(EventArgs)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke.web:DotNetNuke.Web.Mvp.ModulePresenterBase.OnLoad()",
+    "stratum": "B cs calls, no project reference",
+    "label": "FP",
+    "note": "no project reference: resolved by name to an unrelated method"
+   },
+   {
+    "from": "dotnet:dotnetnuke.web.mvc:DotNetNuke.Web.Mvc.DnnMvcDependencyResolver.GetService(Type)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke.web:DotNetNuke.Web.Common.LazyServiceProvider.GetService(Type)",
+    "stratum": "B cs calls, no project reference",
+    "label": "FP",
+    "note": "no project reference: resolved by name to an unrelated method"
+   },
+   {
+    "from": "dotnet:dotnetnuke.tests.data:DotNetNuke.Tests.Data.RepositoryBaseTests.RepositoryBase_GetById_Checks_Cache_If_Cacheable()",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke.tests.core:DotNetNuke.Tests.Core.Providers.Folder.FileDeletionControllerTests.Setup()",
+    "stratum": "B cs calls, no project reference",
+    "label": "FP",
+    "note": "no project reference: resolved by name to an unrelated method"
+   },
+   {
+    "from": "dotnet:dotnetnuke:DotNetNuke.UI.UserControls.TextEditor.OnLoad(EventArgs)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke.web:DotNetNuke.Web.Mvp.ModulePresenterBase.OnLoad()",
+    "stratum": "B cs calls, no project reference",
+    "label": "FP",
+    "note": "no project reference: resolved by name to an unrelated method"
+   },
+   {
+    "from": "dotnet:dnn.authservices.jwt:Dnn.AuthServices.Jwt.Auth.JwtAuthMessageHandler.TryToAuthenticate(HttpRequestMessage)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke.bulkinstall.deployclient:DotNetNuke.BulkInstall.DeployClient.ILogger.LogTrace(LogLevel,string)",
+    "stratum": "B cs calls, no project reference",
+    "label": "FP",
+    "note": "no project reference: resolved by name to an unrelated method"
+   },
+   {
+    "from": "dotnet:dotnetnuke.webutility:DotNetNuke.UI.Utilities.Reflection.InvokeMethod(Type,String,Object,Object())",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke.webutility:DotNetNuke.UI.Utilities.Reflection.ParamsSameType(ParameterInfo(),Object())",
+    "stratum": "C vb calls",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke.webcontrols:DotNetNuke.UI.WebControls.MenuNodeWriter.Render(HtmlTextWriter)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke.webcontrols:DotNetNuke.UI.WebControls.DNNMenu.SelectedMenuNodes",
+    "stratum": "C vb calls",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke.webutility:DotNetNuke.UI.Utilities.ClientAPI.RegisterStartUpScript(Page,String,String)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke.webutility:DotNetNuke.UI.Utilities.MSAJAX.RegisterStartupScript(Page,String,String)",
+    "stratum": "C vb calls",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke.webutility:DotNetNuke.UI.Utilities.ClientAPI.RegisterDNNVariableControl(System.Web.UI.Control)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke.webutility:DotNetNuke.UI.Utilities.ClientAPI.FindForm(Control)",
+    "stratum": "C vb calls",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke.webutility:DotNetNuke.UI.Utilities.MSAJAX.SetScriptManagerProperty(Page,String,Object())",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke.webutility:DotNetNuke.UI.Utilities.MSAJAX.IsInstalled",
+    "stratum": "C vb calls",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke.webcontrols:DotNetNuke.UI.WebControls.TreeNodeWriter.RenderNodeText(HtmlTextWriter)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke.webutility:DotNetNuke.UI.Utilities.ClientAPI.GetPostBackClientHyperlink(Control,String)",
+    "stratum": "C vb calls",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke.webcontrols:DotNetNuke.UI.WebControls.TreeNode.Click()",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke.webcontrols:DotNetNuke.UI.WebControls.DnnTree.OnNodeClick(DNNTreeNodeClickEventArgs)",
+    "stratum": "C vb calls",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke.webcontrols:DotNetNuke.UI.WebControls.WebControls.RegisterClientScriptBlock(Page,String,DotNetNuke.Web.Client.FileOrder.Js)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke.web.client:DotNetNuke.Web.Client.ClientResourceManagement.ClientResourceManager.RegisterScript(Page,string)",
+    "stratum": "C vb calls",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke.webcontrols:DotNetNuke.UI.WebControls.DNNNodeCollection.RemoveAt(Integer)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke.webcontrols:DotNetNuke.UI.WebControls.DNNNodeCollection.Remove(Integer)",
+    "stratum": "C vb calls",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke.webutility:DotNetNuke.UI.Utilities.MSAJAX.RegisterClientScript(Page,String)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke.webutility:DotNetNuke.UI.Utilities.MSAJAX.IsInstalled",
+    "stratum": "C vb calls",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke.webcontrols:DotNetNuke.UI.WebControls.TreeNodeWriter.RenderSpacer(HtmlTextWriter,Integer)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke.webcontrols:DotNetNuke.UI.WebControls.HTMLElementCollection.ToString()",
+    "stratum": "C vb calls",
+    "label": "FP",
+    "note": "Width.ToString resolved to an unrelated ToString"
+   },
+   {
+    "from": "dotnet:dotnetnuke.webcontrols:DotNetNuke.UI.WebControls.DNNTabStrip.LoadPostedVars()",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke.webutility:DotNetNuke.UI.Utilities.ClientAPI.GetClientVariable(Page,String)",
+    "stratum": "C vb calls",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke.webcontrols:DotNetNuke.UI.WebControls.DNNTreeUpLevelWriter.MarshalledProperties()",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke.webutility:DotNetNuke.UI.Utilities.ClientAPI.BrowserSupportsFunctionality(ClientFunctionality)",
+    "stratum": "C vb calls",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke.webcontrols:DotNetNuke.UI.WebControls.TreeNodeWriter.RenderContents(HtmlTextWriter)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke.webcontrols:DotNetNuke.UI.WebControls.TreeNodeWriter.RenderNodeIcon(HtmlTextWriter)",
+    "stratum": "C vb calls",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "js:dnn/Dnn.AdminExperience/ClientSide/Servers.Web/src/actions/serversTab.js:loadServers",
+    "rel": "CALLS",
+    "to": "js:dnn/Dnn.AdminExperience/ClientSide/Servers.Web/src/services/serversTabService.js:getServers",
+    "stratum": "D js calls via import",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "js:dnn/Dnn.AdminExperience/ClientSide/Pages.Web/src/actions/themeActions.js:retrieveThemeFiles",
+    "rel": "CALLS",
+    "to": "js:dnn/Dnn.AdminExperience/ClientSide/Pages.Web/src/services/themeService.js:getThemeFiles",
+    "stratum": "D js calls via import",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "js:dnn/Dnn.AdminExperience/ClientSide/Sites.Web/src/_exportables/src/reducers/pagination.js:getReducer.common",
+    "rel": "CALLS",
+    "to": "js:dnn/Dnn.AdminExperience/ClientSide/Sites.Web/src/_exportables/src/reducers/helpers.js:getFinalSwitchCase",
+    "stratum": "D js calls via import",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "js:dnn/Dnn.AdminExperience/ClientSide/AdminLogs.Web/src/reducers/logSettingsReducer.js:logSettings",
+    "rel": "CALLS",
+    "to": "js:dnn/Dnn.AdminExperience/ClientSide/AdminLogs.Web/src/reducerHelpers/index.js:createKeepMostRecentOptions",
+    "stratum": "D js calls via import",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "js:dnn/Dnn.AdminExperience/ClientSide/Pages.Web/src/services/securityService.js:isSuperUser",
+    "rel": "CALLS",
+    "to": "js:dnn/Dnn.AdminExperience/ClientSide/Pages.Web/src/utils.js:getIsSuperUser",
+    "stratum": "D js calls via import",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "js:dnn/Dnn.AdminExperience/ClientSide/Servers.Web/src/reducers/serverReducer.js:webTabReducer",
+    "rel": "CALLS",
+    "to": "js:dnn/Dnn.AdminExperience/ClientSide/Servers.Web/src/localization.js:get",
+    "stratum": "D js calls via import",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "js:dnn/Dnn.AdminExperience/ClientSide/Pages.Web/src/actions/addPagesActions.js:processResponse",
+    "rel": "CALLS",
+    "to": "js:dnn/Dnn.AdminExperience/ClientSide/Pages.Web/src/localization.js:get",
+    "stratum": "D js calls via import",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "js:dnn/Dnn.AdminExperience/ClientSide/Pages.Web/src/actions/pageActions.js:deleteLocalizePage",
+    "rel": "CALLS",
+    "to": "js:dnn/Dnn.AdminExperience/ClientSide/Pages.Web/src/utils.js:notifyError",
+    "stratum": "D js calls via import",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/MonacoEditor/language/typescript/tsMode.js",
+    "rel": "CALLS",
+    "to": "js:dnn/DNN Platform/Website/Resources/Shared/components/MonacoEditor/language/typescript/tsMode.js:i",
+    "stratum": "E js calls by name",
+    "label": "FP",
+    "note": "minified vendor-like file"
+   },
+   {
+    "from": "js:dnn/Dnn.AdminExperience/Dnn.PersonaBar.Extensions/admin/personaBar/Dnn.SqlConsole/scripts/html2canvas.js:getTextBounds",
+    "rel": "CALLS",
+    "to": "js:dnn/Dnn.AdminExperience/Dnn.PersonaBar.Extensions/admin/personaBar/Dnn.SqlConsole/scripts/html2canvas.js:textRangeBounds",
+    "stratum": "E js calls by name",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "js:dnn/DNN Platform/Website/Resources/Shared/scripts/dnn.jquery.js:JScrollPane.initialiseHorizontalScroll",
+    "rel": "CALLS",
+    "to": "js:dnn/DNN Platform/Website/Resources/Shared/scripts/dnn.jquery.js:JScrollPane.positionDragX",
+    "stratum": "E js calls by name",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "js:dnn/Dnn.AdminExperience/Dnn.PersonaBar.Extensions/admin/personaBar/Dnn.SqlConsole/scripts/html2canvas.js:init",
+    "rel": "CALLS",
+    "to": "js:dnn/Dnn.AdminExperience/Dnn.PersonaBar.Extensions/admin/personaBar/Dnn.SqlConsole/scripts/html2canvas.js:renderElement",
+    "stratum": "E js calls by name",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "js:dnn/DNN Platform/JavaScript Libraries/DnnPlugins/dnn.jquery.js:JScrollPane.initialise",
+    "rel": "CALLS",
+    "to": "js:dnn/DNN Platform/JavaScript Libraries/DnnPlugins/dnn.jquery.js:JScrollPane.removeMousewheel",
+    "stratum": "E js calls by name",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "js:dnn/Dnn.AdminExperience/Dnn.PersonaBar.Extensions/admin/personaBar/Dnn.SqlConsole/scripts/jspdf.js:process",
+    "rel": "CALLS",
+    "to": "js:dnn/Dnn.AdminExperience/Dnn.PersonaBar.Extensions/admin/personaBar/Dnn.SqlConsole/scripts/jspdf.js:checkForFooter",
+    "stratum": "E js calls by name",
+    "label": "SKIP",
+    "note": "jspdf.js is a vendored library the classifier missed; it is now excluded as minified, so the edge is gone on purpose"
+   },
+   {
+    "from": "js:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/slim/slim.js:htmlLine",
+    "rel": "CALLS",
+    "to": "js:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/slim/slim.js:html",
+    "stratum": "E js calls by name",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "js:dnn/Dnn.AdminExperience/Dnn.PersonaBar.Extensions/admin/personaBar/Dnn.SqlConsole/scripts/jspdf.js:d#L11469",
+    "rel": "CALLS",
+    "to": "js:dnn/Dnn.AdminExperience/Dnn.PersonaBar.Extensions/admin/personaBar/Dnn.SqlConsole/scripts/jspdf.js:c.f",
+    "stratum": "E js calls by name",
+    "label": "FP",
+    "note": "minified vendor-like file"
+   },
+   {
+    "from": "js:dnn/Dnn.AdminExperience/ClientSide/Pages.Web/src/globals/application.js:setItemTemplate",
+    "rel": "CALLS",
+    "to": "js:dnn/Dnn.AdminExperience/ClientSide/Pages.Web/src/globals/application.js:dispatch",
+    "stratum": "E js calls by name",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "js:dnn/DNN Platform/Modules/MemberDirectory/Scripts/MemberDirectory.js:MemberDirectory.MemberDirectoryViewModel",
+    "rel": "CALLS",
+    "to": "js:dnn/DNN Platform/Modules/MemberDirectory/Scripts/MemberDirectory.js:MemberDirectory.displayMessage",
+    "stratum": "E js calls by name",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "js:dnn/Dnn.AdminExperience/ClientSide/Security.Web/src/services/applicationService.js:ApplicationService.getIpFilter",
+    "rel": "CALLS",
+    "to": "js:dnn/Dnn.AdminExperience/ClientSide/Security.Web/src/services/applicationService.js:serializeQueryStringParameters",
+    "stratum": "E js calls by name",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "js:dnn/Dnn.AdminExperience/Library/Dnn.PersonaBar.UI/admin/personaBar/scripts/main.js:handleLockEditState",
+    "rel": "CALLS",
+    "to": "js:dnn/Dnn.AdminExperience/Library/Dnn.PersonaBar.UI/admin/personaBar/scripts/main.js:inLockEditMode",
+    "stratum": "E js calls by name",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke:DotNetNuke.Entities.Content.Data.IDataService.GetMetaData(int)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke:DotNetNuke.Entities.Content.Data.DataService.GetMetaData(int)",
+    "stratum": "F heuristic interface dispatch",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dnn.personabar.extensions:Dnn.PersonaBar.SqlConsole.Components.ISqlQueryController.GetQuery(int)",
+    "rel": "CALLS",
+    "to": "dotnet:dnn.personabar.extensions:Dnn.PersonaBar.SqlConsole.Components.SqlQueryController.GetQuery(int)",
+    "stratum": "F heuristic interface dispatch",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dnn.personabar.extensions:Dnn.PersonaBar.Pages.Components.IPagesController.GetPageList(PortalSettings,int,string,bool,bool,bool)",
+    "rel": "CALLS",
+    "to": "dotnet:dnn.personabar.extensions:Dnn.PersonaBar.Pages.Components.PagesControllerImpl.GetPageList(PortalSettings,bool?,string,string,string,string,bool?,int,int,string,int,int,bool)",
+    "stratum": "F heuristic interface dispatch",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke.maintenance:DotNetNuke.Maintenance.Shims.IFileSystemProvider.EnumerateFiles(string,string,SearchOption)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke.maintenance:DotNetNuke.Maintenance.Shims.FileSystemProviderShim.EnumerateFiles(string,string,SearchOption)",
+    "stratum": "F heuristic interface dispatch",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke.abstractions:DotNetNuke.Abstractions.Application.IMailSettings.GetPassword(int)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke:DotNetNuke.Entities.Host.MailSettings.GetPassword(int)",
+    "stratum": "F heuristic interface dispatch",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke:DotNetNuke.Entities.Controllers.IHostController.Update(string,string,bool)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke.tests.utilities:DotNetNuke.Tests.Utilities.Fakes.FakeHostController.Update(ConfigurationSetting,bool)",
+    "stratum": "F heuristic interface dispatch",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke.instrumentation:DotNetNuke.Instrumentation.ILog.TraceFormat(string,object[])",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke.instrumentation:DotNetNuke.Instrumentation.LoggerSourceImpl.Logger.TraceFormat(string,object[])",
+    "stratum": "F heuristic interface dispatch",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke:DotNetNuke.ComponentModel.IContainer.GetComponentSettings()",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke:DotNetNuke.ComponentModel.ContainerWithServiceProviderFallback.GetComponentSettings()",
+    "stratum": "F heuristic interface dispatch",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke:DotNetNuke.Services.Journal.IJournalController.GetJournalItemByKey(int,string,bool)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke:DotNetNuke.Services.Journal.JournalControllerImpl.GetJournalItemByKey(int,string,bool)",
+    "stratum": "F heuristic interface dispatch",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke:DotNetNuke.Entities.Tabs.TabVersions.ITabVersionController.GetTabVersions(int,bool)",
+    "rel": "CALLS",
+    "to": "dotnet:dotnetnuke:DotNetNuke.Entities.Tabs.TabVersions.TabVersionController.GetTabVersions(int,bool)",
+    "stratum": "F heuristic interface dispatch",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke.tests.core:DotNetNuke.Tests.Core.Entities.Urls.AdvancedUrlRewriterTests.CheckForRedirects_WithUmlautUrls_DontRedirectInfinitely()",
+    "rel": "INSTANTIATES",
+    "to": "dotnet:dotnetnuke.tests.utilities:DotNetNuke.Tests.Utilities.Fakes.FakeHostController",
+    "stratum": "G instantiates",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke.website:DotNetNuke.Modules.Admin.Authentication.Login.DisplayTabbedLoginControl(AuthenticationLoginBase,TabStripTabCollection)",
+    "rel": "INSTANTIATES",
+    "to": "dotnet:dotnetnuke.webcontrols:DotNetNuke.UI.WebControls.DNNTab",
+    "stratum": "G instantiates",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke.website:DotNetNuke.Services.Exceptions.ErrorPage.OnLoad(EventArgs)",
+    "rel": "INSTANTIATES",
+    "to": "dotnet:dotnetnuke:DotNetNuke.Services.Exceptions.PageLoadException",
+    "stratum": "G instantiates",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dnn.personabar.extensions:Dnn.PersonaBar.Users.Components.Prompt.Commands.GetUser.Run()",
+    "rel": "INSTANTIATES",
+    "to": "dotnet:dnn.personabar.extensions:Dnn.PersonaBar.Users.Components.Prompt.Models.UserModel",
+    "stratum": "G instantiates",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke.tests.core:DotNetNuke.Tests.Core.Controllers.Search.SearchControllerTests.SearchController_GetResult_SearchTypeIdSearch()",
+    "rel": "INSTANTIATES",
+    "to": "dotnet:dotnetnuke:DotNetNuke.Services.Search.Entities.SearchQuery",
+    "stratum": "G instantiates",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke.tests.core:DotNetNuke.Tests.Core.Controllers.Search.SearchControllerTests.SearchController_SecurityTrimmedTest_ReturnsExpectedResultsForPage1D()",
+    "rel": "INSTANTIATES",
+    "to": "dotnet:dotnetnuke:DotNetNuke.Services.Search.Entities.SearchQuery",
+    "stratum": "G instantiates",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke.tests.web:DotNetNuke.Tests.Web.Api.PortalAliasRouteManagerTests.PrefixCountsAreCached()",
+    "rel": "INSTANTIATES",
+    "to": "dotnet:dotnetnuke.web:DotNetNuke.Web.Api.PortalAliasRouteManager",
+    "stratum": "G instantiates",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke.webcontrols:DotNetNuke.UI.WebControls.NodeImageCollection.GetImageIndex(String)",
+    "rel": "INSTANTIATES",
+    "to": "dotnet:dotnetnuke.modules.groups:DotNetNuke.Modules.Groups.List",
+    "stratum": "G instantiates",
+    "label": "FP",
+    "note": "a property indexer (Me.List(i)) read as instantiating the type List"
+   },
+   {
+    "from": "dotnet:dotnetnuke:DotNetNuke.Entities.Modules.DesktopModuleController.GetDesktopModulesInternal(IHostSettings,int)",
+    "rel": "INSTANTIATES",
+    "to": "dotnet:dotnetnuke:DotNetNuke.Common.Utilities.CacheItemArgs",
+    "stratum": "G instantiates",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke:DotNetNuke.Entities.Urls.UrlRewriterBase.AutoAddAlias(IHostSettings,IPortalAliasService,HttpContextBase)",
+    "rel": "INSTANTIATES",
+    "to": "dotnet:dotnetnuke:DotNetNuke.Entities.Portals.PortalAliasInfo",
+    "stratum": "G instantiates",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dnn.personabar.extensions:Dnn.PersonaBar.Prompt.Components.Commands.Portal.ListPortals",
+    "rel": "INHERITS",
+    "to": "dotnet:dnn.personabar.library:Dnn.PersonaBar.Library.Prompt.ConsoleCommandBase",
+    "stratum": "H inherits",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dnn.personabar.extensions:Dnn.PersonaBar.Pages.Components.Prompt.Commands.Goto",
+    "rel": "INHERITS",
+    "to": "dotnet:dnn.personabar.library:Dnn.PersonaBar.Library.Prompt.ConsoleCommandBase",
+    "stratum": "H inherits",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke:DotNetNuke.Services.Search.Internals.SearchHelper",
+    "rel": "INHERITS",
+    "to": "dotnet:dotnetnuke:DotNetNuke.Framework.ServiceLocator",
+    "stratum": "H inherits",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke.abstractions:DotNetNuke.Abstractions.Logging.IEventLogService",
+    "rel": "INHERITS",
+    "to": "dotnet:dotnetnuke.abstractions:DotNetNuke.Abstractions.Logging.IEventLogger",
+    "stratum": "H inherits",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke:DotNetNuke.UI.WebControls.DNNLocaleEditControl",
+    "rel": "INHERITS",
+    "to": "dotnet:dotnetnuke:DotNetNuke.UI.WebControls.TextEditControl",
+    "stratum": "H inherits",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke.log4net:log4net.Layout.Pattern.RelativeTimePatternConverter",
+    "rel": "INHERITS",
+    "to": "dotnet:dotnetnuke.log4net:log4net.Layout.Pattern.PatternLayoutConverter",
+    "stratum": "H inherits",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke.modules.razorhost:DotNetNuke.Modules.RazorHost.CreateModule",
+    "rel": "INHERITS",
+    "to": "dotnet:dotnetnuke:DotNetNuke.UI.Modules.ModuleUserControlBase",
+    "stratum": "H inherits",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke:DotNetNuke.Entities.Tabs.TabVersions.TabVersionController",
+    "rel": "IMPLEMENTS",
+    "to": "dotnet:dotnetnuke:DotNetNuke.Entities.Tabs.TabVersions.ITabVersionController",
+    "stratum": "I implements",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke.siteexportimport:Dnn.ExportImport.Startup",
+    "rel": "IMPLEMENTS",
+    "to": "dotnet:dotnetnuke.dependencyinjection:DotNetNuke.DependencyInjection.IDnnStartup",
+    "stratum": "I implements",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke:DotNetNuke.Services.Localization.Internal.LocalizationImpl",
+    "rel": "IMPLEMENTS",
+    "to": "dotnet:dotnetnuke:DotNetNuke.Services.Localization.Internal.ILocalization",
+    "stratum": "I implements",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke.web.mvc:DotNetNuke.Web.Mvc.Routing.MvcRoutingManager",
+    "rel": "IMPLEMENTS",
+    "to": "dotnet:dotnetnuke:DotNetNuke.Common.Internal.IRoutingManager",
+    "stratum": "I implements",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dnn.personabar.extensions:Dnn.PersonaBar.Sites.MenuControllers.SitesMenuController",
+    "rel": "IMPLEMENTS",
+    "to": "dotnet:dnn.personabar.library:Dnn.PersonaBar.Library.Controllers.IMenuItemController",
+    "stratum": "I implements",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dnn.contactlist.api:Dnn.ContactList.Api.IContactRepository.GetContacts(string,int,int,int)",
+    "rel": "USES_TYPE",
+    "to": "dotnet:dnn.contactlist.api:Dnn.ContactList.Api.Contact",
+    "stratum": "J uses type",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke:DotNetNuke.Entities.Tabs.TabController.DeserializeTab(XmlNode,TabInfo,Hashtable,int,bool,PortalTemplateModuleAction,Hashtable)",
+    "rel": "USES_TYPE",
+    "to": "dotnet:dotnetnuke:DotNetNuke.Entities.Tabs.TabInfo",
+    "stratum": "J uses type",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke:DotNetNuke.Services.Tokens.CoreTokenProvider.ContainsTokens(string,TokenContext)",
+    "rel": "USES_TYPE",
+    "to": "dotnet:dotnetnuke:DotNetNuke.Services.Tokens.TokenContext",
+    "stratum": "J uses type",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke.tests.core:DotNetNuke.Tests.Core.Providers.Folder.SecureFolderProviderTests.UpdateFile_Throws_On_Null_Content()",
+    "rel": "USES_TYPE",
+    "to": "dotnet:dotnetnuke.tests.utilities:DotNetNuke.Tests.Utilities.Constants",
+    "stratum": "J uses type",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke.tests.integration:DotNetNuke.Tests.Integration.Executers.Builders.PageSettingsBuilder.WithCopyModules(IList<CopyModuleItem>)",
+    "rel": "USES_TYPE",
+    "to": "dotnet:dotnetnuke.tests.integration:DotNetNuke.Tests.Integration.Executers.Builders.PageSettingsBuilder",
+    "stratum": "J uses type",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke.siteexportimport:Dnn.ExportImport.Components.Entities.ExportImportJob.JobStatus",
+    "rel": "USES_TYPE",
+    "to": "dotnet:dotnetnuke.siteexportimport:Dnn.ExportImport.Components.Common.JobStatus",
+    "stratum": "J uses type",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dnn.personabar.extensions:Dnn.PersonaBar.Pages.Components.Prompt.Commands.GetPage.GetPage(ITabController,ISecurityService,IContentVerifier)",
+    "rel": "USES_TYPE",
+    "to": "dotnet:dnn.personabar.extensions:Dnn.PersonaBar.Pages.Components.Security.ISecurityService",
+    "stratum": "J uses type",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke.website:DotNetNuke.Modules.Admin.Modules.Import.Import(IBusinessControllerProvider,INavigationManager,IPermissionDefinitionService)",
+    "rel": "USES_TYPE",
+    "to": "dotnet:dotnetnuke.abstractions:DotNetNuke.Abstractions.INavigationManager",
+    "stratum": "J uses type",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke:DotNetNuke.Services.Log.EventLog.EventLogController.AddLog(PortalSettings,int,EventLogType)",
+    "rel": "USES_TYPE",
+    "to": "dotnet:dotnetnuke:DotNetNuke.Services.Log.EventLog.EventLogController.EventLogType",
+    "stratum": "J uses type",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dnn.personabar.extensions:Dnn.PersonaBar.Pages.Components.PagesControllerImpl.PortalSettings",
+    "rel": "USES_TYPE",
+    "to": "dotnet:dotnetnuke:DotNetNuke.Entities.Portals.PortalSettings",
+    "stratum": "J uses type",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dotnetnuke:DotNetNuke.Services.Upgrade.Upgrade.CheckFipsCompilanceAssemblies()",
+    "rel": "USES_TYPE",
+    "to": "dotnet:dotnetnuke:DotNetNuke.Entities.Controllers.HostController",
+    "stratum": "J uses type",
+    "label": "TP",
+    "note": ""
+   },
+   {
+    "from": "dotnet:dnn.personabar.extensions:Dnn.PersonaBar.LoggerMessages.ConnectorsControllerSaveConnectionConnectorArgumentException(ILogger,ConnectorArgumentException)",
+    "rel": "USES_TYPE",
+    "to": "dotnet:dotnetnuke:DotNetNuke.Services.Connections.ConnectorArgumentException",
+    "stratum": "J uses type",
+    "label": "TP",
+    "note": ""
+   }
+  ]
+ },
+ "recall": [
+  {
+   "method": "Dnn.Modules.ResourceManager.Components.PermissionHelper.AddRolePermission",
+   "calls": [],
+   "instantiates": [
+    "RolePermission",
+    "Permission"
+   ],
+   "uses_type": [
+    "Permissions",
+    "IPermissionInfo"
+   ]
+  },
+  {
+   "method": "log4net.Layout.PatternLayout.AddConverter",
+   "calls": [],
+   "instantiates": [],
+   "uses_type": [
+    "ConverterInfo",
+    "PatternConverter"
+   ]
+  },
+  {
+   "method": "Dnn.ContactList.Spa.Services.ContactController.GetContacts",
+   "calls": [
+    "IContactService.GetContacts"
+   ],
+   "instantiates": [
+    "ContactViewModel"
+   ],
+   "uses_type": []
+  },
+  {
+   "method": "DotNetNuke.Services.Log.EventLog.DBLoggingProvider.AddLog",
+   "calls": [
+    "GetLogTypeConfigInfoByKey",
+    "WriteLog",
+    "SchedulingProvider.Instance",
+    "SchedulingProvider.GetScheduleStatus"
+   ],
+   "instantiates": [
+    "LogQueueItem"
+   ],
+   "uses_type": []
+  },
+  {
+   "method": "DotNetNuke.Entities.Content.Data.DataService.UpdateVocabulary",
+   "calls": [
+    "DataProvider.ExecuteNonQuery"
+   ],
+   "instantiates": [],
+   "uses_type": [
+    "Vocabulary"
+   ]
+  },
+  {
+   "method": "DotNetNuke.Tests.Core.Controllers.Messaging.NotificationsControllerTests.GetNotifications_Calls_DataService_GetNotificationByContext",
+   "calls": [
+    "NotificationsController.GetNotificationByContext",
+    "IDataService.GetNotificationByContext"
+   ],
+   "instantiates": [],
+   "uses_type": []
+  },
+  {
+   "method": "DotNetNuke.Tests.Data.PetaPocoRepositoryTests.PetaPocoRepository_GetPage_Overload_Returns_Correct_Page",
+   "calls": [
+    "PetaPocoRepositoryTests.CreatePecaPocoDatabase",
+    "DataUtil.SetUpDatabase",
+    "PetaPocoRepository.GetPage"
+   ],
+   "instantiates": [
+    "PetaPocoMapper",
+    "PetaPocoRepository"
+   ],
+   "uses_type": []
+  },
+  {
+   "method": "DotNetNuke.UI.WebControls.NodeImageCollection.GetImage",
+   "calls": [],
+   "instantiates": [],
+   "uses_type": [
+    "NodeImage"
+   ]
+  },
+  {
+   "method": "DotNetNuke.UI.Utilities.DataCache.SetCache",
+   "calls": [],
+   "instantiates": [],
+   "uses_type": []
+  },
+  {
+   "method": "DotNetNuke.UI.WebControls.DnnTree.OnNodeClick",
+   "calls": [],
+   "instantiates": [],
+   "uses_type": []
+  }
+ ]
+}

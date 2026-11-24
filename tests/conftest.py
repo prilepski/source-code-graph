@@ -36,10 +36,24 @@ def pytest_addoption(parser):
 
 def pytest_configure(config):
     config.addinivalue_line("markers", "corpus: needs a license-approved open-source corpus (tests/corpora)")
+    config.addinivalue_line("markers", "codegraph: runs the real codegraph executable (python install.py --with-codegraph); skipped when it is not installed")
     config._license_verdicts = None
 
 
+def _codegraph_installed() -> bool:
+    try:
+        from legacy_graph.adapters.codegraph.adapter import locate_codegraph
+        locate_codegraph()
+        return True
+    except Exception:
+        return False
+
+
 def pytest_collection_modifyitems(config, items):
+    cg_items = [i for i in items if i.get_closest_marker("codegraph")]
+    if cg_items and not _codegraph_installed():
+        for item in cg_items:
+            item.add_marker(pytest.mark.skip(reason="codegraph is not installed (python install.py --with-codegraph)"))
     corpus_items = [i for i in items if i.get_closest_marker("corpus")]
     if not corpus_items:
         return

@@ -118,6 +118,13 @@ def dotnet_id(assembly: str, fqn: str, signature: str | None = None) -> str:
     return f"dotnet:{assembly.casefold()}:{fqn}" + (f"({signature})" if signature is not None else "")
 
 
+def js_id(repo: str, path: str, qualified: str) -> str:
+    """`js:<repo>/<path>:<qualified name>`: JavaScript has no assembly, so a symbol is identified by its file and its qualified name."""
+    if not qualified:
+        raise IdError("empty qualified name")
+    return f"js:{_check_repo(repo)}/{norm_path(path)}:{qualified}"
+
+
 def vb6_id(repo: str, project_path: str, name: str) -> str:
     return f"vb6:{_check_repo(repo)}/{norm_path(project_path)}:{name}"
 

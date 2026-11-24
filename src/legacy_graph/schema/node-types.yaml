@@ -17,6 +17,8 @@ labels:
   Trigger:          {prefix: sqltrigger, description: "SQL trigger"}
   DotnetType:       {prefix: dotnet,    description: "C#/VB.NET type"}
   DotnetMethod:     {prefix: dotnet,    description: "C#/VB.NET method"}
+  JsFunction:       {prefix: js,        description: "JavaScript function or method"}
+  JsClass:          {prefix: js,        description: "JavaScript class"}
   Vb6Class:         {prefix: vb6,       description: "VB6 class"}
   Vb6Module:        {prefix: vb6,       description: "VB6 module (.bas)"}
   AspPage:          {prefix: asp,       description: "Classic ASP page"}

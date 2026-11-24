@@ -99,7 +99,7 @@ unrecognised, mismatching or unverifiable licenses, and the fetcher refuses anyt
 
 | Item | Why | Where it goes |
 |---|---|---|
-| Run codegraph on representative solutions | Needs installing and running a third-party npm package; not approved in this environment | Phase 4 (codegraph adapter) |
+| Run codegraph on representative solutions | Needs installing and running a third-party npm package | Done in Phase 4 (`designs/codegraph-accuracy.md`) |
 | ANTLR T-SQL and VB6 grammar checks | Needs downloading and running the ANTLR tool; not approved in this environment | Phase 7 (VB6), optional for T-SQL |
 | T-SQL accuracy against an oracle | No SQL Server or ScriptDOM here; decided not to install one | Replaced in Phase 3 by a gold set, closed-world resolution, invariance tests and held-out corpora (`designs/tsql-accuracy.md`) |
 | multi-repo-graph reuse review | Not needed before Phase 1 | Revisit at Phase 6 |

@@ -1,0 +1,127 @@
+"""Accuracy of the codegraph adapter against an adjudicated sample (no oracle exists: codegraph itself is name-based).
+
+    python cg_gold.py     (from tests/codegraph-eval, inside the project venv with codegraph installed; fetches the corpus on first use)
+
+  precision  of the emitted edges: a stratified sample of 120 edges of the first run (ten strata, the risky ones over-sampled), each
+             reviewed in its source context. The review found 25 wrong, which led to four policy changes; this file scores the
+             adapter AFTER those changes, so an item the policy now drops counts as removed, not as correct.
+  recall     of calls, instantiations and type uses that target repository code, in 10 methods read in full BEFORE looking at the
+             tool's output (8 C#, 2 VB.NET; no JavaScript method was drawn, so JavaScript recall is unmeasured).
+Both with Wilson 95% intervals; with samples this small, the lower bound is the number to trust. See designs/codegraph-accuracy.md.
+"""
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+import importlib.util
+
+HERE = Path(__file__).resolve().parent
+_spec = importlib.util.spec_from_file_location("tsql_gold", HERE.parent / "tsql-eval" / "gold.py")
+_tsql_gold = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_tsql_gold)
+wilson = _tsql_gold.wilson                       # the same interval as the T-SQL gold set
+
+GOLD = HERE / "gold" / "dnn-gold.json"
+KEEP_CONFIDENCE = 0.5            # an edge below this is "weak": reported, but not counted as a claim
+REL_OF = {"calls": "CALLS", "instantiates": "INSTANTIATES", "uses_type": "USES_TYPE"}
+
+
+def load_gold() -> dict:
+    return json.loads(GOLD.read_text(encoding="utf-8"))
+
+
+def precision(edges: list[dict], gold: dict) -> dict:
+    by_key = {(e["from"], e["rel"], e["to"]): e for e in edges}
+    tp = fp = 0
+    per: dict[str, list[int]] = {}
+    lost_tp, kept_fp, weak_fp = [], [], []
+    for it in gold["precision"]["sample"]:
+        if it["label"] == "SKIP":
+            continue
+        e = by_key.get((it["from"], it["rel"], it["to"]))
+        strong = e is not None and e["confidence"] >= KEEP_CONFIDENCE
+        if it["label"] == "TP":
+            if not strong:
+                lost_tp.append((it["stratum"], it["from"], it["to"]))
+            else:
+                tp += 1
+                per.setdefault(it["stratum"], [0, 0])[0] += 1
+        else:
+            if strong:
+                fp += 1
+                kept_fp.append((it["stratum"], it["from"], it["to"]))
+                per.setdefault(it["stratum"], [0, 0])[1] += 1
+            elif e is not None:
+                weak_fp.append((it["stratum"], e["confidence"]))
+    n = tp + fp
+    lo, hi = wilson(tp, n)
+    return {"claims": n, "correct": tp, "wrong": fp, "precision": tp / n if n else None, "ci95": (round(lo, 4), round(hi, 4)),
+            "lost_true_positives": lost_tp, "wrong_still_claimed": kept_fp, "wrong_demoted_to_weak": weak_fp,
+            "by_stratum": {k: f"{a}/{a + b}" for k, (a, b) in sorted(per.items())}}
+
+
+def recall(nodes: list[dict], edges: list[dict], gold: dict) -> dict:
+    by_fqn: dict[str, list[dict]] = {}
+    for n in nodes:
+        if n["label"] in ("DotnetMethod", "JsFunction"):
+            by_fqn.setdefault(n["props"].get("fqn") or n["props"]["name"], []).append(n)
+    fqn_of = {n["id"]: (n["props"].get("fqn") or n["props"]["name"]) for n in nodes}
+    out: dict[str, list[dict]] = {}
+    for e in edges:
+        out.setdefault(e["from"], []).append(e)
+    found = missed = 0
+    misses = []
+    for item in gold["recall"]:
+        srcs = by_fqn.get(item["method"], [])
+        if not srcs:
+            missed += sum(len(item[k]) for k in REL_OF)
+            misses.append((item["method"], "method not in the graph"))
+            continue
+        edges_out = [e for s in srcs for e in out.get(s["id"], []) if e["confidence"] >= KEEP_CONFIDENCE]
+        for kind, rel in REL_OF.items():
+            targets = [fqn_of.get(e["to"], "") for e in edges_out if e["rel"] == rel]
+            for want in item[kind]:
+                if any(t == want or t.endswith("." + want) for t in targets):
+                    found += 1
+                else:
+                    missed += 1
+                    misses.append((item["method"].rsplit(".", 1)[-1], f"{kind}: {want}"))
+    n = found + missed
+    lo, hi = wilson(found, n)
+    return {"items": n, "found": found, "missed": misses, "recall": found / n if n else None, "ci95": (round(lo, 4), round(hi, 4))}
+
+
+def run() -> dict:
+    sys.path.insert(0, str(HERE.parent / "corpora"))
+    import fetch
+    from legacy_graph import config, orchestrator
+    from legacy_graph.jsonl import read_jsonl
+    corpus = fetch.fetch_technology("csharp_dotnet")
+    gold = load_gold()
+    assert corpus.ref == gold["ref"], "the corpus is not at the commit the gold set was labelled on"
+    with tempfile.TemporaryDirectory() as d:
+        cfg = Path(d) / "config.json"
+        cfg.write_text(json.dumps({"version": 1, "output": {"dir": str(Path(d) / "out"), "keep_intermediate": True},
+                                   "repositories": [{"name": "dnn", "path": str(corpus.path)}],
+                                   "adapters": [{"builtin": "project-build"}, {"builtin": "codegraph"}]}), encoding="utf-8")
+        res = orchestrator.run_build(config.load_config(cfg))
+        w = Path(d) / "out" / "work" / "adapters" / "codegraph" / "dnn"
+        nodes = [r for _, r in read_jsonl(w / "nodes.jsonl")]
+        edges = [r for _, r in read_jsonl(w / "edges.jsonl")]
+        stats = json.loads((w / "stats.json").read_text(encoding="utf-8"))
+    return {"stats": stats, "precision": precision(edges, gold), "recall": recall(nodes, edges, gold), "rejected": len(res.assembled.rejections)}
+
+
+if __name__ == "__main__":
+    r = run()
+    p, q = r["precision"], r["recall"]
+    print(f"precision: {p['correct']}/{p['claims']} claimed reviewed edges are correct = {p['precision']:.3f}, 95% CI {p['ci95']}")
+    print("  by stratum:", p["by_stratum"])
+    print("  wrong but still claimed:", p["wrong_still_claimed"])
+    print(f"  lost true positives: {len(p['lost_true_positives'])}; wrong edges demoted to weak: {len(p['wrong_demoted_to_weak'])}")
+    print(f"recall: {q['found']}/{q['items']} = {q['recall']:.3f}, 95% CI {q['ci95']}")
+    for m in q["missed"]:
+        print("  missed:", m)

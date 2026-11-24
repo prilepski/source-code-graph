@@ -12,7 +12,8 @@ Design and plan: [designs/legacy-code-graph-design-and-plan.md](designs/legacy-c
   `.vbproj`, `.sqlproj`, `.vbp`) into projects, assemblies, framework targets, references and file membership.
 - Phase 3 (T-SQL): complete. The built-in `tsql` adapter reads `.sql` files into tables, columns, views, procedures, functions, triggers, foreign keys,
   reads/writes/executes between them, and SQLCMD includes, with per-edge evidence and confidence. Accuracy is measured without SQL Server:
-  [designs/tsql-accuracy.md](designs/tsql-accuracy.md). Phase 4 (.NET and JavaScript) is next.
+  [designs/tsql-accuracy.md](designs/tsql-accuracy.md). 
+- Phase 4 (.NET and JavaScript): complete. The built-in `codegraph` adapter maps codegraph 1.6.2 (C#, VB.NET, JavaScript) into types, methods, calls, instantiation, inheritance and type use, checks cross-project edges against the project references, and runs on a staging copy so the repository is untouched. Accuracy: [designs/codegraph-accuracy.md](designs/codegraph-accuracy.md). Phase 5 (XML, iBATIS, services) is next.
 
 ## Install
 
@@ -55,6 +56,7 @@ inside a repository). Example:
   "adapters": [
     {"builtin": "project-build"},
     {"builtin": "tsql"},
+    {"builtin": "codegraph"},
     {"name": "mine", "command": ["python", "my_adapter.py", "--repo-name", "{repo_name}", "--repo-path", "{repo_path}", "--out", "{out_dir}"]}
   ],
   "classification": {"rules": [{"origin": "vendor", "path_glob": "legacy/lib/*"}], "ignore_globs": ["*.bak"]}
@@ -83,6 +85,11 @@ instead of being guessed.
 References to objects the repository does not define are never turned into edges: system objects are counted, the rest is listed in `unresolved`.
 sqlfluff is an optional second opinion (`pip install -e ".[tsql-parser]"` or `install.py --with-tsql-parser`): it is MIT-licensed but depends on two
 MPL-2.0 packages, so it is not installed by default; without it the adapter runs on its own token scanner and says so in its statistics.
+
+`{"builtin": "codegraph"}` needs codegraph (`python install.py --with-codegraph`, Node.js 18+) and should come after `project-build`, which gives it the assembly names
+and the project references. It indexes only first-party, generated and demo `.cs`, `.vb` and `.js` files, in a copy of them under `work/`: the repository is never
+written to, telemetry and every other network feature of codegraph are switched off, and codegraph's own database is read and discarded. Plan for 2.6 to 3.2 GB of
+memory at about 5,000 files (codegraph's own).
 
 An adapter is any executable that writes `nodes.jsonl` and `edges.jsonl` (and optionally `errors.jsonl`, `unresolved.jsonl`) into the
 `{out_dir}` it is given; the record format is in section 5 of the design doc. A non-zero exit code fails the build.
