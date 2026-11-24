@@ -112,11 +112,18 @@ def run_build(cfg: Config) -> BuildResult:
     cache.save()
     t = stage("classify", t)
 
-    # ---- adapters
+    # ---- adapters (an adapter may leave a stats.json next to its JSONL; it is shown in the coverage report)
+    adapter_stats: dict[str, dict[str, dict]] = {}
     for adapter in cfg.adapters:
         for repo in cfg.repositories:
             if adapter.repos is None or repo.name in adapter.repos:
-                run_adapter(adapter, repo, layout)
+                out_dir = run_adapter(adapter, repo, layout)
+                sp = out_dir / "stats.json"
+                if sp.is_file():
+                    try:
+                        adapter_stats.setdefault(adapter.name, {})[repo.name] = json.loads(sp.read_text(encoding="utf-8"))
+                    except (OSError, ValueError):
+                        log.warning("ignoring unreadable %s", sp)
     t = stage("adapters", t)
 
     # ---- assemble
@@ -135,7 +142,7 @@ def run_build(cfg: Config) -> BuildResult:
 
     # ---- reports and manifest
     timings["total"] = time.perf_counter() - t_start
-    cov = write_reports(layout.reports, data, classification, timings)
+    cov = write_reports(layout.reports, data, classification, timings, adapter_stats)
     review_pages = [write_review(layout.reports, r.name, classified[r.name], r.path, classifier.default_rules(),
                                  cfg.classification.rules).relative_to(layout.root).as_posix() for r in cfg.repositories]
     manifest = {

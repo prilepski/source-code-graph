@@ -1,0 +1,1343 @@
+{
+ "version": 1,
+ "corpus": "tsql_ssdt",
+ "ref": "26dc1258b431470f515775b8c98ae77e1d66e39a",
+ "configuration": "scanner only (parser off), the default installation",
+ "adjudicator": "Claude (AI assistant), 2026-11-24. Not reviewed by a human yet: see tests/tsql-eval/gold/README.md",
+ "precision": {
+  "population": {
+   "EXECUTES/file": 50,
+   "EXECUTES/routine": 70,
+   "READS/file": 24,
+   "READS/routine": 305,
+   "WRITES/file": 60,
+   "WRITES/routine": 172
+  },
+  "sample": [
+   {
+    "from": "sqlproc:wideworldimporters.integration.getcityupdates",
+    "rel": "READS",
+    "to": "sqltable:wideworldimporters.application.countries",
+    "label": "TP"
+   },
+   {
+    "from": "sqlfunc:wideworldimporters.application.determinecustomeraccess",
+    "rel": "READS",
+    "to": "sqltable:wideworldimporters.application.stateprovinces",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.changepasswords",
+    "rel": "READS",
+    "to": "sqltable:wideworldimporters.application.people",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.receivepurchaseorders",
+    "rel": "READS",
+    "to": "sqltable:wideworldimporters.application.paymentmethods",
+    "label": "TP"
+   },
+   {
+    "from": "sqlview:wideworldimporters.webapi.customers",
+    "rel": "READS",
+    "to": "sqltable:wideworldimporters.sales.customercategories",
+    "label": "TP"
+   },
+   {
+    "from": "sqlview:wideworldimporters.webapi.packagetypes",
+    "rel": "READS",
+    "to": "sqltable:wideworldimporters.warehouse.packagetypes",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.updatecustomfields",
+    "rel": "READS",
+    "to": "sqltable:wideworldimporters.warehouse.stockgroups",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimportersdw.integration.migratestagedtransactiontypedata",
+    "rel": "READS",
+    "to": "sqltable:wideworldimportersdw.integration.lineage",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimportersdw.integration.migratestagedtransactiondata",
+    "rel": "READS",
+    "to": "sqltable:wideworldimportersdw.dimension.supplier",
+    "label": "TP"
+   },
+   {
+    "from": "sqlview:wideworldimporters.webapi.suppliertransactions",
+    "rel": "READS",
+    "to": "sqltable:wideworldimporters.purchasing.suppliertransactions",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.integration.getsupplierupdates",
+    "rel": "READS",
+    "to": "sqltable:wideworldimporters.purchasing.suppliers_archive",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.getrandomdeliverymethod",
+    "rel": "READS",
+    "to": "sqltable:wideworldimporters.application.deliverymethods",
+    "label": "TP"
+   },
+   {
+    "from": "sqlfunc:wideworldimporters.application.determinecustomeraccess",
+    "rel": "READS",
+    "to": "sqltable:wideworldimporters.application.cities",
+    "label": "TP"
+   },
+   {
+    "from": "sqlview:wideworldimporters.website.customers",
+    "rel": "READS",
+    "to": "sqltable:wideworldimporters.sales.customers",
+    "label": "TP"
+   },
+   {
+    "from": "sqlview:wideworldimporters.webapi.suppliertransactions",
+    "rel": "READS",
+    "to": "sqltable:wideworldimporters.application.paymentmethods",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.getbogativepostalcode",
+    "rel": "READS",
+    "to": "sqltable:wideworldimporters.application.stateprovinces",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.receivepurchaseorders",
+    "rel": "READS",
+    "to": "sqltable:wideworldimporters.application.transactiontypes",
+    "label": "TP"
+   },
+   {
+    "from": "sqlview:wideworldimporters.webapi.countries",
+    "rel": "READS",
+    "to": "sqltable:wideworldimporters.application.countries",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.website.searchforpeople",
+    "rel": "READS",
+    "to": "sqltable:wideworldimporters.purchasing.suppliers",
+    "label": "TP"
+   },
+   {
+    "from": "sqlfunc:wideworldimporters.website.calculatecustomerprice",
+    "rel": "READS",
+    "to": "sqltable:wideworldimporters.warehouse.stockitems",
+    "label": "TP"
+   },
+   {
+    "from": "sqlview:wideworldimporters.webapi.stockitems",
+    "rel": "READS",
+    "to": "sqltable:wideworldimporters.warehouse.packagetypes",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimportersdw.integration.migratestagedorderdata",
+    "rel": "READS",
+    "to": "sqltable:wideworldimportersdw.dimension.stock item",
+    "label": "TP"
+   },
+   {
+    "from": "sqlview:wideworldimporters.website.suppliers",
+    "rel": "READS",
+    "to": "sqltable:wideworldimporters.application.people",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.integration.gettransactiontypeupdates",
+    "rel": "READS",
+    "to": "sqltable:wideworldimporters.application.transactiontypes_archive",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.getrandomcustomercategory",
+    "rel": "READS",
+    "to": "sqltable:wideworldimporters.sales.customercategories",
+    "label": "TP"
+   },
+   {
+    "from": "sqlview:wideworldimporters.webapi.specialdeals",
+    "rel": "READS",
+    "to": "sqltable:wideworldimporters.sales.specialdeals",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.integration.gettransactionupdates",
+    "rel": "READS",
+    "to": "sqltable:wideworldimporters.sales.customertransactions",
+    "label": "TP"
+   },
+   {
+    "from": "sqlview:wideworldimporters.webapi.colors",
+    "rel": "READS",
+    "to": "sqltable:wideworldimporters.warehouse.colors",
+    "label": "TP"
+   },
+   {
+    "from": "sqlview:wideworldimporters.webapi.suppliercategories",
+    "rel": "READS",
+    "to": "sqltable:wideworldimporters.purchasing.suppliercategories",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimportersdw.integration.migratestagedcustomerdata",
+    "rel": "READS",
+    "to": "sqltable:wideworldimportersdw.integration.lineage",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.integration.getsaleupdates",
+    "rel": "READS",
+    "to": "sqltable:wideworldimporters.warehouse.stockitems",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.webapi.login",
+    "rel": "READS",
+    "to": "sqltable:wideworldimporters.application.people",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.website.activatewebsitelogon",
+    "rel": "READS",
+    "to": "sqltable:wideworldimporters.application.people",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.website.invoicecustomerorders",
+    "rel": "READS",
+    "to": "sqltable:wideworldimporters.application.transactiontypes",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimportersdw.integration.migratestagedpaymentmethoddata",
+    "rel": "READS",
+    "to": "sqltable:wideworldimportersdw.integration.etl cutoff",
+    "label": "TP"
+   },
+   {
+    "from": "sqlview:wideworldimporters.website.customers",
+    "rel": "READS",
+    "to": "sqltable:wideworldimporters.application.deliverymethods",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.receivepurchaseorders",
+    "rel": "READS",
+    "to": "sqltable:wideworldimporters.application.people",
+    "label": "TP"
+   },
+   {
+    "from": "sqlview:wideworldimporters.webapi.purchaseorders",
+    "rel": "READS",
+    "to": "sqltable:wideworldimporters.purchasing.purchaseorders",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimportersdw.integration.migratestagedmovementdata",
+    "rel": "READS",
+    "to": "sqltable:wideworldimportersdw.dimension.stock item",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.activatewebsitelogons",
+    "rel": "READS",
+    "to": "sqltable:wideworldimporters.application.people",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.webapi.insertstockitemsfromjson",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimporters.warehouse.stockitems",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.invoicepickedorders",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimporters.sales.customertransactions",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.processcustomerpayments",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimporters.sales.customertransactions",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.addstockitems",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimporters.warehouse.stockitemstockgroups",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.webapi.insertdeliverymethodsfromjson",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimporters.application.deliverymethods",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimportersdw.integration.migratestagedcitydata",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimportersdw.integration.lineage",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimportersdw.application.configuration_reseedetl",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimportersdw.dimension.stock item",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.website.activatewebsitelogon",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimporters.application.people",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimportersdw.application.configuration_reseedetl",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimportersdw.fact.movement",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.website.changepassword",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimporters.application.people",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimportersdw.integration.migratestagedstockholdingdata",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimportersdw.integration.etl cutoff",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimportersdw.integration.migratestagedcitydata",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimportersdw.integration.etl cutoff",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.website.invoicecustomerorders",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimporters.warehouse.stockitemholdings",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.webapi.deletecolor",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimporters.warehouse.colors",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.webapi.updatebuyinggroupfromjson",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimporters.sales.buyinggroups",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.updatecustomfields",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimporters.application.people",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.recordcoldroomtemperatures",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimporters.warehouse.coldroomtemperatures_archive",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.performstocktake",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimporters.warehouse.stockitemholdings",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.webapi.deletebuyinggroup",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimporters.sales.buyinggroups",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimportersdw.application.configuration_reseedetl",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimportersdw.fact.sale",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.webapi.updatetransactiontypefromjson",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimporters.application.transactiontypes",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimportersdw.integration.migratestagedstockholdingdata",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimportersdw.integration.lineage",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.maketemporalchanges",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimporters.application.countries",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.website.invoicecustomerorders",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimporters.sales.customertransactions",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.receivepurchaseorders",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimporters.warehouse.stockitemholdings",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.website.invoicecustomerorders",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimporters.warehouse.stockitemtransactions",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.webapi.updatesupplierfromjson",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimporters.purchasing.suppliers",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimportersdw.application.configuration_reseedetl",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimportersdw.fact.purchase",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.addcustomers",
+    "rel": "EXECUTES",
+    "to": "sqlproc:wideworldimporters.dataloadsimulation.getrandomsecondaryaddress",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.processcustomerpayments",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getpaymentmethodid",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.application.configuration_prepareforazurestandard",
+    "rel": "EXECUTES",
+    "to": "sqlproc:wideworldimporters.application.configuration_disableinmemory",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.processcustomerpayments",
+    "rel": "EXECUTES",
+    "to": "sqlproc:wideworldimporters.dataloadsimulation.getrandomemployeeperson",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.performstocktake",
+    "rel": "EXECUTES",
+    "to": "sqlproc:wideworldimporters.dataloadsimulation.getrandomemployeeperson",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.addcustomers",
+    "rel": "EXECUTES",
+    "to": "sqlproc:wideworldimporters.dataloadsimulation.getrandomcustomercategory",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimportersdw.application.configuration_populatelargesaletable",
+    "rel": "EXECUTES",
+    "to": "sqlproc:wideworldimportersdw.integration.populatedatedimensionforyear",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.placesupplierorders",
+    "rel": "EXECUTES",
+    "to": "sqlproc:wideworldimporters.dataloadsimulation.getrandomemployeeperson",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.dailyprocesstocreatehistory",
+    "rel": "EXECUTES",
+    "to": "sqlproc:wideworldimporters.dataloadsimulation.placesupplierorders",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimportersdw.sequences.reseedallsequences",
+    "rel": "EXECUTES",
+    "to": "sqlproc:wideworldimportersdw.sequences.reseedsequencebeyondtablevalues",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.dailyprocesstocreatehistory",
+    "rel": "EXECUTES",
+    "to": "sqlproc:wideworldimporters.dataloadsimulation.recordcoldroomtemperatures",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.dailyprocesstocreatehistory",
+    "rel": "EXECUTES",
+    "to": "sqlproc:wideworldimporters.dataloadsimulation.changepasswords",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.website.insertcustomerorders",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.website.calculatecustomerprice",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.addcustomers",
+    "rel": "EXECUTES",
+    "to": "sqlproc:wideworldimporters.dataloadsimulation.getficticiousname",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.getrandombuyinggroupnotinuse",
+    "rel": "EXECUTES",
+    "to": "sqlproc:wideworldimporters.dataloadsimulation.getbuyinggroupdomain",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.addcustomers",
+    "rel": "EXECUTES",
+    "to": "sqlproc:wideworldimporters.dataloadsimulation.getbogativepostalcode",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.invoicepickedorders",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.gettransactiontypeid",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.dailyprocesstocreatehistory",
+    "rel": "EXECUTES",
+    "to": "sqlproc:wideworldimporters.dataloadsimulation.performstocktake",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.performstocktake",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.gettransactiontypeid",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.getrandombuyinggroupnotinuse",
+    "rel": "EXECUTES",
+    "to": "sqlproc:wideworldimporters.dataloadsimulation.getrandombuyinggroup",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.dailyprocesstocreatehistory",
+    "rel": "EXECUTES",
+    "to": "sqlproc:wideworldimporters.dataloadsimulation.addcustomers",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.application.configuration_configureforenterpriseedition",
+    "rel": "EXECUTES",
+    "to": "sqlproc:wideworldimporters.application.configuration_applypartitioning",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.createcustomerorders",
+    "rel": "EXECUTES",
+    "to": "sqlproc:wideworldimporters.dataloadsimulation.getrandomcustomer",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.dailyprocesstocreatehistory",
+    "rel": "EXECUTES",
+    "to": "sqlproc:wideworldimporters.dataloadsimulation.deactivatetemporaltablesbeforedataload",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.dailyprocesstocreatehistory",
+    "rel": "EXECUTES",
+    "to": "sqlproc:wideworldimporters.dataloadsimulation.createcustomerorders",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.dailyprocesstocreatehistory",
+    "rel": "EXECUTES",
+    "to": "sqlproc:wideworldimporters.dataloadsimulation.addstockitems",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.dailyprocesstocreatehistory",
+    "rel": "EXECUTES",
+    "to": "sqlproc:wideworldimporters.dataloadsimulation.processcustomerpayments",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.deactivatetemporaltablesbeforedataload",
+    "rel": "EXECUTES",
+    "to": "sqlproc:wideworldimporters.application.configuration_removerowlevelsecurity",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.paysuppliers",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getpaymentmethodid",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.dailyprocesstocreatehistory",
+    "rel": "EXECUTES",
+    "to": "sqlproc:wideworldimporters.dataloadsimulation.recordinvoicedeliveries",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.application.configuration_prepareforazurestandard",
+    "rel": "EXECUTES",
+    "to": "sqlproc:wideworldimporters.application.configuration_removecolumnstoreindexing",
+    "label": "TP"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.application.configuration_configureforenterpriseedition",
+    "rel": "EXECUTES",
+    "to": "sqlproc:wideworldimporters.application.configuration_applycolumnstoreindexing",
+    "label": "TP"
+   },
+   {
+    "from": "file:wwi/wwi-dw-ssdt/wwi-dw-ssdt/PostDeploymentScripts/Script.PostDeployment1.sql",
+    "rel": "READS",
+    "to": "sqltable:wideworldimportersdw.dimension.customer",
+    "label": "TP"
+   },
+   {
+    "from": "file:wwi/wwi-dw-ssdt/wwi-dw-ssdt/PostDeploymentScripts/Script.PostDeployment1.sql",
+    "rel": "READS",
+    "to": "sqltable:wideworldimportersdw.dimension.payment method",
+    "label": "TP"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds230-ins-sales-customers.sql",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimporters.sales.customers",
+    "label": "TP"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds150-ins-app-cities-s.sql",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimporters.application.cities",
+    "label": "TP"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds142-upd-app-stateprovinces-borders.sql",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimporters.application.stateprovinces",
+    "label": "TP"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds130-ins-app-paymentmethods.sql",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimporters.application.paymentmethods",
+    "label": "TP"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds151-ins-post-app-cities.sql",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimporters.application.cities_archive",
+    "label": "TP"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds190-ins-warehouse-colors.sql",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimporters.warehouse.colors",
+    "label": "TP"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds150-ins-app-cities-j.sql",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimporters.application.cities",
+    "label": "TP"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds400-ins-unkown-orderline.sql",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimporters.sales.orderlines",
+    "label": "TP"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds150-ins-app-cities-o.sql",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimporters.application.cities",
+    "label": "TP"
+   },
+   {
+    "from": "file:wwi/wwi-dw-ssdt/wwi-dw-ssdt/PostDeploymentScripts/Script.PostDeployment1.sql",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimportersdw.dimension.payment method",
+    "label": "TP"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds110-ins-app-countries.sql",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimporters.application.countries",
+    "label": "TP"
+   },
+   {
+    "from": "file:wwi/wwi-dw-ssdt/wwi-dw-ssdt/PostDeploymentScripts/Script.PostDeployment1.sql",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimportersdw.dimension.customer",
+    "label": "TP"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds150-ins-app-cities-k.sql",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimporters.application.cities",
+    "label": "TP"
+   },
+   {
+    "from": "file:wwi/wwi-dw-ssdt/wwi-dw-ssdt/PostDeploymentScripts/Script.PostDeployment1.sql",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimportersdw.dimension.employee",
+    "label": "TP"
+   },
+   {
+    "from": "file:wwi/wwi-dw-ssdt/wwi-dw-ssdt/PostDeploymentScripts/Script.PostDeployment1.sql",
+    "rel": "EXECUTES",
+    "to": "sqlproc:wideworldimportersdw.integration.populatedatedimensionforyear",
+    "label": "TP"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds150-ins-app-cities-p.sql",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getstateprovinceid",
+    "label": "TP"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds150-ins-app-cities.sql",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getstateprovinceid",
+    "label": "TP"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds150-ins-app-cities-m.sql",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getstateprovinceid",
+    "label": "TP"
+   }
+  ],
+  "exhaustive": [
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds151-ins-post-app-cities.sql",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimporters.application.cities",
+    "label": "TP",
+    "kind": "alias_write"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds151-ins-post-app-cities.sql",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimporters.application.cities_archive",
+    "label": "TP",
+    "kind": "alias_write"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.invoicepickedorders",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimporters.warehouse.stockitemholdings",
+    "label": "TP",
+    "kind": "alias_write"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.receivepurchaseorders",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimporters.warehouse.stockitemholdings",
+    "label": "TP",
+    "kind": "alias_write"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.website.invoicecustomerorders",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimporters.warehouse.stockitemholdings",
+    "label": "TP",
+    "kind": "alias_write"
+   },
+   {
+    "from": "sqlproc:wideworldimportersdw.integration.migratestagedstockholdingdata",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimportersdw.integration.stockholding_staging",
+    "label": "TP",
+    "kind": "alias_write"
+   },
+   {
+    "from": "sqlproc:wideworldimportersdw.integration.migratestagedtransactiondata",
+    "rel": "WRITES",
+    "to": "sqltable:wideworldimportersdw.integration.transaction_staging",
+    "label": "TP",
+    "kind": "alias_write"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds150-ins-app-cities-a.sql",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getstateprovinceid",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds150-ins-app-cities-b.sql",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getstateprovinceid",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds150-ins-app-cities-c.sql",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getstateprovinceid",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds150-ins-app-cities-d.sql",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getstateprovinceid",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds150-ins-app-cities-e.sql",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getstateprovinceid",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds150-ins-app-cities-f.sql",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getstateprovinceid",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds150-ins-app-cities-g.sql",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getstateprovinceid",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds150-ins-app-cities-h.sql",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getstateprovinceid",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds150-ins-app-cities-i.sql",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getstateprovinceid",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds150-ins-app-cities-j.sql",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getstateprovinceid",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds150-ins-app-cities-k.sql",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getstateprovinceid",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds150-ins-app-cities-l.sql",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getstateprovinceid",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds150-ins-app-cities-m.sql",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getstateprovinceid",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds150-ins-app-cities-n.sql",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getstateprovinceid",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds150-ins-app-cities-o.sql",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getstateprovinceid",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds150-ins-app-cities-p.sql",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getstateprovinceid",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds150-ins-app-cities-r.sql",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getstateprovinceid",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds150-ins-app-cities-s.sql",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getstateprovinceid",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds150-ins-app-cities-t.sql",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getstateprovinceid",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds150-ins-app-cities-u.sql",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getstateprovinceid",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds150-ins-app-cities-v.sql",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getstateprovinceid",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds150-ins-app-cities-w.sql",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getstateprovinceid",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds150-ins-app-cities-y.sql",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getstateprovinceid",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds150-ins-app-cities.sql",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getstateprovinceid",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds220-ins-purchasing-suppliers.sql",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getdeliverymethodid",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds220-ins-purchasing-suppliers.sql",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getpersonid",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds220-ins-purchasing-suppliers.sql",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getsuppliercategoryid",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/PostDeploymentScripts/pds230-ins-sales-customers.sql",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getcitylocation",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "file:wwi/wwi-ssdt/wwi-ssdt/Security/FilterCustomersBySalesTerritoryRole.sql",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.application.determinecustomeraccess",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.addcustomers",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getcitylocation",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.addcustomers",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getdeliverymethodid",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.createcustomerorders",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.website.calculatecustomerprice",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.getrandombuyinggroupnotinuse",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getcustomercount",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.invoicepickedorders",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.gettransactiontypeid",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.paysuppliers",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getpaymentmethodid",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.paysuppliers",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.gettransactiontypeid",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.performstocktake",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.gettransactiontypeid",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.processcustomerpayments",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.getpaymentmethodid",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.dataloadsimulation.processcustomerpayments",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.dataloadsimulation.gettransactiontypeid",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "sqlproc:wideworldimporters.website.insertcustomerorders",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimporters.website.calculatecustomerprice",
+    "label": "TP",
+    "kind": "function_call"
+   },
+   {
+    "from": "sqlproc:wideworldimportersdw.integration.populatedatedimensionforyear",
+    "rel": "EXECUTES",
+    "to": "sqlfunc:wideworldimportersdw.integration.generatedatedimensioncolumns",
+    "label": "TP",
+    "kind": "function_call"
+   }
+  ]
+ },
+ "recall": [
+  {
+   "defines": [
+    "proc:integration.getemployeeupdates"
+   ],
+   "reads": [
+    "application.people_archive",
+    "application.people"
+   ],
+   "writes": [],
+   "executes": [],
+   "file": "samples/databases/wide-world-importers/wwi-ssdt/wwi-ssdt/Integration/Stored Procedures/GetEmployeeUpdates.sql"
+  },
+  {
+   "defines": [
+    "proc:webapi.updatestockitemfromjson"
+   ],
+   "reads": [],
+   "writes": [
+    "warehouse.stockitems"
+   ],
+   "executes": [],
+   "file": "samples/databases/wide-world-importers/wwi-ssdt/wwi-ssdt/WebApi/Stored Procedures/UpdateStockItemFromJson.sql"
+  },
+  {
+   "defines": [
+    "proc:integration.getcityupdates"
+   ],
+   "reads": [
+    "application.countries_archive",
+    "application.countries",
+    "application.cities",
+    "application.stateprovinces",
+    "application.stateprovinces_archive",
+    "application.cities_archive"
+   ],
+   "writes": [],
+   "executes": [],
+   "file": "samples/databases/wide-world-importers/wwi-ssdt/wwi-ssdt/Integration/Stored Procedures/GetCityUpdates.sql"
+  },
+  {
+   "defines": [
+    "proc:webapi.updatepaymentmethodfromjson"
+   ],
+   "reads": [],
+   "writes": [
+    "application.paymentmethods"
+   ],
+   "executes": [],
+   "file": "samples/databases/wide-world-importers/wwi-ssdt/wwi-ssdt/WebApi/Stored Procedures/UpdatePaymentMethodFromJson.sql"
+  },
+  {
+   "defines": [
+    "proc:sequences.reseedallsequences"
+   ],
+   "reads": [],
+   "writes": [],
+   "executes": [
+    "sequences.reseedsequencebeyondtablevalues"
+   ],
+   "file": "samples/databases/wide-world-importers/wwi-dw-ssdt/wwi-dw-ssdt/Sequences/Stored Procedures/ReseedAllSequences.sql"
+  },
+  {
+   "defines": [
+    "proc:application.configuration_applypolybase"
+   ],
+   "reads": [],
+   "writes": [],
+   "executes": [],
+   "file": "samples/databases/wide-world-importers/wwi-dw-ssdt/wwi-dw-ssdt/Application/Stored Procedures/Configuration_ApplyPolybase.sql"
+  },
+  {
+   "defines": [
+    "proc:integration.migratestagedpaymentmethoddata"
+   ],
+   "reads": [
+    "integration.lineage",
+    "integration.paymentmethod_staging",
+    "dimension.payment method",
+    "integration.etl cutoff"
+   ],
+   "writes": [
+    "dimension.payment method",
+    "integration.lineage",
+    "integration.etl cutoff"
+   ],
+   "executes": [],
+   "file": "samples/databases/wide-world-importers/wwi-dw-ssdt/wwi-dw-ssdt/Integration/Stored Procedures/MigrateStagedPaymentMethodData.sql"
+  },
+  {
+   "defines": [
+    "proc:dataloadsimulation.getrandombuyinggroup"
+   ],
+   "reads": [
+    "sales.buyinggroups"
+   ],
+   "writes": [],
+   "executes": [],
+   "file": "samples/databases/wide-world-importers/wwi-ssdt/wwi-ssdt/DataLoadSimulation/Stored Procedures/GetRandomBuyingGroup.sql"
+  },
+  {
+   "defines": [
+    "proc:dataloadsimulation.getrandomcustomercategory"
+   ],
+   "reads": [
+    "sales.customercategories"
+   ],
+   "writes": [],
+   "executes": [],
+   "file": "samples/databases/wide-world-importers/wwi-ssdt/wwi-ssdt/DataLoadSimulation/Stored Procedures/GetRandomCustomerCategory.sql"
+  },
+  {
+   "defines": [
+    "proc:dataloadsimulation.processcustomerpayments"
+   ],
+   "reads": [
+    "sales.customertransactions"
+   ],
+   "writes": [
+    "sales.customertransactions"
+   ],
+   "executes": [
+    "dataloadsimulation.getrandomemployeeperson",
+    "dataloadsimulation.gettransactiontypeid",
+    "dataloadsimulation.getpaymentmethodid"
+   ],
+   "file": "samples/databases/wide-world-importers/wwi-ssdt/wwi-ssdt/DataLoadSimulation/Stored Procedures/ProcessCustomerPayments.sql"
+  },
+  {
+   "defines": [
+    "view:website.vehicletemperatures"
+   ],
+   "reads": [
+    "warehouse.vehicletemperatures"
+   ],
+   "writes": [],
+   "executes": [],
+   "file": "samples/databases/wide-world-importers/wwi-ssdt/wwi-ssdt/Website/Views/VehicleTemperatures.sql"
+  },
+  {
+   "defines": [
+    "view:webapi.stockitems"
+   ],
+   "reads": [
+    "warehouse.stockitems",
+    "warehouse.stockitemholdings",
+    "purchasing.suppliers",
+    "warehouse.colors",
+    "warehouse.packagetypes"
+   ],
+   "writes": [],
+   "executes": [],
+   "file": "samples/databases/wide-world-importers/wwi-ssdt/wwi-ssdt/WebApi/Views/StockItems.sql"
+  },
+  {
+   "defines": [
+    "func:application.determinecustomeraccess"
+   ],
+   "reads": [
+    "application.cities",
+    "application.stateprovinces"
+   ],
+   "writes": [],
+   "executes": [],
+   "file": "samples/databases/wide-world-importers/wwi-ssdt/wwi-ssdt/Application/Functions/DetermineCustomerAccess.sql"
+  },
+  {
+   "defines": [
+    "func:dataloadsimulation.getsuppliercategoryid"
+   ],
+   "reads": [
+    "purchasing.suppliercategories"
+   ],
+   "writes": [],
+   "executes": [],
+   "file": "samples/databases/wide-world-importers/wwi-ssdt/wwi-ssdt/DataLoadSimulation/Functions/GetSupplierCategoryID.sql"
+  },
+  {
+   "defines": [
+    "table:application.countries"
+   ],
+   "columns": 14,
+   "foreign_keys": [
+    [
+     "lasteditedby",
+     "application.people",
+     "personid"
+    ]
+   ],
+   "history": "application.countries_archive",
+   "file": "samples/databases/wide-world-importers/wwi-ssdt/wwi-ssdt/Application/Tables/Countries.sql"
+  },
+  {
+   "defines": [
+    "table:sales.buyinggroups"
+   ],
+   "columns": 5,
+   "foreign_keys": [
+    [
+     "lasteditedby",
+     "application.people",
+     "personid"
+    ]
+   ],
+   "history": "sales.buyinggroups_archive",
+   "file": "samples/databases/wide-world-importers/wwi-ssdt/wwi-ssdt/Sales/Tables/BuyingGroups.sql"
+  },
+  {
+   "defines": [
+    "table:sales.specialdeals"
+   ],
+   "columns": 14,
+   "foreign_keys": [
+    [
+     "lasteditedby",
+     "application.people",
+     "personid"
+    ],
+    [
+     "buyinggroupid",
+     "sales.buyinggroups",
+     "buyinggroupid"
+    ],
+    [
+     "customercategoryid",
+     "sales.customercategories",
+     "customercategoryid"
+    ],
+    [
+     "customerid",
+     "sales.customers",
+     "customerid"
+    ],
+    [
+     "stockgroupid",
+     "warehouse.stockgroups",
+     "stockgroupid"
+    ],
+    [
+     "stockitemid",
+     "warehouse.stockitems",
+     "stockitemid"
+    ]
+   ],
+   "file": "samples/databases/wide-world-importers/wwi-ssdt/wwi-ssdt/Sales/Tables/SpecialDeals.sql"
+  },
+  {
+   "defines": [
+    "table:warehouse.stockitemholdings"
+   ],
+   "columns": 9,
+   "foreign_keys": [
+    [
+     "lasteditedby",
+     "application.people",
+     "personid"
+    ],
+    [
+     "stockitemid",
+     "warehouse.stockitems",
+     "stockitemid"
+    ]
+   ],
+   "file": "samples/databases/wide-world-importers/wwi-ssdt/wwi-ssdt/Warehouse/Tables/StockItemHoldings.sql"
+  }
+ ]
+}

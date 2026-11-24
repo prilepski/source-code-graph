@@ -12,7 +12,7 @@ from .output import atomic_write_text
 MAX_REJECTIONS_LISTED = 10_000
 
 
-def coverage(data: Assembled, classification: dict[str, dict], timings: dict[str, float]) -> dict:
+def coverage(data: Assembled, classification: dict[str, dict], timings: dict[str, float], adapters: dict | None = None) -> dict:
     nodes_by = Counter((n["label"], n["origin"]) for n in data.nodes)
     edges_by = Counter((e["rel"], e["evidence_class"]) for e in data.edges)
     producers = Counter(n["producer"] for n in data.nodes)
@@ -28,8 +28,28 @@ def coverage(data: Assembled, classification: dict[str, dict], timings: dict[str
         "duplicate_nodes_merged": data.duplicate_nodes, "duplicate_edges_dropped": data.duplicate_edges,
         "property_conflicts": data.prop_conflicts,
         "classification": classification,
+        "adapters": adapters or {},
         "seconds": {k: round(v, 3) for k, v in timings.items()},
     }
+
+
+def _adapter_lines(st: dict) -> list[str]:
+    """A readable summary of an adapter's stats.json: top-level numbers, then one line per nested group."""
+    lines = []
+    for k, v in sorted(st.items()):
+        if isinstance(v, dict):
+            lines.append(f"- {k}: " + ", ".join(f"{a}={_fmt(b)}" for a, b in sorted(v.items())))
+        elif isinstance(v, list):
+            continue
+        else:
+            lines.append(f"- {k}: {_fmt(v)}")
+    return lines
+
+
+def _fmt(v) -> str:
+    if isinstance(v, dict):
+        return "{" + ", ".join(f"{a}={_fmt(b)}" for a, b in sorted(v.items())) + "}"
+    return f"{v:,}" if isinstance(v, int) and not isinstance(v, bool) else str(v)
 
 
 def markdown(cov: dict) -> str:
@@ -43,13 +63,17 @@ def markdown(cov: dict) -> str:
                    f"{o.get('demo', 0):,} | {c['binary_skipped']:,} |")
     out += ["", "## Nodes by label and origin", ""] + [f"- {k}: {v:,}" for k, v in cov["nodes_by_label_and_origin"].items()]
     out += ["", "## Edges by relationship and evidence class", ""] + [f"- {k}: {v:,}" for k, v in cov["edges_by_rel_and_evidence"].items()]
+    for name, per_repo in sorted(cov.get("adapters", {}).items()):
+        for repo, st in sorted(per_repo.items()):
+            out += ["", f"## Adapter {name} on {repo}", ""] + _adapter_lines(st)
     if cov["rejection_summary"]:
         out += ["", "## Rejections (see rejected.jsonl)", ""] + [f"- {k}: {v:,}" for k, v in cov["rejection_summary"].items()]
     return "\n".join(out) + "\n"
 
 
-def write_reports(reports_dir: Path, data: Assembled, classification: dict[str, dict], timings: dict[str, float]) -> dict:
-    cov = coverage(data, classification, timings)
+def write_reports(reports_dir: Path, data: Assembled, classification: dict[str, dict], timings: dict[str, float],
+                  adapters: dict | None = None) -> dict:
+    cov = coverage(data, classification, timings, adapters)
     reports_dir.mkdir(parents=True, exist_ok=True)
     atomic_write_text(reports_dir / "coverage.json", json.dumps(cov, indent=2, sort_keys=True) + "\n")
     atomic_write_text(reports_dir / "coverage.md", markdown(cov))

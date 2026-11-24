@@ -114,7 +114,7 @@ def test_non_https_download_is_refused_before_any_network_use(tmp_path):
 
 # ---------------- plan ----------------
 def ns(tmp_path, **over):
-    d = dict(venv=str(tmp_path / "venv"), runtime_only=False, with_codegraph=False, with_antlr=False, check=False, dry_run=False)
+    d = dict(venv=str(tmp_path / "venv"), runtime_only=False, with_codegraph=False, with_antlr=False, with_tsql_parser=False, check=False, dry_run=False)
     d.update(over)
     return argparse.Namespace(**d)
 
@@ -166,6 +166,13 @@ def test_missing_optional_tools_do_not_block_a_default_install(tmp_path, monkeyp
     monkeypatch.setattr(inst, "tool_version", lambda argv: (None, "not found"))
     monkeypatch.setattr(inst.shutil, "which", lambda name: None)
     assert inst.main(["--check", "--venv", str(tmp_path / "venv")]) == 0
+
+
+def test_tsql_parser_extra_is_only_installed_on_request(tmp_path):
+    lock = inst.load_lock()
+    plain = [s for s in inst.build_plan(ns(tmp_path), lock) if s.argv and "-e" in s.argv][0].argv
+    extra = [s for s in inst.build_plan(ns(tmp_path, with_tsql_parser=True), lock) if s.argv and "-e" in s.argv][0].argv
+    assert plain[plain.index("-e") + 1] == str(inst.ROOT) and extra[extra.index("-e") + 1] == f"{inst.ROOT}[tsql-parser]"
 
 
 def test_dry_run_prints_the_plan_and_creates_nothing(tmp_path, capsys):

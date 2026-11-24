@@ -297,3 +297,12 @@ def test_hundreds_of_projects_and_thousands_of_files_are_fast(tmp_path):
     members = [e for e in load(tmp_path / "out")["edges"] if e["rel"] == "MEMBER_OF_PROJECT"]
     assert stats["projects"] == 200 and len(members) == 200 * 50
     assert took < 10, f"{took:.1f}s"
+
+
+def test_sdk_style_sql_projects_include_their_sql_files_by_default(tmp_path):
+    root = project_repo.write_repo(tmp_path / "repo", extra={
+        "sdk/Db.sqlproj": '<Project Sdk="Microsoft.Build.Sql/0.1.12"><PropertyGroup><Name>SdkDb</Name></PropertyGroup></Project>',
+        "sdk/Tables/A.sql": "CREATE TABLE a (x int)", "sdk/obj/Gen.sql": "x", "sdk/readme.md": "x"})
+    pb.run("demo", root, tmp_path / "out")
+    members = {e["from"] for e in load(tmp_path / "out")["edges"] if e["rel"] == "MEMBER_OF_PROJECT" and e["to"] == "project:demo/sdk/Db.sqlproj"}
+    assert members == {"file:demo/sdk/Tables/A.sql"}

@@ -9,7 +9,10 @@ Design and plan: [designs/legacy-code-graph-design-and-plan.md](designs/legacy-c
 - Phase 1 (foundations): complete. `legacy-graph build` classifies files, runs adapters, merges and validates their output and loads it into
   one SQLite database with reports and a manifest.
 - Phase 2 (project/build graph): complete. The built-in `project-build` adapter reads solutions and projects (`.sln`, `.vbg`, `.csproj`,
-  `.vbproj`, `.sqlproj`, `.vbp`) into projects, assemblies, framework targets, references and file membership. Phase 3 (T-SQL) is next.
+  `.vbproj`, `.sqlproj`, `.vbp`) into projects, assemblies, framework targets, references and file membership.
+- Phase 3 (T-SQL): complete. The built-in `tsql` adapter reads `.sql` files into tables, columns, views, procedures, functions, triggers, foreign keys,
+  reads/writes/executes between them, and SQLCMD includes, with per-edge evidence and confidence. Accuracy is measured without SQL Server:
+  [designs/tsql-accuracy.md](designs/tsql-accuracy.md). Phase 4 (.NET and JavaScript) is next.
 
 ## Install
 
@@ -51,6 +54,7 @@ inside a repository). Example:
   "repositories": [{"name": "aqs", "path": "/path/to/aqs", "ref": "main"}],
   "adapters": [
     {"builtin": "project-build"},
+    {"builtin": "tsql"},
     {"name": "mine", "command": ["python", "my_adapter.py", "--repo-name", "{repo_name}", "--repo-path", "{repo_path}", "--out", "{out_dir}"]}
   ],
   "classification": {"rules": [{"origin": "vendor", "path_glob": "legacy/lib/*"}], "ignore_globs": ["*.bak"]}
@@ -73,6 +77,12 @@ the repository being read can shadow a Python module). It uses the classifier's 
 are graph nodes, and projects inherit the origin (first-party, vendor, ...) of their file. Anything it cannot resolve (a file a project lists
 that is not on disk, an MSBuild variable, a path outside the repository, an unsupported project type) is listed in the `unresolved` table
 instead of being guessed.
+
+`{"builtin": "tsql"}` reads the `.sql` files. It takes the database of a file from the SSDT project that lists it, keeps a content-hash cache in
+`work/cache/tsql`, uses all cores, and writes `stats.json` (parse and fallback rate, dynamic SQL, resolution), which appears in `reports/coverage.md`.
+References to objects the repository does not define are never turned into edges: system objects are counted, the rest is listed in `unresolved`.
+sqlfluff is an optional second opinion (`pip install -e ".[tsql-parser]"` or `install.py --with-tsql-parser`): it is MIT-licensed but depends on two
+MPL-2.0 packages, so it is not installed by default; without it the adapter runs on its own token scanner and says so in its statistics.
 
 An adapter is any executable that writes `nodes.jsonl` and `edges.jsonl` (and optionally `errors.jsonl`, `unresolved.jsonl`) into the
 `{out_dir}` it is given; the record format is in section 5 of the design doc. A non-zero exit code fails the build.

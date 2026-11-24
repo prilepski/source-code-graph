@@ -5,6 +5,7 @@
     python install.py --runtime-only      install only what `legacy-graph build` needs
     python install.py --with-codegraph    also install the pinned codegraph (needs Node.js and npm)
     python install.py --with-antlr        also install the pinned ANTLR tool (needs Java) and its Python runtime
+    python install.py --with-tsql-parser  also install sqlfluff (optional T-SQL parser; brings two MPL-2.0 dependencies)
     python install.py --check             only report what is installed and what is missing; change nothing
     python install.py --dry-run           print what would be done; change nothing
 
@@ -208,7 +209,7 @@ def build_plan(args: argparse.Namespace, lock: dict) -> list[Step]:
         steps.append(Step(f"create virtual environment {venv_dir}", [sys.executable, "-m", "venv", str(venv_dir)]))
     pip = [str(py), "-m", "pip", "--disable-pip-version-check"]
     steps.append(Step("upgrade pip", pip + ["install", "--upgrade", "pip", "-q"]))
-    install = pip + ["install", "-e", str(ROOT)]
+    install = pip + ["install", "-e", f"{ROOT}[tsql-parser]" if getattr(args, "with_tsql_parser", False) else str(ROOT)]
     if not args.runtime_only:
         install += ["-r", str(ROOT / "requirements-dev.txt")]
     steps.append(Step("install legacy-graph" + ("" if args.runtime_only else " with development and test dependencies"), install))
@@ -262,6 +263,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--runtime-only", action="store_true", help="skip the development and test dependencies")
     ap.add_argument("--with-codegraph", action="store_true", help="also install the pinned codegraph (Node.js and npm required)")
     ap.add_argument("--with-antlr", action="store_true", help="also install the pinned ANTLR tool and Python runtime (Java required)")
+    ap.add_argument("--with-tsql-parser", action="store_true",
+                    help="also install sqlfluff for parser-confirmed T-SQL evidence (MIT, but it pulls in two MPL-2.0 packages, pathspec and tqdm)")
     ap.add_argument("--check", action="store_true", help="report what is installed and what is missing; change nothing")
     ap.add_argument("--dry-run", action="store_true", help="print the steps without running them")
     return ap.parse_args(argv)

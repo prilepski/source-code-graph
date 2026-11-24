@@ -31,9 +31,9 @@ rels:
   INCLUDES:             {from: [AspPage, AspInclude, File, ScriptFile], to: [AspPage, AspInclude, File, ScriptFile]}
   INSTANTIATES:         {from: [code_unit], to: [ComComponent, DotnetType, Vb6Class]}
   # Data
-  READS:                {from: [code_unit], to: [data_object]}
+  READS:                {from: [code_unit, View], to: [data_object]}
   WRITES:               {from: [code_unit], to: [data_object]}
-  EXECUTES:             {from: [code_unit], to: [sql_routine]}
+  EXECUTES:             {from: [code_unit, View], to: [sql_routine]}
   DEPENDS_ON:           {from: [sql_object, Project, Database, Service], to: ["*"]}
   FOREIGN_KEY_TO:       {from: [Table, Column], to: [Table, Column]}
   # Mapping

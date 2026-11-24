@@ -531,6 +531,67 @@
       "file_types": [],
       "repo": null,
       "notes": "No open-source corpus: fixtures only."
+    },
+    {
+      "id": "tsql_heldout",
+      "name": "T-SQL held-out projects",
+      "rank": 17,
+      "aqs_inventory_files": {},
+      "file_types": [
+        ".sql",
+        ".sqlproj"
+      ],
+      "repo": {
+        "url": "https://github.com/microsoft/sql-server-samples",
+        "ref": "26dc1258b431470f515775b8c98ae77e1d66e39a",
+        "license": "MIT",
+        "subpaths": [
+          "samples/applications/iot-smart-grid/Db",
+          "samples/features/in-memory-database/in-memory-oltp/ticket-reservations",
+          "samples/databases/futon-manufacturing",
+          "samples/demos/belgrade-product-catalog-demo",
+          "samples/features/sql-graph",
+          "samples/demos/SQLDW"
+        ],
+        "include": [
+          "**/*.sql",
+          "**/*.sqlproj"
+        ],
+        "observed_files": {
+          ".sql": 58,
+          ".sqlproj": 2
+        },
+        "expected_min_files": {
+          ".sql": 50,
+          ".sqlproj": 2
+        }
+      },
+      "notes": "Other databases of the same MIT repository (IoT, in-memory OLTP, manufacturing, JSON/temporal demo, SQL graph, SQL DW). Never used to tune the tsql scanner: they measure how it behaves on SQL it has not seen. Several reference tables of other databases on purpose (sql-graph)."
+    },
+    {
+      "id": "tsql_dynamic_sql",
+      "name": "T-SQL dynamic SQL and very large procedures",
+      "rank": 18,
+      "aqs_inventory_files": {},
+      "file_types": [
+        ".sql"
+      ],
+      "repo": {
+        "url": "https://github.com/olahallengren/sql-server-maintenance-solution",
+        "ref": "41617578643e722b790ea4d57ef80f8de38ae747",
+        "license": "MIT",
+        "subpaths": [],
+        "include": [
+          "**/*.sql"
+        ],
+        "observed_files": {
+          ".sql": 6
+        },
+        "expected_min_files": {
+          ".sql": 5
+        }
+      },
+      "notes": "Ola Hallengren's maintenance solution: a handful of very large procedures built almost entirely from dynamic SQL. Stress set for dynamic-SQL detection, throughput and robustness. The First Responder Kit was considered but its license is not machine-recognisable (NOASSERTION), so the gate would drop it."
     }
   ]
 }

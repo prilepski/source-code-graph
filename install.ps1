@@ -8,6 +8,7 @@
   .\install.ps1 -Yes             do not ask before installing missing software with winget
   .\install.ps1 -WithCodegraph   also make sure Node.js is present and install the pinned codegraph
   .\install.ps1 -WithAntlr       also make sure Java is present and install the pinned ANTLR tool
+  .\install.ps1 -WithTsqlParser  also install sqlfluff (optional T-SQL parser; two MPL-2.0 dependencies)
   .\install.ps1 -RuntimeOnly     skip the development and test dependencies
   .\install.ps1 -DryRun          print the steps install.py would run
   .\install.ps1 -Python PATH     use this Python interpreter;  -Venv PATH  use this virtual environment directory
@@ -22,6 +23,7 @@ param(
     [switch]$RuntimeOnly,
     [switch]$WithCodegraph,
     [switch]$WithAntlr,
+    [switch]$WithTsqlParser,
     [switch]$DryRun,
     [string]$Python = "",
     [string]$Venv = ""
@@ -169,6 +171,7 @@ if ($DryRun) { $forward += "--dry-run" }
 if ($RuntimeOnly) { $forward += "--runtime-only" }
 if ($WithCodegraph) { $forward += "--with-codegraph" }
 if ($WithAntlr) { $forward += "--with-antlr" }
+if ($WithTsqlParser) { $forward += "--with-tsql-parser" }
 if ($Venv) { $forward += @("--venv", $Venv) }
 
 & $py[0] @prefix (Join-Path $Here "install.py") @forward

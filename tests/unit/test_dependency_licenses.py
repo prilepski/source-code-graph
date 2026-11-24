@@ -77,3 +77,35 @@ def test_runtime_dependencies_have_permissive_licenses():
         if verdict != "allowed":
             problems.append(f"{key}: {verdict} ({text[:80]!r})")
     assert not problems, "dependency license check failed:\n  " + "\n  ".join(problems)
+
+
+# ---- the optional T-SQL parser extra (`pip install legacy-graph[tsql-parser]`) is not part of the core closure above, so it is checked here.
+# sqlfluff itself is MIT; two of its dependencies are MPL-2.0 (file-level copyleft, unmodified use as a library). They are the reason it is
+# an extra and not a core dependency. Any NEW non-permissive package in its closure must fail this test, not slip in unnoticed.
+KNOWN_MPL_IN_TSQL_PARSER = {"pathspec", "tqdm"}
+
+
+def test_optional_tsql_parser_closure_has_no_unexpected_copyleft():
+    try:
+        deps = runtime_closure("sqlfluff")
+    except Exception:                                         # pragma: no cover
+        pytest.skip("sqlfluff is not installed")
+    if "sqlfluff" not in deps:
+        pytest.skip("sqlfluff is not installed")
+    problems, mpl = [], set()
+    for key, dist in sorted(deps.items()):
+        text = license_text(dist)
+        verdict = classify(text)
+        if verdict == "allowed":
+            continue
+        if key in KNOWN_MPL_IN_TSQL_PARSER and re.search(r"\bMPL\b|Mozilla Public", text, re.I):
+            mpl.add(key)
+            continue
+        problems.append(f"{key}: {verdict} ({text[:80]!r})")
+    assert not problems, "unexpected license in the sqlfluff closure:\n  " + "\n  ".join(problems)
+    assert mpl <= KNOWN_MPL_IN_TSQL_PARSER
+
+
+def test_sqlfluff_is_not_a_core_dependency():
+    core = {re.sub(r"[-_.]+", "-", name).lower() for name in runtime_closure()}
+    assert "sqlfluff" not in core and "pathspec" not in core and "tqdm" not in core

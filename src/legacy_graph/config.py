@@ -18,6 +18,9 @@ ADAPTER_PLACEHOLDERS = {"repo_name", "repo_path", "out_dir", "work_dir", "scope"
 BUILTIN_ADAPTERS = {
     "project-build": ["-I", "-m", "legacy_graph.adapters.project_build", "--repo-name", "{repo_name}", "--repo-path", "{repo_path}",
                       "--out", "{out_dir}", "--files-from", "{work_dir}/classify/{repo_name}/nodes.jsonl"],
+    "tsql": ["-I", "-m", "legacy_graph.adapters.tsql", "--repo-name", "{repo_name}", "--repo-path", "{repo_path}",
+             "--out", "{out_dir}", "--files-from", "{work_dir}/classify/{repo_name}/nodes.jsonl",
+             "--cache-dir", "{work_dir}/cache/tsql"],
 }
 
 

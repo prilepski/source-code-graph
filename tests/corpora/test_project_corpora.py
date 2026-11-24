@@ -26,11 +26,14 @@ def corpus_cache():
     return {}
 
 
+ROOTS = {"tsql_ssdt": "samples/databases/wide-world-importers"}       # the tree is shared by every technology of the same repository
+
+
 def run_on(tech, tmp_path_factory, cache):
     if tech not in cache:
         c = fetch.fetch_technology(tech)
         out = tmp_path_factory.mktemp(f"pb-{tech}")
-        stats = pb.run("corp", c.path, out)
+        stats = pb.run("corp", c.path / ROOTS.get(tech, ""), out)
         load = lambda name: [r for _, r in read_jsonl(out / f"{name}.jsonl")]
         cache[tech] = (c, stats, {n: load(n) for n in ("nodes", "edges", "errors", "unresolved")})
     return cache[tech]
@@ -40,7 +43,9 @@ def run_on(tech, tmp_path_factory, cache):
 @pytest.mark.parametrize("tech", TECHS)
 def test_every_project_file_is_read_without_errors(tech, tmp_path_factory, corpus_cache, corpus_verdict):
     c, stats, d = run_on(tech, tmp_path_factory, corpus_cache)
-    project_files = [p for p in c.files if PurePosixPath(p).suffix.lower() in pb.PROJECT_EXTS]
+    root = ROOTS.get(tech, "")
+    rel = (lambda p: p[len(root) + 1:]) if root else (lambda p: p)
+    project_files = [rel(p) for p in c.files if PurePosixPath(p).suffix.lower() in pb.PROJECT_EXTS]
     assert project_files, "the corpus has no project files"
     assert d["errors"] == [], d["errors"][:3]
     nodes = {n["id"]: n for n in d["nodes"]}
@@ -94,7 +99,7 @@ def test_dnn_missing_sources_come_only_from_one_stale_project(tech, tmp_path_fac
 def test_wwi_sqlprojects_own_every_sql_file(tech, tmp_path_factory, corpus_cache, corpus_verdict):
     c, stats, d = run_on(tech, tmp_path_factory, corpus_cache)
     assert d["unresolved"] == []
-    sql_files = {f"file:corp/{p}" for p in c.files if p.lower().endswith(".sql")}
+    sql_files = {f"file:corp/{p[len(ROOTS[tech]) + 1:]}" for p in c.files if p.lower().endswith(".sql")}
     members = {e["from"] for e in d["edges"] if e["rel"] == "MEMBER_OF_PROJECT"}
     assert len(members) >= 368 and {m for m in members if m.lower().endswith(".sql")} <= sql_files
     assert {n["props"]["language"] for n in d["nodes"] if n["label"] == "Project"} == {"sql"}

@@ -6,6 +6,7 @@
 #   ./install.sh --yes               do not ask before installing missing system software with the package manager
 #   ./install.sh --with-codegraph    also make sure Node.js is present and install the pinned codegraph
 #   ./install.sh --with-antlr        also make sure Java is present and install the pinned ANTLR tool
+#   ./install.sh --with-tsql-parser  also install sqlfluff (optional T-SQL parser; two MPL-2.0 dependencies)
 #   ./install.sh --python PATH       use this Python interpreter
 #
 # Other options (--runtime-only, --dry-run, --venv PATH) are passed to install.py; see `python install.py --help`.
@@ -27,7 +28,7 @@ n=$#
 while [ "$n" -gt 0 ]; do
   a=$1; shift; n=$((n - 1))
   case "$a" in
-    -h|--help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -y|--yes) YES=1 ;;
     --python)
       [ "$n" -gt 0 ] || die "--python needs a value"

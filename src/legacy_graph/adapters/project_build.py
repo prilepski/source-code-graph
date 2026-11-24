@@ -40,7 +40,7 @@ NOT_MEMBERS = {"reference", "projectreference", "comreference", "comfilereferenc
 # a listed-but-missing file of these kinds is worth reporting
 REQUIRED_KINDS = {"class", "module", "form", "usercontrol", "propertypage", "userdocument", "designer", "resfile32", "compile", "content", "embeddedresource", "build", "predeploy", "postdeploy", "page", "resource",
                   "applicationdefinition", "typescriptcompile"}
-IMPLICIT_ITEMS = {"csharp": [("Compile", "**/*.cs")], "vb": [("Compile", "**/*.vb")]}
+IMPLICIT_ITEMS = {"csharp": [("Compile", "**/*.cs")], "vb": [("Compile", "**/*.vb")], "sql": [("Build", "**/*.sql")]}   # SDK-style: Microsoft.Build.Sql
 SKIP_DIRS = {".git", ".svn", ".hg", ".vs"}
 IMPLICIT_CONF, CONDITIONAL_CONF, ASSUMED_CONF = 0.9, 0.8, 0.7
 
