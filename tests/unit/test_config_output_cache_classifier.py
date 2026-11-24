@@ -304,7 +304,7 @@ def test_records_are_valid_and_carry_provenance(tmp_path):
     assert all(records.validate_node(n, s, {"aqs"}) == [] for n in nodes)
     assert all(records.validate_edge(e, s, {"aqs"}) == [] for e in edges)
     f = next(n for n in nodes if n["id"] == "file:aqs/Scripts/jquery.min.js")
-    assert f["origin"] == "vendor" and f["props"]["origin_reason"] == "file name matches *.min.js" and len(f["props"]["sha256"]) == 64
+    assert f["origin"] == "vendor" and f["props"]["origin_reason"] == "file name matches *.min.*" and len(f["props"]["sha256"]) == 64
     assert f["file"] == "aqs/Scripts/jquery.min.js"
 
 
@@ -314,3 +314,19 @@ def test_summary_counts(tmp_path):
     assert s["files"] == 5 and s["binary_skipped"] == 1
     assert s["by_origin"] == {"demo": 1, "first-party": 2, "generated": 1, "vendor": 1}
     assert s["top_extensions"][".cs"] == {"first-party": 1, "generated": 1}
+
+
+# Gaps found by running the path rules over the 10,940 files of Dnn.Platform (a vendor-heavy .NET Framework code base).
+@pytest.mark.parametrize("path,origin", [
+    ("Website/Resources/Shared/scripts/slides.min.jquery.js", "vendor"),          # '.min' is not the last name segment
+    ("Website/Resources/Shared/components/CodeEditor/lib/codemirror.js", "vendor"),
+    ("EditBar/scripts/contrib/require.js", "vendor"),
+    ("Web/external/charts/chart.js", "vendor"),
+    ("Site/3rdParty/x/y.js", "vendor"),
+    ("Website/Resources/Shared/scripts/dnn.jquery.js", "first-party"),            # first-party plugin that merely mentions jQuery
+    ("Website/Resources/Shared/scripts/dnn.jquery.tooltip.js", "first-party"),
+    ("Dnn.React.Common/src/DatePicker/timeZones.js", "first-party"),
+    ("Admin/ClientSide/Sites.Web/src/_exportables/lib/SitesListView.js", "first-party"),   # a generic 'lib' folder is not vendor on its own
+])
+def test_rules_from_a_real_vendor_heavy_codebase(path, origin):
+    assert classifier.Classifier().classify(path)[0] == origin

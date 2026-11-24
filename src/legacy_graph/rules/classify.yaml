@@ -4,10 +4,11 @@
 version: 1
 ignore_dirs: [".git", ".svn", ".hg", ".vs"]          # version-control and IDE metadata: never walked
 vendor:
-  dir_names: [node_modules, vendor, packages, bower_components, third_party, thirdparty, third-party, xulrunner,
-              ckeditor, fckeditor, tinymce, extjs, yui, jquery-ui]
-  name_globs: ["*.min.js", "*.min.css", "jquery*.js", "jquery*.css", "bootstrap*.js", "bootstrap*.css", "angular*.js",
-               "knockout*.js", "modernizr*.js", "prototype.js", "scriptaculous*.js", "moment*.js", "underscore*.js"]
+  dir_names: [node_modules, vendor, packages, bower_components, third_party, thirdparty, third-party, 3rdparty, 3rd-party,
+              contrib, external, externals, xulrunner, ckeditor, fckeditor, tinymce, extjs, yui, jquery-ui]
+  name_globs: ["*.min.*", "jquery*.js", "jquery*.css", "bootstrap*.js", "bootstrap*.css", "angular*.js",
+               "knockout*.js", "modernizr*.js", "prototype.js", "scriptaculous*.js", "moment*.js", "underscore*.js",
+               "codemirror*.js", "require.js"]
 generated:
   name_globs: ["*.designer.cs", "*.designer.vb", "*.g.cs", "*.g.i.cs", "*.generated.*", "reference.cs", "reference.vb",
                "assemblyinfo.cs", "assemblyinfo.vb", "*.aspx.designer.*", "*.resources.cs"]
