@@ -238,35 +238,29 @@ Principles:
 ### 4.1 Repository structure
 
 ```
-legacy-graph/
-├─ schema/
-│   ├─ node-types.yaml        # labels, required props, ID rules
-│   ├─ edge-types.yaml        # relationship types, allowed endpoint labels
-│   └─ id-rules.md            # canonicalization rules
-├─ orchestrator/
-│   ├─ stages/                # classify → adapters → linkers → assemble → load
-│   ├─ validation/            # schema check, dangling-edge rejection
-│   └─ cache/                 # content-hash cache
-├─ adapters/
-│   ├─ project-build/
-│   ├─ tsql/                  # sqlfluff + token scanner, preprocessing (GO, SQLCMD)
-│   ├─ dotnet-codegraph/
-│   ├─ vb6-asp/
-│   ├─ xml-ibatis/
-│   └─ web-js/
-├─ linkers/
-│   ├─ deterministic/
-│   └─ llm-cross-solution/    # prompts, candidate builder, adjudicator
-├─ loader/                    # JSONL → SQLite (bulk insert, FK check, indexes, FTS5)
-├─ query/                     # shared query library: SQL helpers + in-memory graph
-├─ mcp-server/                # thin MCP layer over query/
-├─ viewer/
-│   ├─ server/                # `serve` command: JSON API over query/
-│   └─ web/                   # static Cytoscape.js bundle (ES modules, no build)
-├─ config/                    # config JSON schema, vendor/generated rules, model pin
-├─ tests/                     # golden fixtures per adapter
-└─ (no run output here)       # all results go to output.dir (section 4.2)
+source-code-graph/                  # this repository
+├─ pyproject.toml                   # package `legacy-graph`, Python 3.10+, runtime dependency: PyYAML
+├─ src/legacy_graph/
+│   ├─ schema/                      # node-types.yaml, edge-types.yaml (labels, ID prefixes, endpoint rules): packaged data
+│   ├─ rules/classify.yaml          # default vendor / generated / demo rules
+│   ├─ schema_def.py ids.py jsonl.py records.py     # schema, canonical IDs, JSONL contract, record validation
+│   ├─ config.py output.py cache.py classifier.py   # configuration, output layout, hash caches, first-pass classification
+│   ├─ assemble.py loader.py verify.py report.py    # merge + validate, SQLite build, verification gates, reports
+│   ├─ orchestrator.py cli.py                       # stage runner and `legacy-graph` command
+│   ├─ adapters/                    # (Phases 2+) project-build, tsql, dotnet-codegraph, vb6-asp, xml-ibatis, web-js, generators
+│   ├─ linkers/                     # (Phases 5+) deterministic and LLM cross-solution linkers
+│   ├─ query/                       # (Phase 6) shared query library: SQL helpers + numpy/scipy CSR graph
+│   ├─ mcp/                         # (Phase 6) thin MCP layer over query/
+│   └─ viewer/                      # (Phase 6b) `serve` command and static Cytoscape.js bundle
+├─ tests/
+│   ├─ unit/ e2e/                   # unit tests; end-to-end two-repository fixture with a real adapter subprocess
+│   ├─ corpora/                     # pinned open-source corpora, license gate, fetcher
+│   ├─ tsql-eval/ spikes/           # Phase 0 evaluation and storage spike (with their own tests)
+├─ designs/                         # this document and phase results
+└─ .github/workflows/ci.yml         # Linux, macOS, Windows x Python 3.10, 3.12
 ```
+
+Run output never goes in this repository: all results go to `output.dir` (section 4.2).
 
 The whole tool is one Python package with console scripts: `legacy-graph build --config <file>`, `legacy-graph serve --out <dir>`, `legacy-graph mcp --out <dir>`. It is installable with `pipx`/`uvx`, so the MCP can be pinned by version.
 
@@ -342,28 +336,31 @@ What we give up compared with Neo4j, and how it is handled: no Cypher (replaced 
 
 ## 5. Data contract
 
----
-
-## 5. Data contract
-
 ### 5.1 JSONL records
 
 Each adapter writes `nodes.jsonl` and `edges.jsonl`.
 
 ```json
-{"type":"node","id":"sqlproc:AQS.dbo.usp_GetOrder","label":"StoredProcedure",
+{"type":"node","id":"sqlproc:aqs.dbo.usp_getorder","label":"StoredProcedure",
  "props":{"name":"usp_GetOrder","schema":"dbo","database":"AQS"},
- "file":"db/Orders/usp_GetOrder.sql","line":1,
+ "file":"aqs/db/Orders/usp_GetOrder.sql","line":1,
  "origin":"first-party","producer":"tsql-sqlfluff@1.0"}
 
-{"type":"edge","rel":"READS","from":"sqlproc:AQS.dbo.usp_GetOrder",
- "to":"sqltable:AQS.dbo.Orders",
- "evidence":{"file":"db/Orders/usp_GetOrder.sql","line":14,"snippet":"FROM dbo.Orders o"},
+{"type":"edge","rel":"READS","from":"sqlproc:aqs.dbo.usp_getorder",
+ "to":"sqltable:aqs.dbo.orders",
+ "evidence":{"file":"aqs/db/Orders/usp_GetOrder.sql","line":14,"snippet":"FROM dbo.Orders o"},
  "evidence_class":"parser","confidence":1.0,
  "producer":"tsql-sqlfluff@1.0"}
 ```
 
-Required on every record: `id`/endpoints, `producer` (name@version), `file`+`line` where applicable. Required on every edge: `evidence_class` in `{parser, codegraph, regex, llm, config}` and `confidence` in `[0,1]`.
+Rules enforced by `records.py` and `assemble.py` (Phase 1):
+
+- Required on every node: `id` (with the label's prefix, see `schema/node-types.yaml`), `label`, `props.name`, `producer` (`name@version`); `origin` defaults to `first-party`. Required on every edge: `rel`, `from`, `to`, `evidence_class`, `confidence` in `[0,1]`, `producer`.
+- `evidence_class` is one of `parser`, `codegraph`, `regex`, `llm`, `config`, `structural` (`structural` = containment facts such as Repository CONTAINS File, confidence 1.0). `llm` is allowed only on `LIKELY_*` types, which in turn require `llm`, `model` and `prompt_version`.
+- `file` values are repository-qualified (`<repo>/<path>`, forward slashes, the first segment must be a configured repository name), matching the path part of file IDs.
+- Unknown keys are rejected. Invalid records are rejected and listed in `reports/rejected.jsonl`; they are never repaired.
+- An edge whose endpoint is not an assembled node (dangling) is rejected, never auto-created; so is an edge whose endpoint labels are not allowed for its relationship type.
+- Adapters may also write `errors.jsonl` (per-file parse failures: `producer`, `file`, `line`, `message`) and `unresolved.jsonl` (`from`, `text`, `kind`, `file`, `line`, `producer`); both go into database tables.
 
 ### 5.2 ID canonicalization (in code, never in prompts)
 
@@ -619,12 +616,13 @@ Status (2026-11-24; details and numbers in `designs/phase-0-results.md`):
 
 ### Phase 1: Foundations (1-2 weeks)
 
-- `schema/` v1, JSONL contract, ID rules.
-- Orchestrator skeleton: stage runner, validation (schema + dangling edges), content-hash cache.
-- Classifier (vendor/generated/first-party).
-- Config: JSON schema and validation for `repositories[]` and `output` (marker file, exclusion of `output.dir` from indexing, `include_snippets`, `keep_intermediate`); output layout and `manifest.json`.
-- Loader: JSONL to SQLite with foreign keys, indexes, FTS5, `application_id`/`user_version`, content hash.
-- **Exit:** a synthetic fixture (two repositories) loads end to end into the output layout; classification report reviewed by the team.
+- [done] Schema v1 (`schema/*.yaml`), JSONL contract, canonical ID rules, record validation.
+- [done] Orchestrator: stage runner (prepare, classify, adapters, assemble, load, verify, report), adapter subprocess contract, validation (schema + dangling edges), content-hash caches.
+- [done] Classifier (first-party / vendor / generated / demo) with default rules, config overrides, per-file reasons and a classification report.
+- [done] Config: validation of `repositories[]`, `output`, `adapters`, `classification`; output marker and layout; `manifest.json`; the output directory is excluded from indexing.
+- [done] Loader: JSONL to SQLite with integer keys, lookup tables, foreign keys, indexes, FTS5, readable views, `application_id`/`user_version`, content hash, atomic replacement, verification gates.
+- [done] CI on Linux, macOS and Windows with Python 3.10 and 3.12; dependency-license guard.
+- **Exit:** a synthetic two-repository fixture loads end to end through a real adapter subprocess into the output layout (`tests/e2e`); the classification report shows files by origin. Team review of the classification rules on the real repository is still to do.
 
 ### Phase 2: Project/build graph (1-2 weeks)
 
@@ -730,6 +728,12 @@ A usable SQL + .NET + iBATIS graph with MCP v1: roughly 8-12 weeks (dropping Neo
 | Database keys | Integer surrogate keys; canonical text ID in `nodes.key` | Phase 0 spike: text keys made the database 6.8 times larger. |
 | Large SQL files | Files above a size cap (default 200 KB) are analysed by the token scanner only | Real corpus: 17 files hold 82% of the bytes (seed data). |
 | T-SQL analysis | sqlfluff plus the token scanner on every file, merged with per-edge evidence class | Real-corpus bake-off; accuracy against an oracle still to measure. |
+| Evidence classes | `parser, codegraph, regex, llm, config` plus `structural` | Phase 1: containment facts (Repository CONTAINS File) are neither parsed nor inferred. |
+| `file` fields in JSONL | Repository-qualified (`<repo>/<path>`) | Phase 1: matches file IDs and lets cross-repository linkers cite evidence unambiguously. |
+| Schema files | YAML packaged inside `legacy_graph/schema/` | Phase 1: ships with the package so the MCP and viewer read the same schema; the only runtime dependency is PyYAML. |
+| Adapters | Subprocesses listed in the config with placeholders (`{repo_path}`, `{out_dir}`, ...); non-zero exit fails the build; per-file failures go to `errors.jsonl` | Phase 1, section 7 contract. |
+| Failed build | Removes the previous `db/` first; leaves no database rather than a stale or partial one | Phase 1: a consumer can never mistake an old graph for the current build. `work/cache` is kept. |
+| CI | GitHub Actions: Linux, macOS, Windows x Python 3.10 and 3.12 | Phase 1: enforces platform independence and the "all tests pass before the next phase" rule. |
 | Component placement | Option C: db and static viewer in the output; MCP as a pinned package with a config snippet in the output | Section 4.2. |
 | Viewer library | Cytoscape.js (vendored, ES modules, no build) | Section 9.6. |
 | Language | Python for everything this project owns | Third-party tools (codegraph, Node) remain subprocesses. |

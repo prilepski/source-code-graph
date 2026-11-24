@@ -1,0 +1,33 @@
+# Node labels (design doc section 6.1) and the canonical ID prefix each label must use (section 5.2).
+# Every node also carries: id, name, repo, file, line, origin, producer, solution (see records.py).
+version: 1
+origins: [first-party, vendor, generated, demo]
+labels:
+  Repository:       {prefix: repo,      description: "A configured source repository"}
+  Solution:         {prefix: solution,  description: "Visual Studio solution (.sln) or VB6 group (.vbg)"}
+  Project:          {prefix: project,   description: ".csproj/.vbproj/.sqlproj/.vbp project"}
+  Assembly:         {prefix: assembly,  description: "Output or referenced assembly / framework"}
+  File:             {prefix: file,      required_props: [path], description: "A file in a repository, with origin classification"}
+  Database:         {prefix: sqldb,     description: "SQL database"}
+  Table:            {prefix: sqltable,  description: "SQL table"}
+  Column:           {prefix: sqlcol,    description: "SQL column"}
+  View:             {prefix: sqlview,   description: "SQL view"}
+  StoredProcedure:  {prefix: sqlproc,   description: "SQL stored procedure"}
+  Function:         {prefix: sqlfunc,   description: "SQL function"}
+  Trigger:          {prefix: sqltrigger, description: "SQL trigger"}
+  DotnetType:       {prefix: dotnet,    description: "C#/VB.NET type"}
+  DotnetMethod:     {prefix: dotnet,    description: "C#/VB.NET method"}
+  Vb6Class:         {prefix: vb6,       description: "VB6 class"}
+  Vb6Module:        {prefix: vb6,       description: "VB6 module (.bas)"}
+  AspPage:          {prefix: asp,       description: "Classic ASP page"}
+  AspInclude:       {prefix: aspinc,    description: "Classic ASP include file"}
+  ComComponent:     {prefix: com,       description: "COM component by ProgID"}
+  IbatisStatement:  {prefix: ibatis,    description: "iBATIS mapped statement"}
+  Service:          {prefix: service,   description: "Service or contract (WSDL/ASMX/SVC)"}
+  ServiceOperation: {prefix: svc,       description: "Service operation"}
+  XmlSchema:        {prefix: xsd,       description: "XSD/DTD schema"}
+  XsltTransform:    {prefix: xslt,      description: "XSLT transform"}
+  ConfigSetting:    {prefix: config,    description: "Configuration setting"}
+  ScriptFile:       {prefix: script,    description: "JS/PowerShell/batch script"}
+  Template:         {prefix: template,  description: "CodeSmith/T4 template"}
+  Pipeline:         {prefix: pipeline,  description: "CI/CD pipeline definition"}

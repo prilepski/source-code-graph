@@ -5,20 +5,54 @@ Design and plan: [designs/legacy-code-graph-design-and-plan.md](designs/legacy-c
 
 ## Status
 
-Phase 0 (spikes and decisions) is complete: design doc, T-SQL parser evaluation and real-corpus bake-off (`tests/tsql-eval/`),
-open-source test corpora with an automatic license gate and fetcher (`tests/corpora/`), and the storage spike (`tests/spikes/`).
-Results and decisions: [designs/phase-0-results.md](designs/phase-0-results.md). No product code yet; Phase 1 (foundations) is next.
+- Phase 0 (spikes and decisions): complete. Results: [designs/phase-0-results.md](designs/phase-0-results.md).
+- Phase 1 (foundations): complete. `legacy-graph build` classifies files, runs adapters, merges and validates their output and loads it into
+  one SQLite database with reports and a manifest. No real adapters yet; Phase 2 (project/build graph) is next.
+
+## Use
+
+```
+pip install -e .
+legacy-graph validate-config --config config.json
+legacy-graph build --config config.json [--keep-intermediate] [-v]
+```
+
+`config.json` lists the repositories to index and the output directory (an absolute path, or relative to the config file; it can be
+inside a repository). Example:
+
+```json
+{
+  "version": 1,
+  "output": {"dir": "/path/to/output", "include_snippets": true, "keep_intermediate": false},
+  "repositories": [{"name": "aqs", "path": "/path/to/aqs", "ref": "main"}],
+  "adapters": [{"name": "tsql", "command": ["python", "my_adapter.py", "--repo-name", "{repo_name}", "--repo-path", "{repo_path}", "--out", "{out_dir}"]}],
+  "classification": {"rules": [{"origin": "vendor", "path_glob": "legacy/lib/*"}], "ignore_globs": ["*.bak"]}
+}
+```
+
+Output (only inside `output.dir`, which must be empty or created by this tool):
+
+```
+<output.dir>/
+  .codegraph-output       marker: the tool refuses to write into other non-empty directories
+  manifest.json           schema version, repository commits, counts, database content hash
+  db/codegraph.sqlite     the graph: one portable file
+  reports/                coverage.json/.md, classification-<repo>.json, rejected.jsonl
+  work/                   intermediate JSONL (removed unless keep_intermediate); work/cache survives rebuilds
+```
+
+An adapter is any executable that writes `nodes.jsonl` and `edges.jsonl` (and optionally `errors.jsonl`, `unresolved.jsonl`) into the
+`{out_dir}` it is given; the record format is in section 5 of the design doc. A non-zero exit code fails the build.
 
 ## Development
 
 ```
-pip install -r requirements-dev.txt
+pip install -e . -r requirements-dev.txt
 cd tests && pytest
 ```
 
-Platform independence is a requirement: everything must run on Windows, macOS and Linux with Python 3.10+ (and Node only
-for codegraph). So far the tests have been run on macOS with Python 3.12; Linux, Windows and Python 3.10/3.11 runs are still to
-be established in CI (Phase 1).
+Platform independence is a requirement: everything must run on Windows, macOS and Linux with Python 3.10+ (and Node only for codegraph).
+CI runs the tests on all three systems with Python 3.10 and 3.12.
 
 ## How phases work
 

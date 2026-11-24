@@ -1,0 +1,152 @@
+"""The build pipeline (design doc section 4): validate, classify, adapters, assemble, load, verify, report, manifest.
+
+Adapters are subprocesses behind a strict contract (section 7): they receive the repository and an output directory and write
+nodes.jsonl / edges.jsonl (and optionally errors.jsonl, unresolved.jsonl). Per-file parse failures belong in errors.jsonl; a non-zero
+exit code means infrastructure failure and fails the build.
+"""
+from __future__ import annotations
+
+import json
+import logging
+import subprocess
+import time
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from pathlib import Path
+
+from . import SCHEMA_VERSION, __version__, classifier, output
+from .assemble import Assembled, assemble, find_inputs
+from .cache import HashCache
+from .config import AdapterCfg, Config, RepoCfg
+from .jsonl import write_jsonl
+from .loader import LoadStats, build_database
+from .report import write_reports
+from .schema_def import load_schema
+from .verify import verify_database
+
+log = logging.getLogger("legacy_graph")
+
+
+class BuildError(RuntimeError):
+    pass
+
+
+@dataclass
+class BuildResult:
+    layout: output.Layout
+    manifest: dict
+    stats: LoadStats
+    assembled: Assembled
+    coverage: dict
+    timings: dict[str, float] = field(default_factory=dict)
+
+
+def git_commit(repo_path: Path) -> str | None:
+    try:
+        p = subprocess.run(["git", "-C", str(repo_path), "rev-parse", "HEAD"], capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    sha = p.stdout.strip()
+    return sha if p.returncode == 0 and len(sha) == 40 else None
+
+
+def _format_command(adapter: AdapterCfg, repo: RepoCfg, out_dir: Path, work_dir: Path) -> list[str]:
+    values = {"repo_name": repo.name, "repo_path": str(repo.path), "out_dir": str(out_dir), "work_dir": str(work_dir),
+              "scope": ",".join(repo.scopes)}
+    return [part.format(**values) for part in adapter.command]
+
+
+def run_adapter(adapter: AdapterCfg, repo: RepoCfg, layout: output.Layout) -> Path:
+    out_dir = layout.work / "adapters" / adapter.name / repo.name
+    out_dir.mkdir(parents=True, exist_ok=True)
+    cmd = _format_command(adapter, repo, out_dir, layout.work)
+    log.info("adapter %s on %s", adapter.name, repo.name)
+    try:
+        p = subprocess.run(cmd, cwd=repo.path, capture_output=True, text=True, timeout=adapter.timeout_seconds)
+    except subprocess.TimeoutExpired:
+        raise BuildError(f"adapter '{adapter.name}' timed out after {adapter.timeout_seconds}s on repository '{repo.name}'") from None
+    except OSError as e:
+        raise BuildError(f"adapter '{adapter.name}' could not be started ({cmd[0]!r}): {e}") from None
+    (out_dir / "adapter.log").write_text(f"$ {' '.join(cmd)}\n--- stdout\n{p.stdout}\n--- stderr\n{p.stderr}\n", encoding="utf-8")
+    if p.returncode != 0:
+        tail = "\n".join((p.stderr or p.stdout).strip().splitlines()[-8:])
+        raise BuildError(f"adapter '{adapter.name}' failed on repository '{repo.name}' (exit code {p.returncode}):\n{tail}")
+    return out_dir
+
+
+def run_build(cfg: Config) -> BuildResult:
+    t_start = time.perf_counter()
+    timings: dict[str, float] = {}
+    schema = load_schema()
+    repo_names = [r.name for r in cfg.repositories]
+
+    def stage(name: str, t0: float) -> float:
+        timings[name] = time.perf_counter() - t0
+        log.info("stage %-9s %6.2fs", name, timings[name])
+        return time.perf_counter()
+
+    t = time.perf_counter()
+    layout = output.prepare(cfg.output.dir)
+    output.clean_generated(layout)
+    layout.work.mkdir(parents=True, exist_ok=True)
+    t = stage("prepare", t)
+
+    # ---- classify (built-in first-pass stage)
+    cache = HashCache(layout.cache / "file-hashes.json")
+    classification: dict[str, dict] = {}
+    for repo in cfg.repositories:
+        res = classifier.classify_repo(repo, cfg.classification, exclude=[layout.root], cache=cache)
+        nodes, edges = classifier.to_records(repo, res)
+        d = layout.work / "classify" / repo.name
+        write_jsonl(d / "nodes.jsonl", nodes)
+        write_jsonl(d / "edges.jsonl", edges)
+        summary = res.summary()
+        summary["hash_cache"] = {"hits": res.cache_hits, "misses": res.cache_misses}
+        if res.unreadable:
+            write_jsonl(d / "errors.jsonl", ({"producer": classifier.PRODUCER, "message": m} for m in res.unreadable))
+        classification[repo.name] = summary
+        log.info("classified %s: %d files", repo.name, summary["files"])
+    cache.save()
+    t = stage("classify", t)
+
+    # ---- adapters
+    for adapter in cfg.adapters:
+        for repo in cfg.repositories:
+            if adapter.repos is None or repo.name in adapter.repos:
+                run_adapter(adapter, repo, layout)
+    t = stage("adapters", t)
+
+    # ---- assemble
+    data = assemble(find_inputs(layout.work), schema, repo_names, cfg.output.include_snippets, base=layout.work)
+    t = stage("assemble", t)
+
+    # ---- load and verify
+    meta = {"include_snippets": str(cfg.output.include_snippets).lower()}
+    stats = build_database(layout.db, data, schema, repo_names, meta)
+    t = stage("load", t)
+    problems = verify_database(layout.db, stats)
+    if problems:
+        layout.db.unlink(missing_ok=True)
+        raise BuildError("verification failed; the database was removed:\n  " + "\n  ".join(problems))
+    t = stage("verify", t)
+
+    # ---- reports and manifest
+    timings["total"] = time.perf_counter() - t_start
+    cov = write_reports(layout.reports, data, classification, timings)
+    manifest = {
+        "manifest_version": 1,
+        "tool": {"name": "legacy-graph", "version": __version__},
+        "schema_version": SCHEMA_VERSION,
+        "built_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "repositories": [{"name": r.name, "ref": r.ref, "commit": git_commit(r.path)} for r in cfg.repositories],
+        "options": {"include_snippets": cfg.output.include_snippets, "keep_intermediate": cfg.output.keep_intermediate},
+        "counts": {"nodes": stats.nodes, "edges": stats.edges, "files": stats.files, "unresolved": stats.unresolved,
+                   "parse_errors": stats.errors, "rejected": len(data.rejections)},
+        "db": {"path": layout.db.relative_to(layout.root).as_posix(), "size_bytes": stats.size_bytes, "content_hash": stats.content_hash},
+        "reports": ["reports/coverage.json", "reports/coverage.md", "reports/rejected.jsonl"],
+    }
+    output.atomic_write_text(layout.manifest, json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+    if not cfg.output.keep_intermediate:
+        output.clean_work(layout)
+    stage("report", t)
+    return BuildResult(layout, manifest, stats, data, cov, dict(timings))
