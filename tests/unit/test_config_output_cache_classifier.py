@@ -330,3 +330,17 @@ def test_summary_counts(tmp_path):
 ])
 def test_rules_from_a_real_vendor_heavy_codebase(path, origin):
     assert classifier.Classifier().classify(path)[0] == origin
+
+
+def test_a_file_that_cannot_be_deleted_is_reported_not_a_traceback(tmp_path, monkeypatch):
+    """Windows cannot delete a database file that another program has open; the message must say so."""
+    import shutil
+    lay = output.prepare(tmp_path / "out")
+    lay.db_dir.mkdir(parents=True, exist_ok=True)
+    (lay.db_dir / "codegraph.sqlite").write_text("x")
+
+    def locked(*a, **k):
+        raise PermissionError(13, "The process cannot access the file because it is being used by another process")
+    monkeypatch.setattr(shutil, "rmtree", locked)
+    with pytest.raises(output.OutputError, match="open in another program"):
+        output.clean_generated(lay)

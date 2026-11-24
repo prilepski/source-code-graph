@@ -2,12 +2,26 @@
 from __future__ import annotations
 
 import json
-import sqlite3
 
 import pytest
 
 import project_repo
 from legacy_graph import cli, config, loader, orchestrator
+
+
+class Db:
+    """Opens a fresh read-only connection per call: Windows cannot delete a database file that is still open, and the
+    rebuild tests below replace it."""
+
+    def __init__(self, path):
+        self.path = path
+
+    def execute(self, sql, params=()):
+        con = loader.open_readonly(self.path)
+        try:
+            return con.execute(sql, params).fetchall()
+        finally:
+            con.close()
 
 
 @pytest.fixture(scope="module")
@@ -20,13 +34,11 @@ def built(tmp_path_factory):
                                 "repositories": [{"name": "demo", "path": str(root)}],
                                 "adapters": [{"builtin": "project-build"}]}), encoding="utf-8")
     res = orchestrator.run_build(config.load_config(cfgp))
-    con = loader.open_readonly(res.layout.db)
-    yield res, con, cfgp
-    con.close()
+    return res, Db(res.layout.db), cfgp
 
 
 def q(con, sql, *a):
-    return con.execute(sql, a).fetchall()
+    return con.execute(sql, a)
 
 
 def test_nothing_is_rejected(built):

@@ -69,12 +69,21 @@ def _rm_readonly(func, path, _exc):
     func(path)
 
 
+def _in_use(path: Path, e: OSError) -> OutputError:
+    return OutputError(f"cannot remove {path}: {e.strerror or e}. If a file in it is open in another program (a database browser, "
+                       f"the MCP server, a viewer), close it and run the build again.")
+
+
 def rmtree(path: Path) -> None:
-    """Remove a directory tree, also when it contains read-only files (Windows). `onerror` is deprecated since 3.12."""
-    if sys.version_info >= (3, 12):
-        shutil.rmtree(path, onexc=_rm_readonly)
-    else:
-        shutil.rmtree(path, onerror=_rm_readonly)
+    """Remove a directory tree, also when it contains read-only files (Windows). `onerror` is deprecated since 3.12.
+    A file that is open elsewhere (Windows cannot delete it) is reported as an OutputError, not a traceback."""
+    try:
+        if sys.version_info >= (3, 12):
+            shutil.rmtree(path, onexc=_rm_readonly)
+        else:
+            shutil.rmtree(path, onerror=_rm_readonly)
+    except OSError as e:
+        raise _in_use(path, e) from None
 
 
 def clean_work(layout: Layout) -> None:
@@ -97,7 +106,10 @@ def clean_generated(layout: Layout) -> None:
     clean_work(layout)
     for f in (layout.manifest,):
         if f.exists():
-            f.unlink()
+            try:
+                f.unlink()
+            except OSError as e:
+                raise _in_use(f, e) from None
 
 
 def atomic_write_text(path: Path, text: str) -> None:
