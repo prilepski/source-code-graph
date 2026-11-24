@@ -5,8 +5,9 @@ Design and plan: [designs/legacy-code-graph-design-and-plan.md](designs/legacy-c
 
 ## Status
 
-Phase 0 (bootstrap): design doc, T-SQL parser evaluation (`tests/tsql-eval/`), open-source test corpora with an automatic
-license gate (`tests/corpora/`). No product code yet.
+Phase 0 (spikes and decisions) is complete: design doc, T-SQL parser evaluation and real-corpus bake-off (`tests/tsql-eval/`),
+open-source test corpora with an automatic license gate and fetcher (`tests/corpora/`), and the storage spike (`tests/spikes/`).
+Results and decisions: [designs/phase-0-results.md](designs/phase-0-results.md). No product code yet; Phase 1 (foundations) is next.
 
 ## Development
 
@@ -16,8 +17,8 @@ cd tests && pytest
 ```
 
 Platform independence is a requirement: everything must run on Windows, macOS and Linux with Python 3.10+ (and Node only
-for codegraph). So far the tests have been run on macOS with Python 3.9; the 3.10+ and Windows/Linux runs are still to be
-established in CI.
+for codegraph). So far the tests have been run on macOS with Python 3.12; Linux, Windows and Python 3.10/3.11 runs are still to
+be established in CI (Phase 1).
 
 ## How phases work
 

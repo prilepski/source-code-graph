@@ -1,0 +1,6 @@
+# Storage spike (benchmark script and its tests). igraph is GPL: it is used only to benchmark, never imported by product code.
+numpy>=2
+scipy>=1.13
+psutil>=6
+igraph>=0.11
+rustworkx>=0.15

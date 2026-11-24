@@ -146,7 +146,7 @@ Constraint: the tooling must run on Windows, macOS and Linux without a .NET inst
 
 | Library | References found (of 53) | Clean parses (of 26) | Writes (of 16) | Execs (of 8) | Speed (1 core) |
 |---|---|---|---|---|---|
-| sqlfluff 4.1 (`tsql`) | 49 | 25 | 10 | 7 | about 9.5 KB/s, linear |
+| sqlfluff 4.1 (`tsql`) | 49 | 25 | 10 | 7 | about 9.5 KB/s, linear (19 to 24 KB/s on the real corpus below) |
 | sqlglot 30.34 | 33 | 16 | 6 | 3 | about 470 KB/s |
 | sqloxide 0.61 | 15 | 9 | not measured | not measured | very fast |
 | sqllineage 1.5.6 | 8 | 8 | not measured | not measured | slow |
@@ -161,13 +161,28 @@ Findings:
 - Not tested: the ANTLR T-SQL grammar (a tool download was blocked during the evaluation), sqlparse, tree-sitter SQL grammars.
 - Throughput planning: about 3 hours of single-core time per 100 MB of SQL (about 18 minutes on 10 cores), mitigated by multiprocessing and the content-hash cache. Total SQL size is not yet known.
 
-Caveats: the corpus is small, synthetic and written by us. Real-file recall must be measured in Phase 0 against an oracle (section 11).
+Caveats: the corpus is small, synthetic and written by us.
+
+**Real-corpus bake-off (Phase 0, WideWorldImporters SSDT projects from `microsoft/sql-server-samples`, 409 `.sql` files, 10.2 MB; `tests/tsql-eval/bakeoff.py`).** There is no independent oracle in this environment (no SQL Server), so these numbers show robustness and cross-agreement, not accuracy.
+
+| Library | Files parsed cleanly (of 392 under 200 KB) | Throughput per core |
+|---|---|---|
+| sqlfluff | 365 (93%) | 19 to 24 KB/s |
+| sqlglot | 176 (45%) | about 800 to 1,100 KB/s |
+| sqloxide | 86 (22%) | about 5,000 KB/s (but fails on most files) |
+| token scanner | 409 of 409 (never fails) | about 5,000 to 6,000 KB/s |
+
+- sqlfluff's 27 degraded files are SQL Server 2014+ syntax it does not know (`WITH (MEMORY_OPTIMIZED = ON)`, `CONTAINS MEMORY_OPTIMIZED_DATA`).
+- **Size cap:** 17 of 409 files (8.3 of 10.2 MB, 82% of the bytes) are above 200 KB; they are data-seeding scripts (one is 2.9 MB). Parsing them with sqlfluff takes minutes per file. Decision: files above a size cap (default 200 KB, configurable) go to the token scanner only, flagged in the coverage report.
+- sqlfluff and the scanner agree exactly on the referenced-object set for 320 of 392 files (mean Jaccard 0.90, after fixing scanner bugs that the real corpus exposed; 23 of the 72 disagreeing files are files sqlfluff could not fully parse). Where they differ, both are wrong in different ways: the scanner misses temporal-table history references and calls to user-defined functions it cannot see; sqlfluff misses `NEXT VALUE FOR` sequence references and, for files it cannot fully parse, whole statements; both needed alias handling (`UPDATE c ... FROM t AS c` must not report `c` as a table). They are complementary.
+- **Decision (refines the layered approach below):** the scanner runs on every file, not only as a fallback. Its results are merged with sqlfluff's, each edge keeps its own `evidence_class` (`parser` or `regex`) and confidence, and edges found by only one source are marked so. This also lets the coverage report show the disagreement rate.
+- Real-file accuracy (recall and precision) is still unmeasured; it needs an oracle (see Phase 0 status in section 11).
 
 Decided approach (layered, matching `evidence_class`):
 
 1. In-house preprocessing: `GO` splitting, SQLCMD (`:setvar`, `:r`, `$(var)`), dynamic-SQL detection.
 2. sqlfluff for structure: DDL (columns, keys, FKs), statement boundaries, alias-aware extraction. Evidence `parser`, confidence 1.0.
-3. Token scanner for unparsable regions and failed files, and as a cross-check. Evidence `regex`, lower confidence; disagreements are reported in the coverage report.
+3. Token scanner on every file (and the only analyser for files above the size cap): fills gaps in unparsable regions and covers things the parser misses (sequences). Evidence `regex`, lower confidence; disagreements are reported in the coverage report.
 4. Optional, untested: feed individual statements from sqlfluff into sqlglot for column-level lineage.
 
 Platform notes. Roslyn syntax parsing, DacFx and ScriptDOM do run on macOS and Linux via .NET, but legacy projects do not build there. Roslyn's `MSBuildWorkspace` often cannot load .NET Framework projects on .NET Core. Legacy (non-SDK) `.sqlproj` files build off Windows only through workarounds, or after conversion to SDK-style `Microsoft.Build.Sql`, which would require modifying the source projects. The default pipeline therefore avoids .NET entirely.
@@ -315,11 +330,13 @@ Committing guidance (for whoever owns the target repo): `db/`, `reports/` and `w
 SQLite is the only store. Two access paths share one query library (`query/`):
 
 1. **SQL path** for bounded work: search, node details, one-hop neighbours, listing, provenance, and one- or two-hop expansions. Uses composite indexes on `edges(src, rel)` and `edges(dst, rel)`, and FTS5 for names.
-2. **In-memory graph path** for deep or global work: transitive `callers_of`/`callees_of`/`impact_of`, `trace_path`, and any traversal beyond a small depth. At process start (lazily), the library loads `(src, dst, rel, confidence, evidence_class)` into a compact integer-indexed adjacency structure (candidate libraries: `rustworkx` or `igraph`; pick in the Phase 0 spike by memory and speed; NetworkX is for small extracted subgraphs only). Trust filters are applied during traversal. The structure is rebuilt when the db content hash changes. Node and edge details are still read from SQLite.
+2. **In-memory graph path** for deep or global work: transitive `callers_of`/`callees_of`/`impact_of`, `trace_path`, and any traversal beyond a small depth. At process start (lazily), the library loads `(src, dst)` plus filter columns (`rel`, `confidence`, `evidence_class`) from SQLite into **numpy/scipy CSR adjacency matrices, one per direction** (decided by the Phase 0 storage spike; see `designs/phase-0-results.md`). Depth-limited traversals are vectorised BFS over the CSR arrays; shortest path uses `scipy.sparse.csgraph`. Trust filters are applied during traversal. The structure is rebuilt when the db content hash changes. Node and edge details are still read from SQLite. Rejected: `igraph` (GPL-2.0-or-later: a copyleft dependency; the fastest for shortest paths) and `rustworkx` (Apache-2.0, but 5 to 15 times slower on the measured traversals and needs a second reversed graph for upstream queries). NetworkX is for small extracted subgraphs only.
+
+The in-memory graph is an accelerator, not a requirement: at 1M nodes and 5M edges the SQL path alone answered even a hub impact query to depth 3 (190,000 nodes) in 0.34 s, so the SQL path remains the correct fallback if the structure is not loaded.
 
 SQLite is opened read-only (`mode=ro`, plus `immutable=1` when the file is on a read-only share) by the MCP and viewer. Only the loader writes.
 
-What we give up compared with Neo4j, and how it is handled: no Cypher (replaced by guarded `read_sql` plus readable views); no native graph algorithms (handled by the in-memory graph); no Neo4j Browser/Bloom (replaced by the viewer). The memory cost of the in-memory graph is unmeasured; the Phase 0 spike must quantify it and the load time.
+What we give up compared with Neo4j, and how it is handled: no Cypher (replaced by guarded `read_sql` plus readable views); no native graph algorithms (handled by the in-memory CSR graph); no Neo4j Browser/Bloom (replaced by the viewer). Measured at 1M nodes and 5M edges (synthetic, integer keys): database 296 MB, full build about 11 s, CSR graph built from SQLite in about 1.4 s using about 100 MB. Real data will differ (real graphs cluster and carry evidence payloads); re-measure when real counts exist.
 
 ---
 
@@ -395,15 +412,18 @@ Rule: deterministic and parser edges use the exact types above; LLM-only cross-s
 
 | Table | Key columns |
 |---|---|
-| `nodes` | `id TEXT PRIMARY KEY`, `label`, `name`, `repo`, `solution`, `file`, `line`, `origin`, `producer`, `props JSON` |
-| `edges` | `rel`, `src` → `nodes.id`, `dst` → `nodes.id`, `evidence_class`, `confidence`, `file`, `line`, `snippet` (nullable per `include_snippets`), `producer`, `model`, `prompt_version` |
+| `nodes` | `id INTEGER PRIMARY KEY` (surrogate), `key TEXT NOT NULL UNIQUE` (the canonical ID of section 5.2), `label_id`, `name`, `repo_id`, `solution_id`, `file_id`, `line`, `origin_id`, `producer_id`, `props JSON` |
+| `edges` | `src INTEGER` → `nodes.id`, `dst INTEGER` → `nodes.id`, `rel_id`, `evidence_class_id`, `confidence`, `file_id`, `line`, `snippet` (nullable per `include_snippets`), `producer_id`, `model_id`, `prompt_version` |
+| lookup tables | `labels`, `rel_types`, `evidence_classes`, `origins`, `producers`, `repos`, `solutions` (small integer ids with names) |
 | `unresolved` | Unresolved references from the side file: `src`, `ref_text`, `kind`, `file`, `line`, `producer` |
 | `files` | Path, repo, `origin`, size, hash, parse status |
 | `errors` | Per-file parse failures from `errors.jsonl` |
 | `meta` / `runs` | Schema version, run id, tool and model versions, repo commit SHAs, content hash |
 | `nodes_fts` | FTS5 over `name` and canonical `id` for `search_nodes` and `resolve_name` |
 
-Indexes: `edges(src, rel)`, `edges(dst, rel)`, `nodes(label)`, `nodes(repo, solution)`. Readable views (for example `v_edges_named`) give agents and `read_sql` stable, joined shapes. The final schema is fixed after the Phase 1 fixture.
+Indexes: `edges(src, rel_id)`, `edges(dst, rel_id)`, `nodes(label_id)`, `nodes(repo_id, solution_id)`. Readable views (for example `v_edges_named`, `v_nodes`) join the lookup tables and expose the canonical `key`, so agents and `read_sql` see names, not integers. The final schema is fixed after the Phase 1 fixture.
+
+**Why integer surrogate keys (measured, Phase 0 spike, 1M nodes and 5M edges):** with text canonical IDs as the keys of `edges` the database was 2,006 MB, against 296 MB with integer keys (6.8 times larger); loading edges into memory took 16 s instead of 1.1 s; hub impact queries were 4 to 6 times slower. The canonical ID stays in `nodes.key` (unique, indexed) and in the JSONL contract; the loader maps keys to integers while loading. The spike used about 70-character IDs and no evidence snippets, so real databases will be somewhat larger.
 
 ---
 
@@ -413,7 +433,7 @@ Indexes: `edges(src, rel)`, `edges(dst, rel)`, `nodes(label)`, `nodes(repo, solu
 |---|---|---|---|
 | **classifier** | all paths | `origin` tag per file | Misclassifying vendor code; needs path rules plus header/hash heuristics. |
 | **project-build** | `.sln`, `.csproj`, `.vbproj`, `.sqlproj`, `.vbp`, `.vbg` | Solutions, projects, assemblies, references, target frameworks, SQLCMD vars | Old-style csproj quirks; conditional items; hint paths. |
-| **tsql** | `.sql` | Tables, columns, views, procs, functions, triggers, FKs, `READS/WRITES/EXECUTES/DEPENDS_ON` | Dynamic SQL, SQLCMD variables, cross-DB names, parser gaps (for example XML methods); throughput about 9.5 KB/s per core, so needs multiprocessing and caching. Unparsable regions fall back to the token scanner at lower confidence. |
+| **tsql** | `.sql` | Tables, columns, views, procs, functions, triggers, FKs, `READS/WRITES/EXECUTES/DEPENDS_ON` | Dynamic SQL, SQLCMD variables, cross-DB names, parser gaps (for example XML methods); throughput about 20 KB/s per core (9.5 on synthetic samples), so needs multiprocessing, caching and a size cap for data-seeding scripts. Unparsable regions fall back to the token scanner at lower confidence. |
 | **dotnet-codegraph** | `.cs`, `.vb`, `.js` | Types, methods, `CALLS`, `INHERITS`, `IMPORTS` mapped from the codegraph DB | Name-based call resolution across 190 projects; an optional syntax-only Roslyn adapter if too coarse. |
 | **vb6-asp** | `.cls`, `.bas`, `.vbp`, `.asp`, `.vbs` | Classes, modules, `INCLUDES`, `INSTANTIATES` (COM), page-to-handler links | ASP splitting, VBScript vs VB6 differences, late-bound COM. |
 | **xml-ibatis** | `.xml`, `.config`, `.xsd`, `.xsl`, `.wsdl`, `.resx` | iBATIS statements and `MAPS_TO` SQL, config settings, service contracts, XSD types | iBATIS ID to caller matching needs the .NET adapter's output. |
@@ -574,7 +594,7 @@ Not copied from multi-repo-graph: its force-directed "constellation" layout (poo
 - **Agent evaluation:** 30-50 real questions (impact of changing X, trace page Y to tables) with known answers; track pass rate per release. This is the measure that matters for the MCP.
 - **Determinism:** same inputs plus pinned versions yield identical JSONL (sorted output, stable IDs) and an identical database content hash (hash over sorted rows; byte-identical db files are not required).
 - **Database checks (Stage 7):** `PRAGMA foreign_key_check` returns nothing; `PRAGMA integrity_check` is ok; row counts match the JSONL counts per producer; `user_version` matches the package schema version.
-- **Query performance gates:** timed benchmarks on a realistic-size database for 1-hop, 3-hop and 5-hop `impact_of`, `trace_path`, and `search_nodes`, plus in-memory graph load time and RSS. Targets are set after the Phase 0 spike.
+- **Query performance gates:** timed benchmarks on a realistic-size database for 1-hop, 3-hop and 5-hop `impact_of`, `trace_path`, and `search_nodes`, plus in-memory graph load time and RSS. Targets (set at roughly 3 to 10 times the Phase 0 measurements on 1M nodes and 5M edges, so they catch regressions without being brittle; the measured values are in `designs/phase-0-results.md`): `search_nodes` and 1-hop on an ordinary node p95 under 20 ms; `impact_of` depth 3 p95 under 100 ms and depth 5 p95 under 500 ms; hub impact depth 3 (about 190,000 nodes) under 1 s; `trace_path` p95 under 500 ms; CSR graph load under 10 s and total process memory under 1 GB; SQLite build stage under 2 minutes. Re-measure when the first real database exists.
 - **Viewer smoke tests:** the viewer opens a fixture database and renders the Explorer and Lineage views; a schema-version mismatch is refused with a clear message.
 
 ---
@@ -585,13 +605,17 @@ Estimates are rough, for one to two engineers, and depend heavily on how deep th
 
 ### Phase 0: Spike and decisions (1 week)
 
-- Run codegraph on two or three representative solutions; inspect C#/VB.NET cross-project resolution quality.
-- **T-SQL parser bake-off on about 200 real `.sql` files** (sqlfluff, token scanner, and the ANTLR T-SQL grammar if it proves feasible): measure parse-failure rate, reference and write recall and precision, and throughput against an oracle (ScriptDOM on a dev machine, or `sys.sql_expression_dependencies` from a deployed database). Also measure total SQL size to size the run time. Confirm the layered approach in section 3.4 or revise it.
-- Skim multi-repo-graph's ingest and snapshot code for reuse; confirm the fork-vs-new decision.
-- Check that an old-style `.sqlproj` and its DACPAC references can be read as plain XML by our own reader (DacFx is not used).
-- **Storage spike:** load synthetic data at a realistic scale (start with about 1M nodes and 5M edges; adjust once real counts from the first adapters are known) into SQLite. Time 1-, 3- and 5-hop impact queries and shortest-path queries on the SQL path and on the in-memory graph (compare `rustworkx` and `igraph`); record load time and memory.
-- **VB6 grammar runtime check:** measure the ANTLR VB6 grammar's Python-runtime speed on sample `.cls` files.
-- **Exit:** written decisions on codegraph vs. syntax-only Roslyn for .NET, on reuse of multi-repo-graph code, on the in-memory graph library, and on the T-SQL parser stack (confirm or revise section 3.4). If SQLite plus the in-memory graph misses the performance targets, evaluate an embedded graph database (for example the Kuzu forks) before proceeding; do not adopt one in advance.
+Status (2026-11-24; details and numbers in `designs/phase-0-results.md`):
+
+- [done] **Open-source corpora with license gate and fetcher** (`tests/corpora/`): one pinned corpus per technology, license-checked before use.
+- [done] **Storage spike** (`tests/spikes/storage_spike.py`): SQLite plus an in-memory graph at 1M nodes and 5M edges. Decisions: SQLite confirmed; integer surrogate keys; numpy/scipy CSR graph (igraph rejected for its GPL license, rustworkx for speed). Section 4.3 and 6.3.
+- [done, partly] **T-SQL parser bake-off** on 409 real `.sql` files (WideWorldImporters SSDT): robustness, throughput and cross-agreement measured; layered approach confirmed and refined (scanner on every file, size cap). **Not done:** accuracy against an oracle (needs SQL Server or ScriptDOM on a dev machine) and the ANTLR T-SQL grammar.
+- [not done] **Run codegraph on representative solutions** (C#/VB.NET resolution quality). Needs installing and running a third-party npm package, which was not approved in this environment.
+- [not done] **VB6 grammar runtime check** (ANTLR VB6 grammar, Python runtime). Needs downloading and running the ANTLR tool, not approved in this environment.
+- [not done] **Skim multi-repo-graph's ingest and snapshot code for reuse** (fork-vs-new). Default stays "new orchestrator".
+- [not done] **Read an old-style `.sqlproj` and its DACPAC references as XML** (own reader; DacFx not used). Folded into Phase 2 (project/build graph), where the reader is written anyway; `tsql_ssdt` provides sample `.sqlproj` files.
+- [not done] **Total SQL size of the real repository**, to size run time (needs the real checkout).
+- **Exit:** decisions recorded for storage, graph library and T-SQL stack. The codegraph-vs-Roslyn decision is deferred to Phase 4, where the codegraph adapter is built (default: codegraph, Roslyn optional). If real data later misses the performance targets in section 10, evaluate an embedded graph database (for example the Kuzu forks); do not adopt one in advance.
 
 ### Phase 1: Foundations (1-2 weeks)
 
@@ -672,11 +696,13 @@ A usable SQL + .NET + iBATIS graph with MCP v1: roughly 8-12 weeks (dropping Neo
 | Vendor/generated code distorts retrieval | Classifier in the first pass; `include_vendor=false` default. |
 | Tool-surface bloat hurts agent accuracy | Keep tools ~18; evaluate with real questions; prune tools that are never chosen. |
 | Scope creep across a long technology list | Strict phase order (section 11); lower-priority formats stay vendor/demo-labelled. |
-| Deep traversals too slow or memory-hungry on SQLite | Phase 0 storage spike with explicit targets; in-memory graph for deep queries; depth and row caps; evaluate an embedded graph DB only if the spike fails. |
+| Deep traversals too slow or memory-hungry on SQLite | Measured in Phase 0 on synthetic data (1M nodes, 5M edges): met with a large margin. Remaining risk is that real graphs are denser or deeper than synthetic ones: re-measure on the first real database; depth and row caps; evaluate an embedded graph DB only if real data misses the targets. |
+| Copyleft dependency slips in (for example igraph is GPL) | Dependency license check in CI (Phase 1); the graph layer uses numpy/scipy (BSD). |
+| Database size and speed with text keys | Integer surrogate keys (measured 6.8 times smaller, section 6.3); canonical text IDs live only in `nodes.key`. |
 | Source snippets leak to readers of a different output repo | `include_snippets: false`; documented in the config reference and the output README. |
 | Committed binary db bloats the target repo's history | Separate `db/`, `reports/`, `work/`; recommend LFS, `.zst` or release artifacts. |
 | Pure-Python T-SQL parsing is less complete than ScriptDOM | Layered approach (section 3.4): sqlfluff plus token-scanner fallback with `regex` evidence and lower confidence; Phase 0 bake-off on real files against an oracle; coverage report shows fallback rate. |
-| sqlfluff throughput (about 9.5 KB/s per core) makes full runs slow | Multiprocessing, content-hash cache, measure total SQL size in Phase 0. |
+| sqlfluff throughput (about 20 KB/s per core) makes full runs slow | Multiprocessing, content-hash cache, size cap (scanner only above it); measure the real total SQL size. |
 | Viewer and MCP drift from the db schema | `application_id`/`user_version` check on open; versions recorded in `manifest.json`; pinned package in `mcp.json`. |
 
 ---
@@ -700,11 +726,14 @@ A usable SQL + .NET + iBATIS graph with MCP v1: roughly 8-12 weeks (dropping Neo
 | Decision | Choice | Notes |
 |---|---|---|
 | Graph store | SQLite, single file | Easy to transfer; no server. Neo4j dropped; an optional export stays possible via the JSONL contract. |
-| Deep traversals | In-memory graph (`rustworkx` or `igraph`) built from SQLite | Library chosen in the Phase 0 spike. |
+| Deep traversals | In-memory numpy/scipy CSR graph built from SQLite (an accelerator; the SQL path is the fallback) | Phase 0 spike: igraph rejected (GPL), rustworkx rejected (5 to 15 times slower, needs a reversed copy). |
+| Database keys | Integer surrogate keys; canonical text ID in `nodes.key` | Phase 0 spike: text keys made the database 6.8 times larger. |
+| Large SQL files | Files above a size cap (default 200 KB) are analysed by the token scanner only | Real corpus: 17 files hold 82% of the bytes (seed data). |
+| T-SQL analysis | sqlfluff plus the token scanner on every file, merged with per-edge evidence class | Real-corpus bake-off; accuracy against an oracle still to measure. |
 | Component placement | Option C: db and static viewer in the output; MCP as a pinned package with a config snippet in the output | Section 4.2. |
 | Viewer library | Cytoscape.js (vendored, ES modules, no build) | Section 9.6. |
 | Language | Python for everything this project owns | Third-party tools (codegraph, Node) remain subprocesses. |
 | Platform | Windows, macOS and Linux with Python 3.10+ and Node only; no .NET in the default pipeline | Roslyn is an optional syntax-only extra; DacFx and ScriptDOM are not used at runtime. |
-| T-SQL parsing | sqlfluff (`tsql`) plus in-house token scanner fallback | Section 3.4; revisited after the Phase 0 bake-off on real files. |
+| T-SQL parsing | sqlfluff (`tsql`) plus in-house token scanner | Section 3.4. Confirmed by the Phase 0 real-corpus bake-off; accuracy against an oracle still to measure. |
 | SSDT projects | Own XML reader for `.sqlproj`; no DacFx | Legacy `.sqlproj` does not build off Windows without workarounds. |
 | Output location | `output.dir` in the config; absolute path; tool writes only there | Committing results is out of scope. |

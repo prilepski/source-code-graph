@@ -1,1 +1,3 @@
 pytest>=8
+-r tests/tsql-eval/requirements.txt
+-r tests/spikes/requirements.txt

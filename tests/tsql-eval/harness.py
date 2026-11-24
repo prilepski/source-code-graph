@@ -85,9 +85,13 @@ def run_sqlfluff(sql):
             r["degraded"] += 1
             r["errors"].append("unparsable/violation: " + (unp[0].raw.strip()[:70].replace("\n"," ") if unp else str(p.violations[0])[:70]))
         ctes = {c.raw.lower() for s in tree.recursive_crawl("common_table_expression") for c in list(s.recursive_crawl("identifier"))[:1]}
+        al = set()   # aliases (UPDATE c ... FROM t AS c): a bare alias is not a table
+        for ae in tree.recursive_crawl("alias_expression"):
+            w = ae.raw.split()
+            if w: al.add(norm(w[-1]))
         for tr in tree.recursive_crawl("table_reference"):
             n = norm(tr.raw)
-            if n and n not in ctes: r["refs"].add(n)
+            if n and n not in ctes and not ("." not in tr.raw and n in al): r["refs"].add(n)
         for fn in tree.recursive_crawl("function_name"):
             n = norm(fn.raw)
             if n and "." in fn.raw: r["refs"].add(n)
@@ -95,7 +99,7 @@ def run_sqlfluff(sql):
             trs = list(st.recursive_crawl("table_reference"))
             if trs:
                 n = norm(trs[0].raw)
-                if n: r["writes"].add(n)
+                if n and not ("." not in trs[0].raw and n in al): r["writes"].add(n)
         for ex in tree.recursive_crawl("execute_script_statement"):
             for o in ex.recursive_crawl("object_reference", "procedure_name", "function_name"):
                 n = norm(o.raw)
@@ -159,10 +163,19 @@ def run_tokscan(sql):
     s = re.sub(r"/\*.*?\*/", " ", s, flags=re.S)
     s = re.sub(r"N?'(?:[^']|'')*'", "''", s)
     ctes = {m.lower() for m in re.findall(r"(?:\bWITH|,)\s*(\w+)\s*(?:\([^)]*\))?\s+AS\s*\(", s, re.I)}
-    skip = {"select","set","values","inserted","deleted","openquery","openrowset","nodes","c","t"}
+    # built-in table-valued functions / XML methods and keywords are never objects
+    skip = {"select","set","values","inserted","deleted","as","with","openquery","openrowset","openjson","openxml",
+            "opendatasource","string_split","generate_series","nodes","value","query","exist","modify"}
+    # aliases: "AS x" and a bare alias after a table in FROM/JOIN
+    _stop = r"(?!(?:ON|WHERE|JOIN|INNER|LEFT|RIGHT|FULL|OUTER|CROSS|GROUP|ORDER|UNION|WITH|SET|OPTION|HAVING|WHEN|USING|NATURAL|PIVOT|UNPIVOT|FOR|OUTPUT|AS)\b)"
+    aliases = {a.lower() for a in re.findall(r"\bAS\s+\[?(\w+)\]?", s, re.I)}
+    for m in re.finditer(r"\b(?:FROM|JOIN)\s+" + _ID + r"\s+" + _stop + r"\[?(\w+)\]?", s, re.I):
+        aliases.add(m.group(2).lower())
     def add(bucket, name):
         n = norm(name)
-        if n and n not in ctes and n not in skip: r[bucket].add(n); r["refs"].add(n)
+        bare = "." not in name.strip()
+        if n and n not in ctes and n not in skip and not (bare and n in aliases and bucket != "execs"):
+            r[bucket].add(n); r["refs"].add(n)
     for m in re.finditer(r"\b(?:FROM|JOIN|APPLY)\s+" + _ID, s, re.I):
         pre = s[max(0, m.start()-12):m.start()].upper()
         if "FETCH NEXT" in (pre + s[m.start():m.start()+10].upper()) or "FETCH" in pre: continue
@@ -173,6 +186,16 @@ def run_tokscan(sql):
     for m in re.finditer(r"\b(?:EXEC|EXECUTE)\s+(?:@\w+\s*=\s*)?" + _ID, s, re.I): add("execs", m.group(1))
     for m in re.finditer(r"\bNEXT\s+VALUE\s+FOR\s+" + _ID, s, re.I): add("refs", m.group(1))
     for m in re.finditer(r"\bCROSS\s+APPLY\s+" + _ID + r"\s*\(", s, re.I): add("execs", m.group(1))
+    # calls to schema-qualified user-defined functions: [schema].[fn](...) in expressions
+    nocall = {"insert","into","table","references","on","index","view","procedure","proc","function","trigger","exec",
+              "execute","from","join","apply","update","delete","merge","using","as","by","constraint","key","unique",
+              "primary","foreign","values","type","synonym","sequence","for","schema","with","add","alter","create","drop"}
+    for m in re.finditer(r"(?<![\w\]\.@])((?:\[[^\]]+\]|\w+)\s*\.\s*(?:\[[^\]]+\]|\w+))\s*\(", s):
+        prev = re.search(r"(\w+)\s*$", s[max(0, m.start() - 40):m.start()])   # short window: never rescan the file prefix
+        first = norm(m.group(1).split(".")[0])
+        if prev and prev.group(1).lower() in nocall: continue
+        if first in aliases or first in ctes: continue
+        add("execs", m.group(1))
     return r
 
 LIBS = {"sqlglot": run_sqlglot, "sqlfluff": run_sqlfluff, "sqloxide": run_sqloxide, "sqllineage": run_sqllineage, "tokscan": run_tokscan}
@@ -182,33 +205,42 @@ def score(exp_, got):
     tp = len(ex & got["refs"]); fn = len(ex - got["refs"]); fp = len(got["refs"] - ex)
     return tp, fn, fp
 
+DECL_RE = re.compile(r"CREATE\s+(?:OR\s+ALTER\s+)?(?:PROCEDURE|PROC|FUNCTION|VIEW|TRIGGER|SYNONYM|SEQUENCE|TYPE|SCHEMA)\s+([\w\[\].$]+)", re.I)
+
+
+def evaluate(lib, verbose=False):
+    """Run one library over the synthetic corpus and return totals (tp/fn/fp of references, writes, execs, clean/degraded)."""
+    fn = LIBS[lib]
+    T = dict(tp=0, fn=0, fp=0, clean=0, degraded=0, wtp=0, wfn=0, etp=0, efn=0)
+    t0 = time.time()
+    for name, s in corpus.S.items():
+        sql = preprocess(s["sql"])
+        try:
+            got = fn(sql)
+        except Exception as e:
+            got = result(); got["degraded"] = 1; got["errors"].append("CRASH " + type(e).__name__ + str(e)[:60])
+        drop = {norm(m) for m in DECL_RE.findall(sql)} | {"inserted", "deleted"}
+        for k in ("refs", "writes", "execs"):
+            got[k] = got[k] - drop
+        tp, fnn, fp = score(s, got)
+        T["tp"] += tp; T["fn"] += fnn; T["fp"] += fp
+        T["wtp"] += len(s["writes"] & got["writes"]); T["wfn"] += len(s["writes"] - got["writes"])
+        T["etp"] += len(s["execs"] & got["execs"]); T["efn"] += len(s["execs"] - got["execs"])
+        ok = got["degraded"] == 0
+        T["clean" if ok else "degraded"] += 1
+        if verbose:
+            expected = s["reads"] | s["writes"] | s["execs"]
+            print(f"{'ok ' if ok else 'DEG'} {name:28s} missing={sorted(expected - got['refs'])} extra={sorted(got['refs'] - expected)} "
+                  f"{('| ' + got['errors'][0]) if got['errors'] else ''}")
+    T["secs"] = round(time.time() - t0, 2)
+    return T
+
+
 if __name__ == "__main__":
     which = sys.argv[1:] or list(LIBS)
     summary = {}
     for lib in which:
-        fn = LIBS[lib]
         print(f"\n================ {lib} ================")
-        T = dict(tp=0, fn=0, fp=0, clean=0, degraded=0, wtp=0, wfn=0, etp=0, efn=0)
-        t0 = time.time()
-        for name, s in corpus.S.items():
-            sql = preprocess(s["sql"])
-            try: got = fn(sql)
-            except Exception as e:
-                got = result(); got["degraded"] = 1; got["errors"].append("CRASH " + type(e).__name__ + str(e)[:60])
-            decl = {norm(m) for m in re.findall(r"CREATE\s+(?:OR\s+ALTER\s+)?(?:PROCEDURE|PROC|FUNCTION|VIEW|TRIGGER|SYNONYM|SEQUENCE|TYPE|SCHEMA)\s+([\w\[\].$]+)", sql, re.I)}
-            drop = decl | {"inserted", "deleted"}
-            for k in ("refs", "writes", "execs"): got[k] = got[k] - drop
-            tp, fnn, fp = score(s, got)
-            T["tp"] += tp; T["fn"] += fnn; T["fp"] += fp
-            T["wtp"] += len(s["writes"] & got["writes"]); T["wfn"] += len(s["writes"] - got["writes"])
-            T["etp"] += len(s["execs"] & got["execs"]); T["efn"] += len(s["execs"] - got["execs"])
-            ok = got["degraded"] == 0
-            T["clean" if ok else "degraded"] += 1
-            flag = "ok " if ok else "DEG"
-            miss = (s["reads"]|s["writes"]|s["execs"]) - got["refs"]
-            extra = got["refs"] - (s["reads"]|s["writes"]|s["execs"])
-            print(f"{flag} {name:28s} missing={sorted(miss)} extra={sorted(extra)} {('| ' + got['errors'][0]) if got['errors'] else ''}")
-        T["secs"] = round(time.time() - t0, 2)
-        summary[lib] = T
-        print(lib, T)
+        summary[lib] = evaluate(lib, verbose=True)
+        print(lib, summary[lib])
     print("\nSUMMARY"); print(json.dumps(summary, indent=1))
