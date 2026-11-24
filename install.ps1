@@ -3,13 +3,13 @@
   Windows bootstrap for legacy-graph: makes sure Python 3.10+ is present, then runs install.py.
 
 .DESCRIPTION
-  .\install.ps1                  check Python 3.10+, then run install.py (creates .venv, installs everything needed)
+  .\install.ps1                  check Python 3.10+, then run install.py (creates .venv, installs the production dependencies)
   .\install.ps1 -Check           only report what is present and what is missing; changes nothing
   .\install.ps1 -Yes             do not ask before installing missing software with winget
   .\install.ps1 -WithCodegraph   also make sure Node.js is present and install the pinned codegraph
   .\install.ps1 -WithAntlr       also make sure Java is present and install the pinned ANTLR tool
   .\install.ps1 -WithTsqlParser  also install sqlfluff (optional T-SQL parser; two MPL-2.0 dependencies)
-  .\install.ps1 -RuntimeOnly     skip the development and test dependencies
+  .\install.ps1 -Dev             also install the development and test requirements (requirements-dev.txt)
   .\install.ps1 -DryRun          print the steps install.py would run
   .\install.ps1 -Python PATH     use this Python interpreter;  -Venv PATH  use this virtual environment directory
 
@@ -20,7 +20,7 @@
 param(
     [switch]$Check,
     [switch]$Yes,
-    [switch]$RuntimeOnly,
+    [switch]$Dev,
     [switch]$WithCodegraph,
     [switch]$WithAntlr,
     [switch]$WithTsqlParser,
@@ -168,7 +168,7 @@ if ($missing) {
 $forward = @()
 if ($Check) { $forward += "--check" }
 if ($DryRun) { $forward += "--dry-run" }
-if ($RuntimeOnly) { $forward += "--runtime-only" }
+if ($Dev) { $forward += "--dev" }
 if ($WithCodegraph) { $forward += "--with-codegraph" }
 if ($WithAntlr) { $forward += "--with-antlr" }
 if ($WithTsqlParser) { $forward += "--with-tsql-parser" }

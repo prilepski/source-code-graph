@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Install legacy-graph and the tools it needs. Standard library only; run it with Python 3.10 or newer.
 
-    python install.py                     create .venv, install legacy-graph and the development/test dependencies
-    python install.py --runtime-only      install only what `legacy-graph build` needs
+    python install.py                     create .venv and install legacy-graph with only what `legacy-graph build` needs (production)
+    python install.py --dev               also install requirements-dev.txt: test and benchmark tools (some are not permissively licensed)
     python install.py --with-codegraph    also install the pinned codegraph (needs Node.js and npm)
     python install.py --with-antlr        also install the pinned ANTLR tool (needs Java) and its Python runtime
     python install.py --with-tsql-parser  also install sqlfluff (optional T-SQL parser; brings two MPL-2.0 dependencies)
@@ -210,9 +210,9 @@ def build_plan(args: argparse.Namespace, lock: dict) -> list[Step]:
     pip = [str(py), "-m", "pip", "--disable-pip-version-check"]
     steps.append(Step("upgrade pip", pip + ["install", "--upgrade", "pip", "-q"]))
     install = pip + ["install", "-e", f"{ROOT}[tsql-parser]" if getattr(args, "with_tsql_parser", False) else str(ROOT)]
-    if not args.runtime_only:
+    if args.dev:
         install += ["-r", str(ROOT / "requirements-dev.txt")]
-    steps.append(Step("install legacy-graph" + ("" if args.runtime_only else " with development and test dependencies"), install))
+    steps.append(Step("install legacy-graph" + (" with development and test dependencies (requirements-dev.txt)" if args.dev else " (production dependencies only)"), install))
     if args.with_antlr:
         a = lock["antlr"]
         jar = ROOT / "tools" / "antlr" / a["file"]
@@ -260,7 +260,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description="Install legacy-graph and its tools.", formatter_class=argparse.RawDescriptionHelpFormatter,
                                  epilog=__doc__.split("\n\n", 1)[1] if __doc__ else "")
     ap.add_argument("--venv", default=str(ROOT / ".venv"), help="virtual environment directory (default: .venv)")
-    ap.add_argument("--runtime-only", action="store_true", help="skip the development and test dependencies")
+    ap.add_argument("--dev", action="store_true",
+                    help="also install requirements-dev.txt (pytest, the T-SQL parser bake-off and spike tools; includes packages under MPL-2.0). "
+                         "Never part of a production install")
     ap.add_argument("--with-codegraph", action="store_true", help="also install the pinned codegraph (Node.js and npm required)")
     ap.add_argument("--with-antlr", action="store_true", help="also install the pinned ANTLR tool and Python runtime (Java required)")
     ap.add_argument("--with-tsql-parser", action="store_true",

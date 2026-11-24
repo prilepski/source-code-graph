@@ -22,13 +22,13 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1      # Windows
 ```
 
 The script checks for Python 3.10+, offers to install it with your package manager (Homebrew, apt, dnf, zypper, pacman, apk, or winget)
-if it is missing, and then runs `install.py`, which creates `.venv` and installs `legacy-graph` with its development and test
-dependencies. Nothing system-wide is installed without asking (`--yes` / `-Yes` answers yes for unattended use).
+if it is missing, and then runs `install.py`, which creates `.venv` and installs `legacy-graph` with its production dependencies only
+(a development and test install is `--dev`). Nothing system-wide is installed without asking (`--yes` / `-Yes` answers yes for unattended use).
 
 | Option (`install.sh` / `install.ps1`) | Effect |
 |---|---|
 | `--check` / `-Check` | Report what is present and what is missing; change nothing. |
-| `--runtime-only` / `-RuntimeOnly` | Install only what `legacy-graph build` needs. |
+| `--dev` / `-Dev` | Also install `requirements-dev.txt`: pytest, and the T-SQL parser bake-off and spike tools. Some of these are not permissively licensed (sqlfluff brings MPL-2.0 packages), which is why they are never part of the default install. |
 | `--with-codegraph` / `-WithCodegraph` | Also install codegraph 1.6.2 (needs Node.js 18+; the script can install it). Installed with `npm ci --ignore-scripts` from a lockfile with integrity hashes. |
 | `--with-antlr` / `-WithAntlr` | Also install ANTLR 4.13.2 and its Python runtime (needs Java 11+; the script can install it). The jar is downloaded from Maven Central and checked against a pinned SHA-256 before use. |
 | `--dry-run` / `-DryRun` | Print the steps without running them. |
@@ -90,7 +90,7 @@ An adapter is any executable that writes `nodes.jsonl` and `edges.jsonl` (and op
 ## Development
 
 ```
-pip install -e . -r requirements-dev.txt
+./install.sh --dev                      # or: pip install -e . -r requirements-dev.txt
 cd tests && pytest
 ```
 

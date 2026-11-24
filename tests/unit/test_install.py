@@ -114,25 +114,31 @@ def test_non_https_download_is_refused_before_any_network_use(tmp_path):
 
 # ---------------- plan ----------------
 def ns(tmp_path, **over):
-    d = dict(venv=str(tmp_path / "venv"), runtime_only=False, with_codegraph=False, with_antlr=False, with_tsql_parser=False, check=False, dry_run=False)
+    d = dict(venv=str(tmp_path / "venv"), dev=False, with_codegraph=False, with_antlr=False, with_tsql_parser=False, check=False, dry_run=False)
     d.update(over)
     return argparse.Namespace(**d)
 
 
-def test_default_plan_creates_venv_and_installs_dev_requirements(tmp_path):
+def test_default_plan_is_production_only(tmp_path):
     steps = inst.build_plan(ns(tmp_path), inst.load_lock())
     text = [" ".join(s.argv or []) for s in steps]
-    assert "-m venv" in text[0] and any("requirements-dev.txt" in t for t in text) and any(" -e " in t for t in text)
+    assert "-m venv" in text[0] and any(" -e " in t for t in text)
+    assert not any("requirements-dev" in t for t in text)               # nothing outside pyproject.toml's dependencies by default
     assert not any("npm" in t or "antlr" in t for t in text)
 
 
-def test_runtime_only_skips_dev_requirements_and_existing_venv_is_not_recreated(tmp_path):
+def test_dev_adds_the_dev_requirements_and_an_existing_venv_is_not_recreated(tmp_path):
     py = inst.venv_python(tmp_path / "venv")
     py.parent.mkdir(parents=True)
     py.write_text("")
-    steps = inst.build_plan(ns(tmp_path, runtime_only=True), inst.load_lock())
+    steps = inst.build_plan(ns(tmp_path, dev=True), inst.load_lock())
     text = [" ".join(s.argv or []) for s in steps]
-    assert not any("-m venv" in t for t in text) and not any("requirements-dev" in t for t in text)
+    assert not any("-m venv" in t for t in text) and any("requirements-dev.txt" in t for t in text)
+
+
+def test_runtime_only_flag_no_longer_exists():
+    with pytest.raises(SystemExit):
+        inst.parse_args(["--runtime-only"])
 
 
 def test_optional_components_add_their_steps(tmp_path):
@@ -184,17 +190,19 @@ def test_dry_run_prints_the_plan_and_creates_nothing(tmp_path, capsys):
 
 # ---------------- a real installation (creates a virtual environment and uses the network for pip) ----------------
 @pytest.mark.installer
-def test_real_runtime_only_install_into_a_temporary_venv(tmp_path, capsys):
+def test_real_default_install_into_a_temporary_venv_has_no_copyleft_extras(tmp_path, capsys):
     venv = tmp_path / "venv"
-    rc = inst.main(["--runtime-only", "--venv", str(venv)])
+    rc = inst.main(["--venv", str(venv)])
     out = capsys.readouterr()
     assert rc == 0, out.out + out.err
     py = inst.venv_python(venv)
     assert py.exists() and "verified: legacy-graph" in out.out
     p = subprocess.run([str(py), "-m", "legacy_graph", "--version"], capture_output=True, text=True)
     assert p.returncode == 0 and p.stdout.startswith("legacy-graph ")
+    frozen = subprocess.run([str(py), "-m", "pip", "freeze"], capture_output=True, text=True).stdout.lower()
+    assert "sqlfluff" not in frozen and "pathspec" not in frozen and "tqdm" not in frozen and "pytest" not in frozen
     # the second run is idempotent
-    assert inst.main(["--runtime-only", "--venv", str(venv)]) == 0
+    assert inst.main(["--venv", str(venv)]) == 0
 
 
 # ---------------- the bootstrap scripts ----------------
