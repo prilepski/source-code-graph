@@ -144,3 +144,18 @@ def test_live_fetch_of_small_corpora(tech, corpus_verdict):
     c = f.fetch_technology(tech)
     assert c.files and all(p.is_file() for p in c.abs_files())
     assert sum(c.counts.values()) >= 1
+
+
+@pytest.mark.parametrize("url", [
+    "file:///C:/Users/runner/AppData/Local/Temp/pytest-0/origin",
+    "https://example.com/some/very/long/path/" + "x" * 200,
+])
+def test_directory_names_are_safe_on_every_filesystem(url):
+    name = f._safe_name(url)
+    assert len(name) <= 60 and all(c.isalnum() or c in "._-" for c in name)
+    assert f._safe_name(url) == name                                  # stable
+    assert f._safe_name(url + "/other") != name                       # distinct URLs do not collide
+
+
+def test_github_urls_keep_their_readable_names():
+    assert f._safe_name("https://github.com/microsoft/sql-server-samples") == "microsoft__sql-server-samples"

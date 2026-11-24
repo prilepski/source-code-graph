@@ -11,7 +11,9 @@ Override the cache location with the CORPORA_ROOT environment variable (useful f
 """
 from __future__ import annotations
 
+import hashlib
 import os
+import re
 import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -42,16 +44,26 @@ class Corpus:
         return [self.path / f for f in self.files]
 
 
+def _safe_name(url: str) -> str:
+    """Directory name for a repository URL: `owner__repo` for GitHub, a sanitised, length-limited name otherwise."""
+    name = url.rstrip("/").split("github.com/")[-1].replace("/", "__")
+    safe = re.sub(r"[^A-Za-z0-9._-]+", "_", name)
+    if safe != name or len(safe) > 60:
+        safe = safe[:40] + "_" + hashlib.sha1(url.encode("utf-8")).hexdigest()[:12]
+    return safe
+
+
 def corpora_root() -> Path:
     return Path(os.environ.get("CORPORA_ROOT") or license_gate.CACHE_DIR) / REPOS_DIR_NAME
 
 
 def _git(dest: Path, *args: str, input: bytes | None = None, timeout: int = 900) -> subprocess.CompletedProcess:
-    env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_ASKPASS="echo")
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0")
     cmd = ["git", "-C", str(dest), "--literal-pathspecs", *args]
     p = subprocess.run(cmd, input=input, capture_output=True, timeout=timeout, env=env)
     if p.returncode != 0:
-        raise CorpusError(f"git {' '.join(args[:2])} failed: {p.stderr.decode('utf-8', 'replace').strip()[:300]}")
+        err = p.stderr.decode("utf-8", "replace").strip()
+        raise CorpusError(f"git {' '.join(args[:2])} failed (exit {p.returncode}): {err[:1500]}")
     return p
 
 
@@ -88,6 +100,8 @@ def fetch_repo(url: str, sha: str, dest: Path, subpaths: list[str], file_types: 
         _git(dest, "config", "core.longpaths", "true")
         _git(dest, "config", "core.hooksPath", os.devnull)
         _git(dest, "remote", "add", "origin", url)
+        _git(dest, "config", "core.repositoryformatversion", "1")
+        _git(dest, "config", "extensions.partialClone", "origin")
         _git(dest, "config", "remote.origin.promisor", "true")
         _git(dest, "config", "remote.origin.partialclonefilter", "blob:none")
     try:
@@ -113,8 +127,7 @@ def fetch_corpus(entry: dict, verdict: dict, root: Path | None = None) -> Corpus
         raise LicenseError(f"{entry['id']}: license gate verdict is '{verdict.get('status')}': {verdict.get('reason')}")
     if verdict.get("ref") != repo["ref"] or verdict.get("repo") != repo["url"]:
         raise LicenseError(f"{entry['id']}: verdict was issued for a different repo/ref than the entry")
-    owner_repo = repo["url"].rstrip("/").split("github.com/")[-1].replace("/", "__")
-    dest = (root or corpora_root()) / f"{owner_repo}__{repo['ref']}"
+    dest = (root or corpora_root()) / f"{_safe_name(repo['url'])}__{repo['ref']}"
     selected = fetch_repo(repo["url"], repo["ref"], dest, repo.get("subpaths", []), entry["file_types"])
     counts = count_by_ext(selected, entry["file_types"])
     check_counts(counts, repo.get("expected_min_files", {}), entry["id"])
