@@ -1,0 +1,5 @@
+# Versions used in the 2026-11-24 evaluation (design doc section 3.4)
+sqlfluff==4.1.0
+sqlglot==30.34.0
+sqloxide==0.61.1
+sqllineage==1.5.6

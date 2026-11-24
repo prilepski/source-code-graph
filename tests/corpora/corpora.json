@@ -1,0 +1,536 @@
+{
+  "version": 1,
+  "comment": "One open-source test corpus per technology. A repo may serve several technologies. Every entry is pinned to a commit SHA and is license-checked by license_gate.py before use; entries that fail are dropped, not fetched. Corpora are read-only test inputs: never copy their content into this repository.",
+  "license_policy": {
+    "allowed_licenses": [
+      "MIT",
+      "BSD-2-Clause",
+      "BSD-3-Clause",
+      "Apache-2.0",
+      "ISC",
+      "Unlicense",
+      "CC0-1.0",
+      "Zlib"
+    ],
+    "dropped_by_default": "copyleft (GPL, LGPL, AGPL, MPL, EPL), no license, unrecognised or mismatching license text, unpinned ref, unverifiable (offline without cache)"
+  },
+  "technologies": [
+    {
+      "id": "tsql_ssdt",
+      "name": "T-SQL / SSDT projects",
+      "rank": 1,
+      "aqs_inventory_files": {
+        ".sql": 19993,
+        ".sqlproj": 10
+      },
+      "file_types": [
+        ".sql",
+        ".sqlproj"
+      ],
+      "repo": {
+        "url": "https://github.com/microsoft/sql-server-samples",
+        "ref": "26dc1258b431470f515775b8c98ae77e1d66e39a",
+        "license": "MIT",
+        "subpaths": [
+          "samples/databases/wide-world-importers/wwi-ssdt",
+          "samples/databases/wide-world-importers/wwi-dw-ssdt"
+        ],
+        "include": [
+          "**/*.sql",
+          "**/*.sqlproj"
+        ],
+        "observed_files": {
+          ".sql": 409,
+          ".sqlproj": 2
+        },
+        "expected_min_files": {
+          ".sql": 368,
+          ".sqlproj": 1
+        }
+      },
+      "notes": "Official WideWorldImporters SSDT projects. Not covered: SQLCMD variables, DACPAC references, very large legacy procs; use First Responder Kit / Ola Hallengren later as dynamic-SQL stress sets."
+    },
+    {
+      "id": "xml_ibatis",
+      "name": "XML and iBATIS mappings",
+      "rank": 2,
+      "aqs_inventory_files": {
+        ".xml": 8999,
+        ".config": 204
+      },
+      "file_types": [
+        ".xml",
+        ".config",
+        ".cs",
+        ".sql"
+      ],
+      "repo": {
+        "url": "https://github.com/rasitha1/SqlBatis",
+        "ref": "edadcc4036ac6bd8ecd5330eb4abadcbf4aef72a",
+        "license": "Apache-2.0",
+        "subpaths": [],
+        "include": [
+          "**/*.xml",
+          "**/*.config",
+          "**/*.cs",
+          "**/*.sql"
+        ],
+        "observed_files": {
+          ".xml": 124,
+          ".config": 18,
+          ".cs": 430,
+          ".sql": 92
+        },
+        "expected_min_files": {
+          ".xml": 111,
+          ".config": 16,
+          ".cs": 387,
+          ".sql": 82
+        }
+      },
+      "notes": "iBATIS.NET fork: sqlMap XML, config, C# callers and SQL together."
+    },
+    {
+      "id": "csharp_dotnet",
+      "name": "C# / .NET Framework",
+      "rank": 3,
+      "aqs_inventory_files": {
+        ".cs": 5193,
+        ".csproj": 114
+      },
+      "file_types": [
+        ".cs",
+        ".csproj"
+      ],
+      "repo": {
+        "url": "https://github.com/dnnsoftware/Dnn.Platform",
+        "ref": "d6c3af4d78c2a064913bfd72f0bac4a992997e3a",
+        "license": "MIT",
+        "subpaths": [],
+        "include": [
+          "**/*.cs",
+          "**/*.csproj"
+        ],
+        "observed_files": {
+          ".cs": 3973,
+          ".csproj": 82
+        },
+        "expected_min_files": {
+          ".cs": 3575,
+          ".csproj": 73
+        }
+      },
+      "notes": "Large .NET Framework code base (sparse checkout by file type)."
+    },
+    {
+      "id": "classic_asp_vbscript",
+      "name": "Classic ASP with VBScript",
+      "rank": 4,
+      "aqs_inventory_files": {
+        ".asp": 2940,
+        ".vbs": 85
+      },
+      "file_types": [
+        ".asp"
+      ],
+      "repo": {
+        "url": "https://github.com/PieterCooreman/QuickerSite",
+        "ref": "3e41b8566e97c210ada429d4edf76a2ed6fcaffa",
+        "license": "MIT",
+        "subpaths": [],
+        "include": [
+          "**/*.asp"
+        ],
+        "observed_files": {
+          ".asp": 394
+        },
+        "expected_min_files": {
+          ".asp": 354
+        }
+      },
+      "notes": "No ASP-to-COM chains and no real .vbs files; fixtures must cover those."
+    },
+    {
+      "id": "vb6_com",
+      "name": "Visual Basic 6 / COM",
+      "rank": 5,
+      "aqs_inventory_files": {
+        ".cls": 2338,
+        ".vbp": 400,
+        ".vbg": 9,
+        ".bas": 7
+      },
+      "file_types": [
+        ".cls",
+        ".bas",
+        ".vbp",
+        ".vbg"
+      ],
+      "repo": {
+        "url": "https://github.com/kellyethridge/VBCorLib",
+        "ref": "100acbbae0c072132267ec01c7aed808ff606e25",
+        "license": "MIT",
+        "subpaths": [],
+        "include": [
+          "**/*.cls",
+          "**/*.bas",
+          "**/*.vbp",
+          "**/*.vbg"
+        ],
+        "observed_files": {
+          ".cls": 594,
+          ".bas": 46,
+          ".vbp": 20,
+          ".vbg": 3
+        },
+        "expected_min_files": {
+          ".cls": 534,
+          ".bas": 41,
+          ".vbp": 18,
+          ".vbg": 2
+        }
+      },
+      "notes": "Library code, not an application: no ASP callers, no database access."
+    },
+    {
+      "id": "vbnet",
+      "name": "VB.NET",
+      "rank": 6,
+      "aqs_inventory_files": {
+        ".vb": 1701,
+        ".vbproj": 76
+      },
+      "file_types": [
+        ".vb",
+        ".vbproj"
+      ],
+      "repo": {
+        "url": "https://github.com/dnnsoftware/Dnn.Platform",
+        "ref": "d6c3af4d78c2a064913bfd72f0bac4a992997e3a",
+        "license": "MIT",
+        "subpaths": [],
+        "include": [
+          "**/*.vb",
+          "**/*.vbproj"
+        ],
+        "observed_files": {
+          ".vb": 87,
+          ".vbproj": 2
+        },
+        "expected_min_files": {
+          ".vb": 78,
+          ".vbproj": 1
+        }
+      },
+      "notes": "Only about 90 files inside a C#-dominated repo; cross-language references are thin."
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "rank": 7,
+      "aqs_inventory_files": {
+        ".js": 759,
+        ".jsm": 135
+      },
+      "file_types": [
+        ".js"
+      ],
+      "repo": {
+        "url": "https://github.com/dnnsoftware/Dnn.Platform",
+        "ref": "d6c3af4d78c2a064913bfd72f0bac4a992997e3a",
+        "license": "MIT",
+        "subpaths": [],
+        "include": [
+          "**/*.js"
+        ],
+        "observed_files": {
+          ".js": 1330
+        },
+        "expected_min_files": {
+          ".js": 1197
+        }
+      },
+      "notes": "Mix of application and bundled third-party scripts: also a vendor-classification test set."
+    },
+    {
+      "id": "aspnet_web_markup",
+      "name": "ASP.NET and web markup",
+      "rank": 8,
+      "aqs_inventory_files": {
+        ".cshtml": 309,
+        ".aspx": 71,
+        ".htm": 502,
+        ".html": 89
+      },
+      "file_types": [
+        ".cshtml",
+        ".aspx",
+        ".html"
+      ],
+      "repo": {
+        "url": "https://github.com/OrchardCMS/Orchard",
+        "ref": "5953441c0b9ed91db83c7cd824aa13016f3c7940",
+        "license": "BSD-3-Clause",
+        "subpaths": [],
+        "include": [
+          "**/*.cshtml",
+          "**/*.aspx",
+          "**/*.html"
+        ],
+        "observed_files": {
+          ".cshtml": 876,
+          ".aspx": 5,
+          ".html": 9
+        },
+        "expected_min_files": {
+          ".cshtml": 788,
+          ".aspx": 4,
+          ".html": 8
+        }
+      },
+      "notes": "Razor-heavy; only a few Web Forms pages (aspx)."
+    },
+    {
+      "id": "web_styling",
+      "name": "CSS / LESS / SCSS",
+      "rank": 9,
+      "aqs_inventory_files": {
+        ".css": 532,
+        ".less": 90,
+        ".scss": 15,
+        ".htc": 30
+      },
+      "file_types": [
+        ".css",
+        ".less",
+        ".scss"
+      ],
+      "repo": {
+        "url": "https://github.com/dnnsoftware/Dnn.Platform",
+        "ref": "d6c3af4d78c2a064913bfd72f0bac4a992997e3a",
+        "license": "MIT",
+        "subpaths": [],
+        "include": [
+          "**/*.css",
+          "**/*.less",
+          "**/*.scss"
+        ],
+        "observed_files": {
+          ".css": 202,
+          ".less": 305,
+          ".scss": 99
+        },
+        "expected_min_files": {
+          ".css": 181,
+          ".less": 274,
+          ".scss": 89
+        }
+      },
+      "notes": "No .htc behaviours found in any passing repo."
+    },
+    {
+      "id": "xml_contracts",
+      "name": "XSD / WSDL / ASMX / SVC / ASAX",
+      "rank": 10,
+      "aqs_inventory_files": {
+        ".xsd": 144,
+        ".wsdl": 22,
+        ".asmx": 18,
+        ".svc": 5,
+        ".asax": 6
+      },
+      "file_types": [
+        ".wsdl",
+        ".xsd",
+        ".svc"
+      ],
+      "repo": {
+        "url": "https://github.com/dotnet/wcf",
+        "ref": "b30df7552ed9b37f00093126c965da7a6ad76ffb",
+        "license": "MIT",
+        "subpaths": [],
+        "include": [
+          "**/*.wsdl",
+          "**/*.xsd",
+          "**/*.svc"
+        ],
+        "observed_files": {
+          ".wsdl": 12,
+          ".xsd": 11,
+          ".svc": 5
+        },
+        "expected_min_files": {
+          ".wsdl": 10,
+          ".xsd": 9,
+          ".svc": 4
+        }
+      },
+      "notes": "No .asmx or .asax in this repo; fixtures required for those."
+    },
+    {
+      "id": "xslt",
+      "name": "XSLT transformations",
+      "rank": 11,
+      "aqs_inventory_files": {
+        ".xsl": 273
+      },
+      "file_types": [
+        ".xslt",
+        ".xsl"
+      ],
+      "repo": {
+        "url": "https://github.com/dnnsoftware/Dnn.Platform",
+        "ref": "d6c3af4d78c2a064913bfd72f0bac4a992997e3a",
+        "license": "MIT",
+        "subpaths": [],
+        "include": [
+          "**/*.xslt",
+          "**/*.xsl"
+        ],
+        "observed_files": {
+          ".xslt": 5,
+          ".xsl": 1
+        },
+        "expected_min_files": {
+          ".xslt": 4,
+          ".xsl": 1
+        }
+      },
+      "notes": "Only about 6 files: effectively fixtures-only."
+    },
+    {
+      "id": "codegen_codesmith",
+      "name": "CodeSmith templates",
+      "rank": 12,
+      "aqs_inventory_files": {
+        ".cst": 242
+      },
+      "file_types": [
+        ".cst"
+      ],
+      "repo": {
+        "url": "https://github.com/codesmithtools/Templates",
+        "ref": "dbef6a707e3010a4ce56fc0d423929a92871b232",
+        "license": "Apache-2.0",
+        "subpaths": [],
+        "include": [
+          "**/*.cst"
+        ],
+        "observed_files": {
+          ".cst": 528
+        },
+        "expected_min_files": {
+          ".cst": 475
+        }
+      },
+      "notes": ""
+    },
+    {
+      "id": "codegen_t4",
+      "name": "T4 templates",
+      "rank": 13,
+      "aqs_inventory_files": {
+        ".tt": 50
+      },
+      "file_types": [
+        ".tt"
+      ],
+      "repo": {
+        "url": "https://github.com/dotnet/ef6",
+        "ref": "daa72aeacd6e5ecf6b63ad9d177a7483fae50d24",
+        "license": "MIT",
+        "subpaths": [],
+        "include": [
+          "**/*.tt"
+        ],
+        "observed_files": {
+          ".tt": 11
+        },
+        "expected_min_files": {
+          ".tt": 9
+        }
+      },
+      "notes": "Only about 11 templates."
+    },
+    {
+      "id": "build_project_metadata",
+      "name": "Solutions and project files",
+      "rank": 14,
+      "aqs_inventory_files": {
+        ".sln": 26,
+        ".csproj": 114,
+        ".vbproj": 76
+      },
+      "file_types": [
+        ".sln",
+        ".csproj",
+        ".vbproj"
+      ],
+      "repo": {
+        "url": "https://github.com/dnnsoftware/Dnn.Platform",
+        "ref": "d6c3af4d78c2a064913bfd72f0bac4a992997e3a",
+        "license": "MIT",
+        "subpaths": [],
+        "include": [
+          "**/*.sln",
+          "**/*.csproj",
+          "**/*.vbproj"
+        ],
+        "observed_files": {
+          ".sln": 5,
+          ".csproj": 82,
+          ".vbproj": 2
+        },
+        "expected_min_files": {
+          ".sln": 4,
+          ".csproj": 73,
+          ".vbproj": 1
+        }
+      },
+      "notes": ".sqlproj is covered by tsql_ssdt and .vbp/.vbg by vb6_com. Check that the .csproj files are old-style (non-SDK)."
+    },
+    {
+      "id": "automation_scripts",
+      "name": "PowerShell / batch / YAML pipelines",
+      "rank": 15,
+      "aqs_inventory_files": {
+        ".ps1": 36,
+        ".bat": 57,
+        ".cmd": 2,
+        ".yml": 23
+      },
+      "file_types": [
+        ".ps1",
+        ".yml"
+      ],
+      "repo": {
+        "url": "https://github.com/dataplat/dbatools",
+        "ref": "f60caabe92c95a1baa0bd35c1ed546dfa4b345ff",
+        "license": "MIT",
+        "subpaths": [],
+        "include": [
+          "**/*.ps1",
+          "**/*.yml"
+        ],
+        "observed_files": {
+          ".ps1": 1788,
+          ".yml": 28
+        },
+        "expected_min_files": {
+          ".ps1": 1609,
+          ".yml": 25
+        }
+      },
+      "notes": "Few .bat/.cmd files."
+    },
+    {
+      "id": "com_xpcom",
+      "name": "COM / XPCOM type-library references",
+      "rank": 16,
+      "aqs_inventory_files": {},
+      "file_types": [],
+      "repo": null,
+      "notes": "No open-source corpus: fixtures only."
+    }
+  ]
+}
