@@ -118,6 +118,8 @@ def test_two_repositories_load_end_to_end(world, tmp_path):
     cov = json.loads((lay.reports / "coverage.json").read_text(encoding="utf-8"))
     assert cov["classification"]["aqs"]["by_origin"] == {"demo": 1, "first-party": 6, "generated": 1, "vendor": 1}
     assert cov["classification"]["aqs"]["binary_skipped"] == 1 and cov["classification"]["shared"]["by_origin"] == {"first-party": 2, "vendor": 1}
+    assert (lay.reports / "classification-review-aqs.md").exists() and (lay.reports / "classification-review-shared.md").exists()
+    assert "reports/classification-review-aqs.md" in json.loads(lay.manifest.read_text(encoding="utf-8"))["reports"]
     assert (lay.reports / "classification-aqs.json").exists() and (lay.reports / "classification-shared.json").exists()
     assert "intermediate" not in os.listdir(lay.root)
 

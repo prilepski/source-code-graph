@@ -59,7 +59,7 @@ Output (only inside `output.dir`, which must be empty or created by this tool):
   .codegraph-output       marker: the tool refuses to write into other non-empty directories
   manifest.json           schema version, repository commits, counts, database content hash
   db/codegraph.sqlite     the graph: one portable file
-  reports/                coverage.json/.md, classification-<repo>.json, rejected.jsonl
+  reports/                coverage.json/.md, classification-<repo>.json, classification-review-<repo>.md, rejected.jsonl
   work/                   intermediate JSONL (removed unless keep_intermediate); work/cache survives rebuilds
 ```
 

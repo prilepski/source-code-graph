@@ -21,6 +21,7 @@ from .config import AdapterCfg, Config, RepoCfg
 from .jsonl import write_jsonl
 from .loader import LoadStats, build_database
 from .report import write_reports
+from .review import write_review
 from .schema_def import load_schema
 from .verify import verify_database
 
@@ -94,6 +95,7 @@ def run_build(cfg: Config) -> BuildResult:
     # ---- classify (built-in first-pass stage)
     cache = HashCache(layout.cache / "file-hashes.json")
     classification: dict[str, dict] = {}
+    classified: dict[str, classifier.ClassificationResult] = {}
     for repo in cfg.repositories:
         res = classifier.classify_repo(repo, cfg.classification, exclude=[layout.root], cache=cache)
         nodes, edges = classifier.to_records(repo, res)
@@ -105,6 +107,7 @@ def run_build(cfg: Config) -> BuildResult:
         if res.unreadable:
             write_jsonl(d / "errors.jsonl", ({"producer": classifier.PRODUCER, "message": m} for m in res.unreadable))
         classification[repo.name] = summary
+        classified[repo.name] = res
         log.info("classified %s: %d files", repo.name, summary["files"])
     cache.save()
     t = stage("classify", t)
@@ -133,6 +136,8 @@ def run_build(cfg: Config) -> BuildResult:
     # ---- reports and manifest
     timings["total"] = time.perf_counter() - t_start
     cov = write_reports(layout.reports, data, classification, timings)
+    review_pages = [write_review(layout.reports, r.name, classified[r.name], r.path, classifier.default_rules(),
+                                 cfg.classification.rules).relative_to(layout.root).as_posix() for r in cfg.repositories]
     manifest = {
         "manifest_version": 1,
         "tool": {"name": "legacy-graph", "version": __version__},
@@ -143,7 +148,7 @@ def run_build(cfg: Config) -> BuildResult:
         "counts": {"nodes": stats.nodes, "edges": stats.edges, "files": stats.files, "unresolved": stats.unresolved,
                    "parse_errors": stats.errors, "rejected": len(data.rejections)},
         "db": {"path": layout.db.relative_to(layout.root).as_posix(), "size_bytes": stats.size_bytes, "content_hash": stats.content_hash},
-        "reports": ["reports/coverage.json", "reports/coverage.md", "reports/rejected.jsonl"],
+        "reports": ["reports/coverage.json", "reports/coverage.md", "reports/rejected.jsonl", *review_pages],
     }
     output.atomic_write_text(layout.manifest, json.dumps(manifest, indent=2, sort_keys=True) + "\n")
     if not cfg.output.keep_intermediate:

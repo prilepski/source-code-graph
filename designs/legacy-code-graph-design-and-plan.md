@@ -622,7 +622,7 @@ Status (2026-11-24; details and numbers in `designs/phase-0-results.md`):
 - [done] Config: validation of `repositories[]`, `output`, `adapters`, `classification`; output marker and layout; `manifest.json`; the output directory is excluded from indexing.
 - [done] Loader: JSONL to SQLite with integer keys, lookup tables, foreign keys, indexes, FTS5, readable views, `application_id`/`user_version`, content hash, atomic replacement, verification gates.
 - [done] CI on Linux, macOS and Windows with Python 3.10 and 3.12; dependency-license guard.
-- **Exit:** a synthetic two-repository fixture loads end to end through a real adapter subprocess into the output layout (`tests/e2e`); the classification report shows files by origin. Team review of the classification rules on the real repository is still to do.
+- **Exit:** a synthetic two-repository fixture loads end to end through a real adapter subprocess into the output layout (`tests/e2e`); the classification report shows files by origin. Team review of the classification rules on the real repository is still to do: every build writes `reports/classification-review-<repo>.md` (origin counts, rules that fired and that never fired, where the first-party code is, largest files, first-party files that look vendored, committed build output, samples per origin, and the questions for the team); fixes go in the configuration (`classification.rules`, `classification.ignore_globs`), not in code.
 
 ### Phase 2: Project/build graph (1-2 weeks)
 
