@@ -7,7 +7,9 @@ Design and plan: [designs/legacy-code-graph-design-and-plan.md](designs/legacy-c
 
 - Phase 0 (spikes and decisions): complete. Results: [designs/phase-0-results.md](designs/phase-0-results.md).
 - Phase 1 (foundations): complete. `legacy-graph build` classifies files, runs adapters, merges and validates their output and loads it into
-  one SQLite database with reports and a manifest. No real adapters yet; Phase 2 (project/build graph) is next.
+  one SQLite database with reports and a manifest.
+- Phase 2 (project/build graph): complete. The built-in `project-build` adapter reads solutions and projects (`.sln`, `.vbg`, `.csproj`,
+  `.vbproj`, `.sqlproj`, `.vbp`) into projects, assemblies, framework targets, references and file membership. Phase 3 (T-SQL) is next.
 
 ## Install
 
@@ -47,7 +49,10 @@ inside a repository). Example:
   "version": 1,
   "output": {"dir": "/path/to/output", "include_snippets": true, "keep_intermediate": false},
   "repositories": [{"name": "aqs", "path": "/path/to/aqs", "ref": "main"}],
-  "adapters": [{"name": "tsql", "command": ["python", "my_adapter.py", "--repo-name", "{repo_name}", "--repo-path", "{repo_path}", "--out", "{out_dir}"]}],
+  "adapters": [
+    {"builtin": "project-build"},
+    {"name": "mine", "command": ["python", "my_adapter.py", "--repo-name", "{repo_name}", "--repo-path", "{repo_path}", "--out", "{out_dir}"]}
+  ],
   "classification": {"rules": [{"origin": "vendor", "path_glob": "legacy/lib/*"}], "ignore_globs": ["*.bak"]}
 }
 ```
@@ -62,6 +67,12 @@ Output (only inside `output.dir`, which must be empty or created by this tool):
   reports/                coverage.json/.md, classification-<repo>.json, classification-review-<repo>.md, rejected.jsonl
   work/                   intermediate JSONL (removed unless keep_intermediate); work/cache survives rebuilds
 ```
+
+`{"builtin": "project-build"}` runs the adapter shipped with this package (as `python -I -m legacy_graph.adapters.project_build`, so nothing in
+the repository being read can shadow a Python module). It uses the classifier's file list, so membership edges only point at files that
+are graph nodes, and projects inherit the origin (first-party, vendor, ...) of their file. Anything it cannot resolve (a file a project lists
+that is not on disk, an MSBuild variable, a path outside the repository, an unsupported project type) is listed in the `unresolved` table
+instead of being guessed.
 
 An adapter is any executable that writes `nodes.jsonl` and `edges.jsonl` (and optionally `errors.jsonl`, `unresolved.jsonl`) into the
 `{out_dir}` it is given; the record format is in section 5 of the design doc. A non-zero exit code fails the build.

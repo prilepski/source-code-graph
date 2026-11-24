@@ -369,7 +369,10 @@ Rules enforced by `records.py` and `assemble.py` (Phase 1):
 | SQL object | `sql{kind}:<db>.<schema>.<name>` | Strip brackets/quotes, case-fold, resolve SQLCMD variables, default schema `dbo`. |
 | File | `file:<repo>/<repo-relative-path>` | Forward slashes, case as on disk. `<repo>` is the config `name`. |
 | Project | `project:<repo>/<repo-relative-path>` | Path to `.csproj`/`.vbproj`/`.sqlproj`/`.vbp`. |
-| .NET type/method | `dotnet:<assembly>:<fqn>` | Include signature for overloads. |
+| Solution | `solution:<repo>/<repo-relative-path>` | Path to `.sln` or `.vbg`. |
+| Assembly or framework | `assembly:<name>` | Case-folded (assembly names are case-insensitive); the first spelling seen is kept as `name`. Frameworks use their moniker (`net48`, `net6.0`) and `kind: framework`. |
+| COM type library | `com:typelib:<guid>` | Lower-case GUID without braces; the name is a property. Shared by VB6 `Reference=`/`Object=` and MSBuild `COMReference`. |
+| .NET type/method | `dotnet:<assembly>:<fqn>` | Assembly case-folded as above; include signature for overloads. |
 | VB6 class | `vb6:<repo>/<project-path>:<ClassName>` | Plus `ProgID` alias node (`Lib.Class`). |
 | COM ProgID | `com:<ProgID>` | Case-insensitive. |
 | iBATIS statement | `ibatis:<namespace>.<id>` | |
@@ -610,7 +613,7 @@ Status (2026-11-24; details and numbers in `designs/phase-0-results.md`):
 - [not done] **Run codegraph on representative solutions** (C#/VB.NET resolution quality). Needs installing and running a third-party npm package, which was not approved in this environment.
 - [not done] **VB6 grammar runtime check** (ANTLR VB6 grammar, Python runtime). Needs downloading and running the ANTLR tool, not approved in this environment.
 - [not done] **Skim multi-repo-graph's ingest and snapshot code for reuse** (fork-vs-new). Default stays "new orchestrator".
-- [not done] **Read an old-style `.sqlproj` and its DACPAC references as XML** (own reader; DacFx not used). Folded into Phase 2 (project/build graph), where the reader is written anyway; `tsql_ssdt` provides sample `.sqlproj` files.
+- [done in Phase 2] **Read an old-style `.sqlproj` and its DACPAC references as XML** (own reader; DacFx not used): `adapters/msbuild.py`, verified on the WideWorldImporters SSDT projects.
 - [not done] **Total SQL size of the real repository**, to size run time (needs the real checkout).
 - **Exit:** decisions recorded for storage, graph library and T-SQL stack. The codegraph-vs-Roslyn decision is deferred to Phase 4, where the codegraph adapter is built (default: codegraph, Roslyn optional). If real data later misses the performance targets in section 10, evaluate an embedded graph database (for example the Kuzu forks); do not adopt one in advance.
 
@@ -624,10 +627,14 @@ Status (2026-11-24; details and numbers in `designs/phase-0-results.md`):
 - [done] CI on Linux, macOS and Windows with Python 3.10 and 3.12; dependency-license guard.
 - **Exit:** a synthetic two-repository fixture loads end to end through a real adapter subprocess into the output layout (`tests/e2e`); the classification report shows files by origin. Team review of the classification rules on the real repository is still to do: every build writes `reports/classification-review-<repo>.md` (origin counts, rules that fired and that never fired, where the first-party code is, largest files, first-party files that look vendored, committed build output, samples per origin, and the questions for the team); fixes go in the configuration (`classification.rules`, `classification.ignore_globs`), not in code.
 
-### Phase 2: Project/build graph (1-2 weeks)
+### Phase 2: Project/build graph (1-2 weeks) - done
 
-- `.sln`, `.csproj`, `.vbproj`, `.sqlproj`, `.vbp`, `.vbg` extractors.
-- **Exit:** all 26 solutions and ~200 projects present with membership and reference edges; unresolved references listed.
+- [done] `project-build` adapter (built in, run as `{"builtin": "project-build"}`, Python only, nothing built or executed). Pure readers behind it: `adapters/msbuild.py` (old-style and SDK-style `.csproj`/`.vbproj`/`.sqlproj`), `sln.py`, `vb6.py` (`.vbp`, `.vbg`), `pathindex.py` (case-insensitive paths and MSBuild globs, because Windows-authored projects rarely match the on-disk case on Linux and macOS).
+- [done] Emits `Project`, `Solution`, `Assembly` (also target frameworks, `kind: framework`), `ComComponent` (type libraries by GUID), `Database` (SSDT) nodes and `MEMBER_OF_PROJECT`, `PART_OF_SOLUTION`, `REFERENCES_PROJECT`, `REFERENCES_ASSEMBLY`, `TARGETS_FRAMEWORK`, `BUILDS`, `IMPORTS`, `DEPENDS_ON` (DACPAC references) and `CONTAINS` edges. Project nodes carry `solution` when they belong to exactly one, and the origin of their file.
+- [done] Evidence and confidence: read directly = `parser`, 1.0. 0.9 for the default item globs of SDK-style projects, for `PackageReference` taken as an assembly and for solution-level build dependencies. 0.8 for items under an MSBuild `Condition`, for the database name taken from an SSDT project name, and for a VB6 type-library reference matched to a project by DLL name. 0.7 for an assumed output name.
+- [done] What it will not guess goes to `unresolved`: `missing_file`, `missing_project_file`, `missing_project_reference`, `missing_import`, `outside_repository` (including references into another repository), `unexpanded_variable`, `unexpanded_property`, `unsupported_project_type`, `com_reference_without_guid`. Unreadable XML (and any DTD or entity declaration) is a per-file error; the project still gets a node with `parsed: false`.
+- Known limits: MSBuild is not evaluated (no imports followed, `Directory.Build.props` and shared `.targets` are not merged; a repository-local import becomes an `IMPORTS` edge); `Condition` values are not evaluated, so conditional items are included at 0.8; `.slnx` is not read; a `PackageReference` id is assumed to be an assembly name; VB6 `Class=` entries give file membership only (the VB6 adapter creates the class nodes); cross-repository project references stay unresolved until a cross-repository linker.
+- **Exit evidence:** all project and solution files of the pinned open-source corpora are read with no errors (Dnn.Platform: 84 projects in 5 solutions, 365 `ProjectReference` edges plus 18 solution-level build dependencies, none unresolved; VBCorLib: 20 VB6 projects in 3 groups; WideWorldImporters: both SSDT projects own every `.sql` file); 200 projects with 10,200 files run in 0.3 s. The real repository's 26 solutions and about 200 projects are still to be run by the team (`legacy-graph build` with `{"builtin": "project-build"}`; the coverage report and the `unresolved` table list what did not resolve).
 
 ### Phase 3: T-SQL (2-3 weeks)
 
@@ -742,3 +749,7 @@ A usable SQL + .NET + iBATIS graph with MCP v1: roughly 8-12 weeks (dropping Neo
 | T-SQL parsing | sqlfluff (`tsql`) plus in-house token scanner | Section 3.4. Confirmed by the Phase 0 real-corpus bake-off; accuracy against an oracle still to measure. |
 | SSDT projects | Own XML reader for `.sqlproj`; no DacFx | Legacy `.sqlproj` does not build off Windows without workarounds. |
 | Output location | `output.dir` in the config; absolute path; tool writes only there | Committing results is out of scope. |
+| Built-in adapters | `{"builtin": "<name>"}` in the config; still a subprocess behind the adapter contract, started as `python -I -m legacy_graph.adapters.<name>` | Phase 2: `-I` keeps the repository (the working directory) off `sys.path`, so a hostile repository cannot shadow a module. |
+| Project files | Parsed with expat directly; DTDs and entity declarations refused; nothing evaluated or executed | Phase 2: line numbers for evidence, no XML bombs or external entities. |
+| Unresolvable references | Listed in `unresolved`, never guessed or auto-created | Phase 2: missing files, variables, paths outside the repository, unsupported project types. |
+| Assembly identity | `assembly:<case-folded name>`, shared across projects and repositories | Phase 2: a project that BUILDS an assembly and another that REFERENCES it meet on the same node. |

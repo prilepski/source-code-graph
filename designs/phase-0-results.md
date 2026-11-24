@@ -103,5 +103,5 @@ unrecognised, mismatching or unverifiable licenses, and the fetcher refuses anyt
 | ANTLR T-SQL and VB6 grammar checks | Needs downloading and running the ANTLR tool; not approved in this environment | Phase 7 (VB6), optional for T-SQL |
 | T-SQL accuracy against an oracle | No SQL Server or ScriptDOM here | Phase 3 exit criterion; run on a dev machine |
 | multi-repo-graph reuse review | Not needed before Phase 1 | Revisit at Phase 6 |
-| `.sqlproj` XML reader | Written in Phase 2 anyway | Phase 2 |
+| `.sqlproj` XML reader | Written in Phase 2 | Done in Phase 2 (`adapters/msbuild.py`); verified on the WideWorldImporters SSDT projects |
 | Total SQL size and real node and edge counts | Needs the real checkout | First real run |

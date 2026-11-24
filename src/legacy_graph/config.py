@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import string
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -12,6 +13,18 @@ from .ids import REPO_NAME_RE
 CONFIG_VERSION = 1
 ORIGINS = ("first-party", "vendor", "generated", "demo")
 ADAPTER_PLACEHOLDERS = {"repo_name", "repo_path", "out_dir", "work_dir", "scope"}
+# Adapters shipped with the package. They run as subprocesses like any other adapter (`python -I` so that nothing in the
+# repository being read can shadow a module), and may read the classifier's file list for their repository.
+BUILTIN_ADAPTERS = {
+    "project-build": ["-I", "-m", "legacy_graph.adapters.project_build", "--repo-name", "{repo_name}", "--repo-path", "{repo_path}",
+                      "--out", "{out_dir}", "--files-from", "{work_dir}/classify/{repo_name}/nodes.jsonl"],
+}
+
+
+def builtin_command(name: str) -> list[str]:
+    return [sys.executable.replace("{", "{{").replace("}", "}}"), *BUILTIN_ADAPTERS[name]]
+
+
 _TOP_KEYS = {"version", "comment", "output", "repositories", "adapters", "classification"}
 
 
@@ -176,8 +189,17 @@ def parse_config(data: object, path: Path) -> Config:
         if not isinstance(a, dict):
             errs.append(f"{w}: must be an object")
             continue
-        _unknown(a, {"name", "command", "timeout_seconds", "repos"}, w, errs)
+        _unknown(a, {"name", "command", "builtin", "timeout_seconds", "repos"}, w, errs)
         n, cmd = a.get("name"), a.get("command")
+        builtin = a.get("builtin")
+        if builtin is not None:
+            if cmd is not None:
+                errs.append(f"{w}: give either 'builtin' or 'command', not both")
+            elif builtin not in BUILTIN_ADAPTERS:
+                errs.append(f"{w}.builtin: unknown adapter {builtin!r} (available: {sorted(BUILTIN_ADAPTERS)})")
+            else:
+                cmd = builtin_command(builtin)
+                n = n if n is not None else builtin
         if not isinstance(n, str) or not REPO_NAME_RE.match(n):
             errs.append(f"{w}.name: required; lowercase letters, digits, '_' and '-'")
         elif n in seen_ad:

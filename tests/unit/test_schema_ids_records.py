@@ -108,10 +108,13 @@ def test_repo_names_are_restricted(repo):
 
 def test_shared_identities_have_no_repo_prefix():
     assert ids.com_id(" Lib.Class ") == "com:lib.class"
-    assert ids.assembly_id("System.Data") == "assembly:System.Data"
+    assert ids.assembly_id("System.Data") == "assembly:system.data"          # assembly names are case-insensitive
+    assert ids.typelib_id("{000204EF-0000-0000-C000-000000000046}") == "com:typelib:000204ef-0000-0000-c000-000000000046"
+    with pytest.raises(ids.IdError):
+        ids.typelib_id("not-a-guid")
     assert ids.ibatis_id("Orders", "GetById") == "ibatis:Orders.GetById"
     assert ids.svc_id("IOrderService", "Get") == "svc:IOrderService:Get"
-    assert ids.dotnet_id("Aqs.Core", "Aqs.Orders.Svc.Get", "System.Int32") == "dotnet:Aqs.Core:Aqs.Orders.Svc.Get(System.Int32)"
+    assert ids.dotnet_id("Aqs.Core", "Aqs.Orders.Svc.Get", "System.Int32") == "dotnet:aqs.core:Aqs.Orders.Svc.Get(System.Int32)"
 
 
 # ---------------- jsonl ----------------

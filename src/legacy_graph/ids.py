@@ -111,10 +111,11 @@ def sql_id(kind: str, name: str, db: str | None = None, default_schema: str = "d
 
 
 def dotnet_id(assembly: str, fqn: str, signature: str | None = None) -> str:
-    """`dotnet:<assembly>:<fqn>`; methods with overloads include the parameter signature."""
+    """`dotnet:<assembly>:<fqn>`; the assembly name is case-folded (assembly names are case-insensitive), the type name is not.
+    Methods with overloads include the parameter signature."""
     if not assembly or not fqn:
         raise IdError("assembly and fqn are required")
-    return f"dotnet:{assembly}:{fqn}" + (f"({signature})" if signature is not None else "")
+    return f"dotnet:{assembly.casefold()}:{fqn}" + (f"({signature})" if signature is not None else "")
 
 
 def vb6_id(repo: str, project_path: str, name: str) -> str:
@@ -125,6 +126,14 @@ def com_id(progid: str) -> str:
     if not progid:
         raise IdError("empty ProgID")
     return f"com:{progid.strip().casefold()}"
+
+
+def typelib_id(guid: str) -> str:
+    """A COM type library by GUID (VB6 `Reference=`/`Object=`, MSBuild `COMReference`); the name is a property."""
+    g = guid.strip().strip("{}").casefold()
+    if not re.fullmatch(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}", g):
+        raise IdError(f"not a GUID: {guid!r}")
+    return f"com:typelib:{g}"
 
 
 def ibatis_id(namespace: str, statement: str) -> str:
@@ -138,7 +147,7 @@ def svc_id(contract: str, operation: str) -> str:
 def assembly_id(name: str) -> str:
     if not name:
         raise IdError("empty assembly name")
-    return f"assembly:{name}"
+    return f"assembly:{name.casefold()}"
 
 
 def prefix_of(node_id: str) -> str:
