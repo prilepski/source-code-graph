@@ -1,8 +1,9 @@
 """Command line: `legacy-graph build --config FILE`, `legacy-graph validate-config --config FILE`, `legacy-graph mcp (--config FILE | --out DIR)`,
-`legacy-graph serve (--config FILE | --out DIR)`."""
+`legacy-graph serve (--config FILE | --out DIR)`, `legacy-graph status (--config FILE | --out DIR)`."""
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 import sys
 
@@ -15,7 +16,8 @@ from .orchestrator import BuildError, run_build
 EXIT_OK, EXIT_BUILD_FAILED, EXIT_CONFIG = 0, 1, 2
 
 
-def main(argv: list[str] | None = None) -> int:
+def build_parser() -> argparse.ArgumentParser:
+    """The whole command line. A function of its own so that the documentation test can walk every subcommand and flag."""
     ap = argparse.ArgumentParser(prog="legacy-graph", description="Build a portable SQLite code graph.")
     ap.add_argument("--version", action="version", version=f"legacy-graph {__version__}")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -40,14 +42,26 @@ def main(argv: list[str] | None = None) -> int:
     sv.add_argument("--immutable", action="store_true", help="open the database with immutable=1 (for a read-only share; the file must not change while serving)")
     sv.add_argument("--open", action="store_true", help="open the page in the default browser")
     sv.add_argument("-v", "--verbose", action="store_true", help="log one line per request to stderr")
-    from .llmlink.cli import add_llm_parser, run_llm            # Phase 9 stage 1: the `llm` command group (no model is called)
+    st = sub.add_parser("status", help="print what a built output directory holds (manifest summary, content hash); exit code 2 when it is missing or inconsistent")
+    stsrc = st.add_mutually_exclusive_group(required=True)
+    stsrc.add_argument("--config", help="the build configuration; the output is read from its output.dir")
+    stsrc.add_argument("--out", help="a built output directory (the output.dir of a build)")
+    st.add_argument("--json", action="store_true", help="print the summary as one JSON object on stdout")
+    from .llmlink.cli import add_llm_parser            # Phase 9 stage 1: the `llm` command group (no model is called)
     add_llm_parser(sub)
-    args = ap.parse_args(argv)
+    return ap
+
+
+def main(argv: list[str] | None = None) -> int:
+    from .llmlink.cli import run_llm
+    args = build_parser().parse_args(argv)
 
     if args.cmd == "mcp":
         return _serve_mcp(args)
     if args.cmd == "serve":
         return _serve_viewer(args)
+    if args.cmd == "status":
+        return _status(args)
     if args.cmd == "llm":
         return run_llm(args)
     try:
@@ -73,6 +87,25 @@ def main(argv: list[str] | None = None) -> int:
           f"in {res.timings['total']:.1f}s")
     if c["rejected"]:
         print(f"see {res.layout.reports / 'rejected.jsonl'}", file=sys.stderr)
+    return EXIT_OK
+
+
+def _status(args) -> int:
+    """Read-only. Exit 0 when the output holds a complete, consistent build, 2 when it is missing or corrupt (a script can branch on it)."""
+    from .status import StatusError, read_status, render
+    try:
+        out = load_config(args.config).output.dir if args.config else args.out
+    except ConfigError as e:
+        print(e, file=sys.stderr)
+        return EXIT_CONFIG
+    try:
+        st = read_status(out)
+    except StatusError as e:
+        print(f"status: {e}", file=sys.stderr)
+        if args.json:
+            print(json.dumps({"status": "error", "reason": str(e)}))
+        return EXIT_CONFIG
+    print(json.dumps(st, indent=2, sort_keys=True) if args.json else render(st))
     return EXIT_OK
 
 

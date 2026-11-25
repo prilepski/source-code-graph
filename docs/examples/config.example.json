@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "output": {"dir": "graph-output", "include_snippets": true, "keep_intermediate": false},
+  "repositories": [
+    {"name": "aqs", "path": "repos/aqs", "ref": "main"},
+    {"name": "shared", "path": "repos/shared"}
+  ],
+  "adapters": [
+    {"builtin": "project-build"},
+    {"builtin": "tsql"},
+    {"builtin": "xml"},
+    {"builtin": "codegraph", "repos": ["aqs"], "timeout_seconds": 7200},
+    {"builtin": "vb6-asp"},
+    {"builtin": "web"},
+    {"builtin": "generators"},
+    {"builtin": "pipeline"}
+  ],
+  "classification": {
+    "rules": [{"origin": "vendor", "path_glob": "legacy/lib/*", "reason": "third-party DLL sources checked in by the team"}],
+    "ignore_globs": ["*.bak"]
+  }
+}

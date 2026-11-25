@@ -20,7 +20,8 @@ from .cache import HashCache
 from .config import AdapterCfg, Config, RepoCfg
 from .jsonl import write_jsonl
 from .linkers import run_linkers
-from .loader import LoadStats, build_database
+from .loader import LoadStats, build_database, open_readonly
+from .query.breakdown import coverage_breakdown
 from .report import write_reports
 from .review import write_review
 from .schema_def import load_schema
@@ -90,8 +91,12 @@ def run_build(cfg: Config) -> BuildResult:
 
     t = time.perf_counter()
     layout = output.prepare(cfg.output.dir)
-    output.clean_generated(layout)
+    # Only the intermediates of an earlier run are removed here. The previous database, reports and manifest stay in place until the new ones
+    # are complete and verified (they are built under work/stage/ and then published), so a failed build leaves the last good graph untouched
+    # and a running `serve` or `mcp` keeps answering from it while this build runs.
+    output.clean_work(layout)
     layout.work.mkdir(parents=True, exist_ok=True)
+    stage_db, stage_reports = layout.stage / "codegraph.sqlite", layout.stage / "reports"
     t = stage("prepare", t)
 
     # ---- classify (built-in first-pass stage)
@@ -144,23 +149,28 @@ def run_build(cfg: Config) -> BuildResult:
 
     # ---- load and verify
     meta = {"include_snippets": str(cfg.output.include_snippets).lower()}
-    stats = build_database(layout.db, data, schema, repo_names, meta)
+    stats = build_database(stage_db, data, schema, repo_names, meta)
     t = stage("load", t)
-    problems = verify_database(layout.db, stats)
+    problems = verify_database(stage_db, stats)
     if problems:
-        layout.db.unlink(missing_ok=True)
-        raise BuildError("verification failed; the database was removed:\n  " + "\n  ".join(problems))
+        stage_db.unlink(missing_ok=True)
+        raise BuildError("verification failed; the new database was discarded and the previous one (if any) was left untouched:\n  " + "\n  ".join(problems))
     t = stage("verify", t)
+    con = open_readonly(stage_db)
+    try:
+        breakdown = coverage_breakdown(con)               # per adapter and per technology, from the verified database (the viewer shows the same numbers)
+    finally:
+        con.close()
 
     # ---- reports and manifest
     timings["total"] = time.perf_counter() - t_start
-    cov = write_reports(layout.reports, data, classification, timings, adapter_stats, link_stats)
-    review_pages = [write_review(layout.reports, r.name, classified[r.name], r.path, classifier.default_rules(),
-                                 cfg.classification.rules).relative_to(layout.root).as_posix() for r in cfg.repositories]
+    cov = write_reports(stage_reports, data, classification, timings, adapter_stats, link_stats, breakdown)
+    review_pages = [f"reports/{write_review(stage_reports, r.name, classified[r.name], r.path, classifier.default_rules(), cfg.classification.rules).name}"
+                    for r in cfg.repositories]
     if cfg.llm.enabled:
         from .llmlink.queue import write_queue
-        write_queue(layout.root, cfg.llm)
-        review_pages += [p for p in ("reports/review/queue.jsonl", "reports/review/queue.md") if (layout.root / p).is_file()]
+        write_queue(layout.root, cfg.llm, reports_dir=stage_reports)
+        review_pages += [p for p in ("reports/review/queue.jsonl", "reports/review/queue.md") if (stage_reports / p.removeprefix("reports/")).is_file()]
     install_viewer(layout.root)                      # the static viewer (legacy-graph serve) and the ready-to-use MCP client configuration
     write_mcp_config(layout.root)
     manifest = {
@@ -177,7 +187,11 @@ def run_build(cfg: Config) -> BuildResult:
         "viewer": "viewer/index.html",
         "mcp": "mcp/mcp.json",
     }
+    # ---- publish: everything above succeeded, so the new graph replaces the old one (database first, manifest last)
+    output.publish_file(stage_db, layout.db, "database")
+    output.publish_dir(stage_reports, layout.reports, "reports directory")
     output.atomic_write_text(layout.manifest, json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+    output.rmtree(layout.stage)
     if not cfg.output.keep_intermediate:
         output.clean_work(layout)
     stage("report", t)

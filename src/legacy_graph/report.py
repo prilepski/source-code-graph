@@ -13,7 +13,7 @@ MAX_REJECTIONS_LISTED = 10_000
 
 
 def coverage(data: Assembled, classification: dict[str, dict], timings: dict[str, float], adapters: dict | None = None,
-             linkers: dict | None = None) -> dict:
+             linkers: dict | None = None, breakdown: dict | None = None) -> dict:
     nodes_by = Counter((n["label"], n["origin"]) for n in data.nodes)
     edges_by = Counter((e["rel"], e["evidence_class"]) for e in data.edges)
     producers = Counter(n["producer"] for n in data.nodes)
@@ -33,6 +33,8 @@ def coverage(data: Assembled, classification: dict[str, dict], timings: dict[str
         "linkers": linkers or {},
         "unresolved_by_kind": dict(sorted(Counter(u.get("kind", "?") for u in data.unresolved).items())),
         "seconds": {k: round(v, 3) for k, v in timings.items()},
+        "by_adapter": (breakdown or {}).get("by_adapter", {}),
+        "by_technology": (breakdown or {}).get("by_technology", {}),
     }
 
 
@@ -55,6 +57,26 @@ def _fmt(v) -> str:
     return f"{v:,}" if isinstance(v, int) and not isinstance(v, bool) else str(v)
 
 
+def _breakdown_lines(cov: dict) -> list[str]:
+    """Per adapter and per technology: nodes, edges, unresolved (and by reason), parse errors. The same numbers as the viewer's Coverage view."""
+    out: list[str] = []
+    if cov.get("by_adapter"):
+        out += ["", "## By adapter (the producer of each row)", "", "| adapter | nodes | edges | unresolved | parse errors |", "|---|---|---|---|---|"]
+        out += [f"| {p} | {d['nodes']:,} | {d['edges']:,} | {d['unresolved']['total']:,} | {d['parse_errors']:,} |" for p, d in cov["by_adapter"].items()]
+        reasons = [f"- {p} / {kind}: {n:,}" for p, d in cov["by_adapter"].items() for kind, n in d["unresolved"]["by_kind"].items()]
+        if reasons:
+            out += ["", "Unresolved references by adapter and reason:", ""] + reasons
+    if cov.get("by_technology"):
+        out += ["", "## By technology", "", "A node counts under its own label, an edge and an unresolved reference under the node they start from; "
+                "a parse error has no node, so parse errors appear per adapter only.", "",
+                "| technology | nodes | edges | unresolved |", "|---|---|---|---|"]
+        out += [f"| {t} | {d['nodes']:,} | {d['edges']:,} | {d['unresolved']['total']:,} |" for t, d in cov["by_technology"].items()]
+        reasons = [f"- {t} / {kind}: {n:,}" for t, d in cov["by_technology"].items() for kind, n in d["unresolved"]["by_kind"].items()]
+        if reasons:
+            out += ["", "Unresolved references by technology and reason:", ""] + reasons
+    return out
+
+
 def markdown(cov: dict) -> str:
     out = ["# Coverage report", "", f"- nodes: {cov['nodes']:,}", f"- edges: {cov['edges']:,}",
            f"- rejected records: {cov['rejected']:,}", f"- per-file parse errors: {cov['parse_errors']:,}",
@@ -71,6 +93,7 @@ def markdown(cov: dict) -> str:
             out += ["", f"## Adapter {name} on {repo}", ""] + _adapter_lines(st)
     if cov.get("linkers"):
         out += ["", "## Linkers", ""] + [f"- {name}: " + ", ".join(f"{k}={_fmt(v)}" for k, v in sorted(st.items())) for name, st in sorted(cov["linkers"].items())]
+    out += _breakdown_lines(cov)
     if cov.get("unresolved_by_kind"):
         out += ["", "## Unresolved references by kind", ""] + [f"- {k}: {v:,}" for k, v in cov["unresolved_by_kind"].items()]
     if cov["rejection_summary"]:
@@ -79,8 +102,8 @@ def markdown(cov: dict) -> str:
 
 
 def write_reports(reports_dir: Path, data: Assembled, classification: dict[str, dict], timings: dict[str, float],
-                  adapters: dict | None = None, linkers: dict | None = None) -> dict:
-    cov = coverage(data, classification, timings, adapters, linkers)
+                  adapters: dict | None = None, linkers: dict | None = None, breakdown: dict | None = None) -> dict:
+    cov = coverage(data, classification, timings, adapters, linkers, breakdown)
     reports_dir.mkdir(parents=True, exist_ok=True)
     atomic_write_text(reports_dir / "coverage.json", json.dumps(cov, indent=2, sort_keys=True) + "\n")
     atomic_write_text(reports_dir / "coverage.md", markdown(cov))

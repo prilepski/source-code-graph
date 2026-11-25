@@ -64,6 +64,18 @@ export function createCoverage(ctx, root) {
       h('h4', { text: 'Evidence class' }), bars(Object.entries(stats.edges.by_evidence_class), stats.edges.total),
       h('h4', { text: 'Confidence' }), bars(Object.entries(stats.edges.by_confidence), stats.edges.total)));
 
+    // Per adapter (the producer of each row) and per technology: nodes, edges, unresolved by reason; parse errors per adapter (an error belongs to a file, not to a node).
+    const bd = details.breakdown;
+    if (bd) {
+      const reasons = (d) => Object.entries(d.unresolved.by_kind).map(([k, n]) => `${k}: ${fmt(n)}`).join(', ');
+      body.append(section('By adapter', h('p', { class: 'muted small', text: 'The adapter (or linker) that wrote each node, edge, unresolved reference and parse error.' }),
+        dataTable(['adapter', 'nodes', 'edges', 'unresolved', 'parse errors', 'unresolved by reason'],
+          Object.entries(bd.by_adapter).map(([p, d]) => [p, fmt(d.nodes), fmt(d.edges), fmt(d.unresolved.total), fmt(d.parse_errors), reasons(d)]))));
+      body.append(section('By technology', h('p', { class: 'muted small', text: 'A node counts under its own label; an edge and an unresolved reference under the node they start from. Parse errors have no node: see By adapter.' }),
+        dataTable(['technology', 'nodes', 'edges', 'unresolved', 'unresolved by reason'],
+          Object.entries(bd.by_technology).map(([t, d]) => [t, fmt(d.nodes), fmt(d.edges), fmt(d.unresolved.total), reasons(d)]))));
+    }
+
     const pf = Object.entries(stats.coverage.parse_failures_by_producer);
     body.append(section('Parse failures', pf.length ? bars(pf, pf.reduce((a, [, v]) => a + v, 0)) : h('p', { class: 'ok', text: 'None recorded.' }),
       (details.parse_errors || []).length ? dataTable(['file', 'message', 'producer'], details.parse_errors.map((p) => [location(p.file, p.line), p.message, p.producer])) : '',

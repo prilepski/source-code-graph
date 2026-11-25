@@ -4,7 +4,8 @@
 * `lineage`: transitive upstream/downstream of a node as a subgraph: the nodes reached, the edges that reached them, and the edges between the nodes shown
   (so a method calling two statements shows both calls). Same relationship sets, depth caps and trust filters as `impact_of` and `trace_path`.
 * `meta`: what the page needs to start (versions, content hash, label/relationship/evidence/origin names, the trust defaults).
-* `coverage_details`: parse failures and unresolved references with examples, next to the totals of `graph_stats`.
+* `coverage_details`: parse failures and unresolved references with examples, and the per-adapter and per-technology breakdown (`breakdown.py`),
+  next to the totals of `graph_stats`.
 
 Functions take the engine (for its traversal helpers) and an open `Session`; `QueryEngine` wraps them with the same decorator as every other tool,
 so redaction and the unresolved-name handling are identical.
@@ -17,6 +18,7 @@ from typing import Any
 from .. import SCHEMA_VERSION, __version__
 from . import relsets
 from .db import MAX_LIMIT, Session, clamp_limit, decode_cursor, encode_cursor, node_summary
+from .breakdown import coverage_breakdown
 from .errors import QueryError
 from .trust import DEFAULT_MIN_CONFIDENCE
 
@@ -214,4 +216,4 @@ def coverage_details(engine, s: Session, limit) -> dict:
         samples.append({"kind": k, "examples": [{"ref_text": r[0], "file": r[1], "line": r[2], "producer": r[3]} for r in rows]})
     return engine._envelope(
         s, [], [], truncated=len(errs) > cap, notes=["the first parse failures in load order; the totals are in graph_stats"],
-        parse_errors=[{"file": r[0], "line": r[1], "message": r[2], "producer": r[3]} for r in errs[:cap]], unresolved_examples=samples)
+        breakdown=coverage_breakdown(s.con), parse_errors=[{"file": r[0], "line": r[1], "message": r[2], "producer": r[3]} for r in errs[:cap]], unresolved_examples=samples)

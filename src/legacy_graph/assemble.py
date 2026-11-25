@@ -80,12 +80,11 @@ def assemble(files: Iterable[Path], schema: Schema, repos: Collection[str], incl
     nodes: dict[str, dict] = {}
     pending_edges: list[tuple[str, dict]] = []
 
-    def where(p: Path, no: int) -> str:
+    def shown_path(p: Path) -> str:
         try:
-            shown = p.relative_to(base).as_posix() if base else p.as_posix()
+            return p.relative_to(base).as_posix() if base else p.as_posix()
         except ValueError:
-            shown = p.as_posix()
-        return f"{shown}:{no}"
+            return p.as_posix()
 
     for path in files:
         try:
@@ -94,8 +93,9 @@ def assemble(files: Iterable[Path], schema: Schema, repos: Collection[str], incl
             out.rejections.append(Rejection("file", path.as_posix(), f"unreadable: {e}"))
             continue
         kind = path.name
+        shown = shown_path(path)                                     # once per file: building a Path per record cost a quarter of this stage on a large graph
         for no, rec in lines:
-            loc = where(path, no)
+            loc = f"{shown}:{no}"
             if kind == NODE_FILE:
                 errs = records.validate_node(rec, schema, repos)
                 if errs:
@@ -140,7 +140,7 @@ def assemble(files: Iterable[Path], schema: Schema, repos: Collection[str], incl
         if not schema.endpoints_allowed(e["rel"], fl, tl):
             out.rejections.append(Rejection("edge", loc, f"endpoint labels not allowed for {e['rel']}: {fl} -> {tl}", label))
             continue
-        key = tuple(sorted(e.items(), key=lambda kv: kv[0]))
+        key = _edge_key(e)
         if key in seen:
             out.duplicate_edges += 1
             continue
@@ -154,12 +154,26 @@ def assemble(files: Iterable[Path], schema: Schema, repos: Collection[str], incl
     return out
 
 
+def _edge_key(e: dict) -> tuple:
+    return tuple(sorted(e.items(), key=lambda kv: kv[0]))
+
+
+class EdgeIndex:
+    """What `add_edges` needs to know about the graph so far: the nodes by id and the edges already present. Building it reads every node and edge,
+    so a caller that adds edges several times (the link stage runs five linkers) builds it once and passes it to each call. It is valid only while
+    the nodes are not changed and every edge is added through `add_edges` with this index."""
+
+    def __init__(self, data: Assembled):
+        self.by_id = {n["id"]: n for n in data.nodes}
+        self.seen = {_edge_key(e) for e in data.edges}
+
+
 def add_edges(data: Assembled, raw_edges: Iterable[dict], schema: Schema, repos: Collection[str], include_snippets: bool = True,
-              where: str = "linker") -> int:
+              where: str = "linker", index: EdgeIndex | None = None) -> int:
     """Validate and add edges produced after assembly (by linkers) with exactly the rules the assembler applies: schema validation,
     no dangling endpoints, allowed endpoint labels, no duplicates. Returns the number added; the rest are recorded as rejections."""
-    by_id = {n["id"]: n for n in data.nodes}
-    seen = {tuple(sorted(e.items(), key=lambda kv: kv[0])) for e in data.edges}
+    idx = index if index is not None else EdgeIndex(data)
+    by_id, seen = idx.by_id, idx.seen
     added = 0
     for i, rec in enumerate(raw_edges, 1):
         label = f"{rec.get('from')} -{rec.get('rel')}-> {rec.get('to')}"
@@ -176,7 +190,7 @@ def add_edges(data: Assembled, raw_edges: Iterable[dict], schema: Schema, repos:
         if not schema.endpoints_allowed(e["rel"], fl, tl):
             data.rejections.append(Rejection("edge", f"{where}:{i}", f"endpoint labels not allowed for {e['rel']}: {fl} -> {tl}", label))
             continue
-        key = tuple(sorted(e.items(), key=lambda kv: kv[0]))
+        key = _edge_key(e)
         if key in seen:
             data.duplicate_edges += 1
             continue

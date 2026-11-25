@@ -148,7 +148,7 @@ def test_prepare_rejects_a_file_path(tmp_path):
         output.prepare(f)
 
 
-def test_clean_generated_removes_only_owned_directories(tmp_path):
+def test_clean_work_removes_intermediates_and_keeps_everything_else(tmp_path):
     lay = output.prepare(tmp_path / "o")
     for d in (lay.db_dir, lay.reports, lay.work, lay.viewer, lay.mcp, lay.cache):
         d.mkdir()
@@ -156,11 +156,43 @@ def test_clean_generated_removes_only_owned_directories(tmp_path):
     (lay.work / "classify").mkdir()
     (lay.work / "classify" / "n.jsonl").write_text("x")
     lay.manifest.write_text("{}")
-    output.clean_generated(lay)
-    assert not lay.db_dir.exists() and not lay.reports.exists() and not lay.manifest.exists()
+    output.clean_work(lay)
     assert not (lay.work / "f.txt").exists() and not (lay.work / "classify").exists()     # intermediates are removed
     assert (lay.cache / "f.txt").exists()                                                  # the cache survives rebuilds
+    # the previous graph stays until a new one is published: a build that fails must not have touched it
+    assert (lay.db_dir / "f.txt").exists() and (lay.reports / "f.txt").exists() and lay.manifest.exists()
     assert (lay.viewer / "f.txt").exists() and (lay.mcp / "f.txt").exists() and lay.marker.exists()
+
+
+def test_publish_file_and_dir_replace_the_old_content_in_place(tmp_path):
+    new_db, old_db = tmp_path / "stage" / "new.sqlite", tmp_path / "db" / "codegraph.sqlite"
+    new_db.parent.mkdir()
+    old_db.parent.mkdir()
+    new_db.write_text("new")
+    old_db.write_text("old")
+    output.publish_file(new_db, old_db, "database")
+    assert old_db.read_text() == "new" and not new_db.exists()
+    out_dir, stage_dir = tmp_path / "reports", tmp_path / "stage" / "reports"
+    out_dir.mkdir()
+    (out_dir / "stale.md").write_text("stale")
+    stage_dir.mkdir()
+    (stage_dir / "coverage.md").write_text("fresh")
+    output.publish_dir(stage_dir, out_dir, "reports directory")
+    assert sorted(p.name for p in out_dir.iterdir()) == ["coverage.md"] and not stage_dir.exists()
+
+
+def test_publish_file_that_cannot_be_replaced_leaves_the_old_file_and_says_so(tmp_path, monkeypatch):
+    src, dst = tmp_path / "new", tmp_path / "old"
+    src.write_text("new")
+    dst.write_text("old")
+    monkeypatch.setattr(output.time, "sleep", lambda s: None)
+
+    def locked(a, b):
+        raise PermissionError(13, "The process cannot access the file because it is being used by another process")
+    monkeypatch.setattr(output.os, "replace", locked)
+    with pytest.raises(output.OutputError, match="previous database was left in place"):
+        output.publish_file(src, dst, "database")
+    assert dst.read_text() == "old" and src.read_text() == "new"
 
 
 def test_atomic_write_leaves_no_temp_file(tmp_path):
@@ -380,17 +412,17 @@ def test_the_demo_page_of_a_vendored_library_is_vendor_too(tmp_path):
 
 
 def test_a_file_that_cannot_be_deleted_is_reported_not_a_traceback(tmp_path, monkeypatch):
-    """Windows cannot delete a database file that another program has open; the message must say so."""
+    """Windows cannot delete a file that another program has open; the message must say so."""
     import shutil
     lay = output.prepare(tmp_path / "out")
-    lay.db_dir.mkdir(parents=True, exist_ok=True)
-    (lay.db_dir / "codegraph.sqlite").write_text("x")
+    lay.reports.mkdir(parents=True, exist_ok=True)
+    (lay.reports / "coverage.md").write_text("x")
 
     def locked(*a, **k):
         raise PermissionError(13, "The process cannot access the file because it is being used by another process")
     monkeypatch.setattr(shutil, "rmtree", locked)
     with pytest.raises(output.OutputError, match="open in another program"):
-        output.clean_generated(lay)
+        output.rmtree(lay.reports)
 
 
 def test_content_cache_survives_many_writers_storing_the_same_key_at_once(tmp_path):
