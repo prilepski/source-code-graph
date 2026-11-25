@@ -34,6 +34,9 @@ class ClassDef:
     fields: set[str] = field(default_factory=set)
     field_types: list[tuple[str, tuple]] = field(default_factory=list)
     exposed: bool = True
+    member_returns: dict[str, tuple] = field(default_factory=dict)      # member name -> declared class type (`Property Get Cor() As Constructors`)
+    predeclared: bool = False                   # VB_PredeclaredId: the class name is also a ready-made instance (`TimeSpan.FromSeconds(1)`)
+    global_namespace: bool = False              # VB_GlobalNameSpace: its members can be called without a receiver
 
 
 @dataclass
@@ -91,6 +94,10 @@ class Scope:
         self.sources = sources
         self.libraries = libraries or {}                  # case-folded library (VB6 project Name) -> its classes, for `Lib.Class`
         self.procs: dict[str, list[tuple[str, str, str]]] = defaultdict(list)       # name -> [(node id, path, visibility)]
+        self.returns: dict[str, set[tuple]] = defaultdict(set)                       # global procedure name -> declared return types
+        self.predeclared: dict[str, list[ClassDef]] = defaultdict(list)
+        self.global_returns: dict[str, set[tuple]] = defaultdict(set)
+        self.global_members: dict[str, dict[str, str]] = defaultdict(dict)           # member name -> {class node id: member node id}
         self.classes: dict[str, list[ClassDef]] = defaultdict(list)
         self.extra: dict[str, list[ClassDef]] = defaultdict(list)
         self.modules: dict[str, list[Source]] = defaultdict(list)
@@ -103,8 +110,18 @@ class Scope:
             for ui, u in enumerate(s.fm.units):
                 if u.kind == "proc" and u.cls is None and not s.class_file:
                     self.procs[u.name.casefold()].append((s.unit_ids[ui], s.path, u.vis))
+                    self.returns[u.name.casefold()].add(u.returns if u.returns else ())
         for cd in extra_classes or ():
             self.extra[cd.name.casefold()].append(cd)
+        for cd in [c for src in sources for c in src.classes.values()] + list(extra_classes or ()):
+            if cd.predeclared:
+                self.predeclared[cd.name.casefold()].append(cd)
+            if cd.global_namespace:
+                for mname, mid in cd.members.items():
+                    if cd.visibility.get(mname, "public") == "public":
+                        self.global_members[mname][cd.node_id] = mid
+                        if mname in cd.member_returns:
+                            self.global_returns[mname].add(cd.member_returns[mname])
         for s in sources:
             for u in s.fm.units:
                 cls = s.classes.get(u.cls.casefold()) if u.cls else None
@@ -181,6 +198,10 @@ def _calls(scope: Scope, res: Results, s: Source, u: Unit, uid: str, cls: ClassD
             if ident in cls.fields:
                 continue
         defs = scope.procs.get(ident)
+        if not defs and ident in scope.global_members and len(scope.global_members[ident]) == 1:
+            (cid, mid), = scope.global_members[ident].items()           # a member of a GlobalNameSpace class, called without its receiver
+            res.hit((uid, "call", ident), "CALLS", spelled, file, line, f"call {spelled} (global member)", mid, 0.7)
+            continue
         if defs:
             visible = [d for d in defs if not (d[2] == "private" and d[1] != s.path and s.fm.kind in ("cls", "bas"))]
             for node_id, path, _vis in visible:
@@ -207,6 +228,16 @@ def _members(scope: Scope, res: Results, s: Source, u: Unit, uid: str, cls: Clas
                 continue
             types = scope.types_of(s, u, recv)
             ty = scope.settle(types)
+            if ty is None and not types and recv not in u.locals:
+                pre = {c.node_id: c for c in scope.predeclared.get(recv, ())}
+                if len(pre) == 1:
+                    ty = ("class", next(iter(pre.values())).name)                       # `TimeSpan.FromSeconds`: the predeclared instance of a class
+                else:
+                    rets = scope.returns.get(recv, set())
+                    if len(rets) == 1 and () not in rets:
+                        ty = next(iter(rets))                                           # `Cor.NewX`: Cor is declared `As Constructors`
+                    elif not rets and len(scope.global_members.get(recv, ())) == 1 and len(scope.global_returns.get(recv, ())) == 1:
+                        ty = next(iter(scope.global_returns[recv]))                      # ... or a member of a GlobalNameSpace class
             if ty is None:
                 if types:
                     res.count("receivers_untyped_or_mixed", (uid, recv, member, line))

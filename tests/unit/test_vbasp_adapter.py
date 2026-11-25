@@ -292,6 +292,23 @@ def test_implements_resolves_in_the_project(tmp_path):
     assert ("vb6:r/p/P.vbp:Thing", "vb6:r/p/P.vbp:IThing") in r.rel("IMPLEMENTS") and r.stats["implements_of_other_libraries"] == 1
 
 
+def test_predeclared_classes_declared_return_types_and_global_namespace_members(tmp_path):
+    """VBCorLib's idioms: `TimeSpan.FromSeconds` (VB_PredeclaredId), `Cor.NewX` where `Cor` is `Property Get Cor() As Constructors` of a
+    GlobalNameSpace class, and a GlobalNameSpace member called without its receiver."""
+    def c(name, body, extra=""):
+        return cls(name, True, True, extra + body).replace("Attribute VB_Creatable", "Attribute VB_PredeclaredId = " + ("True" if name == "TimeSpan" else "False") +
+                                                           "\nAttribute VB_GlobalNameSpace = " + ("True" if name == "Statics" else "False") + "\nAttribute VB_Creatable")
+    files = {"p/P.vbp": 'Type=OleDll\nName="P"\nClass=TimeSpan; TimeSpan.cls\nClass=Constructors; Constructors.cls\nClass=Statics; Statics.cls\nClass=User; User.cls\n',
+             "p/TimeSpan.cls": c("TimeSpan", "Public Function FromSeconds(ByVal s As Double) As TimeSpan\nEnd Function\n"),
+             "p/Constructors.cls": c("Constructors", "Public Function NewThing() As Long\nEnd Function\n"),
+             "p/Statics.cls": c("Statics", "Public Property Get Cor() As Constructors\nEnd Property\nPublic Sub Helper()\nEnd Sub\n"),
+             "p/User.cls": c("User", "Public Sub Go()\n Dim t As TimeSpan\n Set t = TimeSpan.FromSeconds(1)\n x = Cor.NewThing()\n Helper\nEnd Sub\n")}
+    r = build(tmp_path, files)
+    targets = {t for (f, t) in r.rel("CALLS") if f == "vbproc:r/p/P.vbp:User.Go"}
+    assert targets == {"vbproc:r/p/P.vbp:TimeSpan.FromSeconds", "vbproc:r/p/P.vbp:Constructors.NewThing", "vbproc:r/p/P.vbp:Statics.Helper", "vbproc:r/p/P.vbp:Statics.Cor"}
+    assert r.rel("CALLS")[("vbproc:r/p/P.vbp:User.Go", "vbproc:r/p/P.vbp:Statics.Helper")]["confidence"] == 0.7              # unqualified global member
+
+
 def test_private_module_procedures_are_not_visible_to_other_modules(tmp_path):
     files = {"p/P.vbp": 'Type=OleDll\nName="P"\nModule=M; M.bas\nClass=C; C.cls\n',
              "p/M.bas": 'Attribute VB_Name = "M"\nPublic Sub Pub\nEnd Sub\nPrivate Sub Priv\nEnd Sub\n', "p/C.cls": cls("C", True, True, "Public Sub Go\n Pub\n Priv\n M.Pub\nEnd Sub\n")}

@@ -66,6 +66,7 @@ class Unit:
     line: int = 1
     end: int = 1
     arity: int = 0
+    returns: tuple | None = None                                      # declared return type (`Function F() As Foo`), a class or None
     idents: dict[str, int] = field(default_factory=dict)             # case-folded identifier -> first line (candidate calls)
     spelling: dict[str, str] = field(default_factory=dict)
     locals: set[str] = field(default_factory=set)
@@ -247,9 +248,9 @@ class _Reader:
         self.last_line = 1
 
     # -- structure
-    def open_proc(self, name: str, proc_kind: str, vis: str, line: int, params: list[tuple[str, tuple | None]]) -> None:
+    def open_proc(self, name: str, proc_kind: str, vis: str, line: int, params: list[tuple[str, tuple | None]], returns: tuple | None = None) -> None:
         self.close_proc(line - 1)
-        u = Unit("proc", name, self.cls.name if self.cls else None, proc_kind, vis, line, line, len(params))
+        u = Unit("proc", name, self.cls.name if self.cls else None, proc_kind, vis, line, line, len(params), returns)
         for pname, ptype in params:
             u.locals.add(pname.casefold())
             if ptype is not None:
@@ -353,7 +354,7 @@ class _Reader:
                     args, end = _args(toks, k + 3)
                     target = None
                     if args:
-                        parts = eval_parts(args[0], self.lookup_text(u))
+                        parts = eval_parts(args[0])
                         if parts and parts[0] is not None:
                             lit = parts[0]
                             if len(parts) == 1:
@@ -394,13 +395,26 @@ class _Reader:
             u.members.append((ty, toks[end + 1].text.casefold(), toks[end + 1].line))
 
     def lookup_text(self, u: Unit):
+        """The text of a variable inside a larger expression: only when the variable has exactly one assigned text (with several, which one
+        reaches the expression is unknown, so the piece is dynamic)."""
         def look(name: str):
             for scope in (u, self.top):
                 texts = scope.texts.get(name)
                 if texts:
-                    return texts[-1]
+                    return texts[0] if len(texts) == 1 else None
             return None
         return look
+
+    def alternatives(self, u: Unit, arg: list[Tok]) -> list[list[str | None]]:
+        """The possible texts of an argument. A lone variable that was assigned several texts stands for each of them (flow-insensitive, a
+        `may` fact); anything else is one text, with variables expanded only when they have exactly one text."""
+        if len(arg) == 1 and arg[0].kind == "id":
+            name = arg[0].text.casefold()
+            for scope in (u, self.top):
+                texts = scope.texts.get(name)
+                if texts:
+                    return [list(t) for t in texts]
+        return [eval_parts(arg, self.lookup_text(u))]
 
     # -- ADO
     def sql_member(self, u: Unit, toks: list[Tok], k: int, recv) -> None:
@@ -411,22 +425,23 @@ class _Reader:
         args, _ = _args(toks, k + 1)
         if not args or not args[0]:
             return
-        parts = eval_parts(args[0], self.lookup_text(u))
-        via = "literal"
-        if len(args[0]) == 1 and args[0][0].kind == "id":
-            via = "variable"
+        via = "variable" if len(args[0]) == 1 and args[0][0].kind == "id" else "literal"
         options = args[2 if member == "execute" else 4] if len(args) > (2 if member == "execute" else 4) else []
         is_sp = any((x.kind == "id" and x.text.casefold() in SP_OPTIONS) or (x.kind == "num" and x.text == "4") for x in options) and len(options) <= 3
-        text, dyn = render_sql(parts)
-        if not any(p is not None for p in parts):
+        alts = self.alternatives(u, args[0])
+        if not any(any(p is not None for p in parts) for parts in alts):
             if member == "execute":
                 u.count("ado_calls_without_text")
             return
-        stripped = text.strip()
-        if is_sp and re.fullmatch(r"[\w.\[\]$#]+", stripped):
-            u.sql.append(SqlSite("sql_exec", ".".join(p.strip("[]") for p in stripped.split(".")), toks[k].line, via))
-            return
-        self.add_sql(u, text, toks[k].line, via, dyn)
+        for parts in alts:
+            if not any(p is not None for p in parts):
+                continue
+            text, dyn = render_sql(parts)
+            stripped = text.strip()
+            if is_sp and re.fullmatch(r"[\w.\[\]$#]+", stripped):
+                u.sql.append(SqlSite("sql_exec", ".".join(p.strip("[]") for p in stripped.split(".")), toks[k].line, via))
+            else:
+                self.add_sql(u, text, toks[k].line, via, dyn)
 
     def add_sql(self, u: Unit, text: str, line: int, via: str, dyn: bool) -> None:
         if _first_word(text) not in SQL_VERBS:
@@ -482,8 +497,9 @@ class _Reader:
         elif target is not None:
             recv, member, line = target
             if member == "commandtext":
-                parts = eval_parts(rhs, self.lookup_text(u))
-                if any(p is not None for p in parts):
+                for parts in self.alternatives(u, rhs):
+                    if not any(p is not None for p in parts):
+                        continue
                     text, dyn = render_sql(parts)
                     stripped = text.strip()
                     if re.fullmatch(r"[A-Za-z_][\w.\[\]$#]*", stripped):
@@ -529,7 +545,8 @@ class _Reader:
             parts = eval_parts(rhs[2:], lookup)
             texts = u.texts.setdefault(name, [])
             if texts:
-                texts[-1] = texts[-1] + parts
+                for t in texts:                         # flow-insensitive: the suffix may reach any of the texts the variable can hold
+                    t.extend(parts)
             elif any(p is not None for p in parts):
                 texts.append([None] + parts)
             return
@@ -566,12 +583,12 @@ class _Reader:
         nxt = toks[i + 1] if i + 1 < len(toks) else None
         if low in ("sub", "function") and nxt is not None and nxt.kind == "id":
             params = self.params(toks, i + 2, consumed)
-            self.open_proc(nxt.text, low, vis, t0.line, params)
+            self.open_proc(nxt.text, low, vis, t0.line, params, self.return_type(toks, i + 2) if low == "function" else None)
             self.scan(self.cur, toks, i + 2, consumed | {i + 1})
             return
         if low == "property" and nxt is not None and nxt.kind == "id" and nxt.text.casefold() in ("get", "let", "set") and i + 2 < len(toks) and toks[i + 2].kind == "id":
             params = self.params(toks, i + 3, consumed)
-            self.open_proc(toks[i + 2].text, "property", vis, t0.line, params)
+            self.open_proc(toks[i + 2].text, "property", vis, t0.line, params, self.return_type(toks, i + 3) if nxt.text.casefold() == "get" else None)
             self.scan(self.cur, toks, i + 3, consumed | {i + 2})
             return
         if low == "end" and nxt is not None and nxt.kind == "id":
@@ -679,6 +696,16 @@ class _Reader:
             elif t.kind == "id" and depth == 0 and k > i and toks[k - 1].kind == "id":
                 return False                                # `foo bar = 1`: a call with an argument expression
         return False
+
+    @staticmethod
+    def return_type(toks: list[Tok], i: int) -> tuple | None:
+        """`As Type` after the parameter list that starts at toks[i] (or right there when there are no parentheses): a class, never a basic type."""
+        j = _group(toks, i) if i < len(toks) and toks[i].kind == "op" and toks[i].text == "(" else i
+        if j < len(toks) and toks[j].kind == "id" and toks[j].text.casefold() == "as":
+            name, _ = _dotted(toks, j + 1)
+            if name and name.casefold() not in BUILTIN_TYPES and not (j + 1 < len(toks) and toks[j + 1].kind == "op"):
+                return ("class", name)
+        return None
 
     def params(self, toks: list[Tok], i: int, consumed: set[int]) -> list[tuple[str, tuple | None]]:
         if i >= len(toks) or not (toks[i].kind == "op" and toks[i].text == "("):

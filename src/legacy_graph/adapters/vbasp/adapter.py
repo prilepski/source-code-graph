@@ -295,7 +295,7 @@ class Run:
             pid = ids.vbproc_id(owner, u.name, cd.name if cd else None)
             container = cd.node_id if cd else owner
             b.node(pid, "VbProcedure", u.name, {"proc_kind": u.proc_kind, "visibility": u.vis, "arity": u.arity, "language": language,
-                                               "owner": container, **({"class": cd.name} if cd else {})}, path, u.line)
+                                               "owner": container, "end_line": u.end, **({"class": cd.name} if cd else {})}, path, u.line)
             b.edge("CONTAINS", container, pid, "structural", 1.0)
             if cd:
                 cd.members.setdefault(u.name.casefold(), pid)
@@ -469,7 +469,8 @@ class Run:
         if is_class:
             ci = fm.classes.get(name.casefold())
             cd = resolve.ClassDef(oid, name, path, fields=set(ci.fields) if ci else set(), field_types=list(ci.field_types) if ci else [],
-                                  exposed=exposed)
+                                  exposed=exposed, predeclared=fm.attrs.get("vb_predeclaredid", "").casefold() == "true",
+                                  global_namespace=fm.attrs.get("vb_globalnamespace", "").casefold() == "true")
             classes[name.casefold()] = cd
             class_defs[(project_path, path)] = cd
         module_members: dict[str, str] = {}
@@ -479,11 +480,13 @@ class Run:
                 continue
             pid = ids.vbproc_id(oid, u.name)
             b.node(pid, "VbProcedure", u.name, {"proc_kind": u.proc_kind, "visibility": u.vis, "arity": u.arity, "language": "vb6",
-                                               "owner": oid, **({"class": name} if is_class else {"module": name})}, path, u.line)
+                                               "owner": oid, "end_line": u.end, **({"class": name} if is_class else {"module": name})}, path, u.line)
             b.edge("CONTAINS", oid, pid, "structural", 1.0)
             if is_class:
                 classes[name.casefold()].members.setdefault(u.name.casefold(), pid)
                 classes[name.casefold()].visibility.setdefault(u.name.casefold(), u.vis)
+                if u.returns:
+                    classes[name.casefold()].member_returns.setdefault(u.name.casefold(), u.returns)
             elif u.vis != "private":
                 module_members.setdefault(u.name.casefold(), pid)
             unit_ids.append(pid)

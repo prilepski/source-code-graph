@@ -154,8 +154,17 @@ def test_sql_held_in_variables_assigned_in_the_same_procedure():
   sql = "DELETE FROM t3"
   conn.Execute sql
 End Sub''')
-    assert sql(fm) == [("sql_read", "t1", "variable"), ("sql_read", "t2", "variable"), ("sql_write", "t3", "variable")]
+    # flow-insensitive "may" semantics: a variable that holds several texts stands for each of them at a sink that names it alone, so the second
+    # sink reports the first text again (one edge per pair after linking, so nothing is added)
+    assert set(sql(fm)) == {("sql_read", "t1", "variable"), ("sql_read", "t2", "variable"), ("sql_write", "t3", "variable")}
+    assert [(s.name, s.line) for s in proc(fm, "A").sql if s.kind == "sql_write"] == [("t3", 7)]
     assert proc(fm, "A").counts["sql_texts_with_variable_parts"] >= 1
+
+
+def test_a_variable_with_several_texts_is_dynamic_inside_a_larger_expression_and_redirects_never_use_variables():
+    fm = parse('Sub A\n  q = "SELECT a FROM t1"\n  q = "SELECT b FROM t2"\n  conn.Execute "SELECT * FROM (" & q & ") x"\n  r = "a.asp?"\n  Response.Redirect r\nEnd Sub')
+    assert [(s.kind, s.name) for u in fm.units for s in u.sql] == []
+    assert proc(fm, "A").page_refs == [("redirect", None, 6)]
 
 
 def test_vbcrlf_and_chr_join_pieces_without_gluing_words():

@@ -94,7 +94,7 @@ def test_quickersite_facts_checked_by_hand(tech, corpus_verdict, tmp_path):
     sql = {(u["from"], u["kind"], u["text"], u["line"]) for u in unres if u["kind"].startswith("sql_")}
     assert ("asp:qs/rss.asp", "sql_read", "tblPage", 23) in sql
     assert ("asp:qs/asp/ad_monitor.asp", "sql_write", "tblMonitor", 10) in sql and ("asp:qs/asp/ad_monitor.asp", "sql_write", "tblCustomer", 6) in sql
-    assert len(sql) >= 490 and st["sql_sites"] == 493
+    assert len(sql) >= 495 and st["sql_sites"] == 508
     # GetFileExtension is defined in three files; the pages that include two of them cannot say which one they call
     amb = {(u["from"], u["text"]) for u in unres if u["kind"] == "call_ambiguous"}
     assert ("asp:qs/asp/bs_editcode.asp", "GetFileExtension") in amb and ("aspinc:qs/asp/begin.asp", "GetFileExtension") in amb and len(amb) == 11
@@ -118,7 +118,7 @@ def test_quickersite_through_the_pipeline_links_what_it_can_and_lists_the_rest(t
         kinds = dict(con.execute("SELECT kind, count(*) FROM unresolved GROUP BY kind").fetchall())
     finally:
         con.close()
-    assert kinds["sql_object_not_found"] == 493 and "sql_object_ambiguous" not in kinds       # the repository ships no schema: truthful
+    assert kinds["sql_object_not_found"] == 508 and "sql_object_ambiguous" not in kinds       # the repository ships no schema: truthful
     assert kinds["progid_not_found"] == 5 and kinds["call_ambiguous"] == 11 and "com_instantiate" not in kinds
     assert res.coverage["linkers"]["com"]["system_progids"] == 269
 
