@@ -1,0 +1,2217 @@
+{
+ "adapters": {
+  "generators": [
+   {
+    "corpus": "ef6",
+    "from": "project:ef6/src/Microsoft.Data.Entity.Build.Tasks/Microsoft.Data.Entity.Build.Tasks.csproj",
+    "label": "TP",
+    "rel": "GENERATES",
+    "to": "file:ef6/src/Microsoft.Data.Entity.Build.Tasks/Properties/Resources.Designer.cs"
+   },
+   {
+    "corpus": "ef6",
+    "from": "project:ef6/src/ef6/ef6.csproj",
+    "label": "TP",
+    "rel": "GENERATES",
+    "to": "file:ef6/src/ef6/Properties/Resources.Designer.cs"
+   },
+   {
+    "corpus": "ef6",
+    "from": "project:ef6/test/FunctionalTests/FunctionalTests.csproj",
+    "label": "TP",
+    "rel": "GENERATES",
+    "to": "file:ef6/test/FunctionalTests/TestModels/TemplateModels/Schemas/AdvancedPatterns.Designer.cs"
+   },
+   {
+    "corpus": "ef6",
+    "from": "template:ef6/src/EntityFramework.SqlServer/Properties/Resources.SqlServer.tt",
+    "label": "TP",
+    "rel": "GENERATES",
+    "to": "file:ef6/src/EntityFramework.SqlServer/Properties/Resources.SqlServer.cs"
+   },
+   {
+    "corpus": "ef6",
+    "from": "template:ef6/src/EntityFramework.SqlServerCompact/Properties/Resources.SqlServerCompact.tt",
+    "label": "TP",
+    "rel": "GENERATES",
+    "to": "file:ef6/src/EntityFramework.SqlServerCompact/Properties/Resources.SqlServerCompact.cs"
+   },
+   {
+    "corpus": "ef6",
+    "from": "template:ef6/src/EntityFramework/Properties/Resources.tt",
+    "label": "TP",
+    "rel": "GENERATES",
+    "to": "file:ef6/src/EntityFramework/Properties/Resources.cs"
+   },
+   {
+    "corpus": "ef6",
+    "from": "template:ef6/test/FunctionalTests/TestModels/TemplateModels/CsMonsterModel/CsMonsterModel.tt",
+    "label": "TP",
+    "rel": "GENERATES",
+    "to": "file:ef6/test/FunctionalTests/TestModels/TemplateModels/CsMonsterModel/ProductWebFeatureMm.cs"
+   },
+   {
+    "corpus": "ef6",
+    "from": "template:ef6/test/FunctionalTests/TestModels/TemplateModels/CsAdvancedPatterns/CsAdvancedPatterns.tt",
+    "label": "TP",
+    "rel": "GENERATES",
+    "to": "file:ef6/test/FunctionalTests/TestModels/TemplateModels/CsAdvancedPatterns/CsAdvancedPatterns.cs"
+   },
+   {
+    "corpus": "ef6",
+    "from": "template:ef6/test/FunctionalTests/TestModels/TemplateModels/CsAdvancedPatterns/CsAdvancedPatterns.tt",
+    "label": "TP",
+    "rel": "GENERATES",
+    "to": "file:ef6/test/FunctionalTests/TestModels/TemplateModels/CsAdvancedPatterns/SiteInfoMf.cs"
+   },
+   {
+    "corpus": "ef6",
+    "from": "template:ef6/test/VBTests/VbMonsterModel/VbMonsterModel.tt",
+    "label": "TP",
+    "rel": "GENERATES",
+    "to": "file:ef6/test/VBTests/VbMonsterModel/SupplierInfoMm.vb"
+   },
+   {
+    "corpus": "ef6",
+    "from": "template:ef6/test/VBTests/VbMonsterModel/VbMonsterModel.tt",
+    "label": "TP",
+    "rel": "GENERATES",
+    "to": "file:ef6/test/VBTests/VbMonsterModel/ConcurrencyInfoMm.vb"
+   },
+   {
+    "corpus": "ef6",
+    "from": "template:ef6/test/VBTests/VbAdvancedPatterns/VbAdvancedPatterns.tt",
+    "label": "TP",
+    "rel": "GENERATES",
+    "to": "file:ef6/test/VBTests/VbAdvancedPatterns/OfficeMf.vb"
+   },
+   {
+    "corpus": "ef6",
+    "from": "template:ef6/test/FunctionalTests/TestModels/TemplateModels/CsAdvancedPatterns/CsAdvancedPatterns.Context.tt",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "template:ef6/test/FunctionalTests/TestModels/TemplateModels/CsAdvancedPatterns/EF.Utility.CS.ttinclude"
+   },
+   {
+    "corpus": "ef6",
+    "from": "template:ef6/test/FunctionalTests/TestModels/TemplateModels/CsMonsterModel/CsMonsterModel.Context.tt",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "template:ef6/test/FunctionalTests/TestModels/TemplateModels/CsMonsterModel/EF.Utility.CS.ttinclude"
+   },
+   {
+    "corpus": "ef6",
+    "from": "template:ef6/test/FunctionalTests/TestModels/TemplateModels/CsAdvancedPatterns/CsAdvancedPatterns.tt",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "template:ef6/test/FunctionalTests/TestModels/TemplateModels/CsAdvancedPatterns/EF.Utility.CS.ttinclude"
+   },
+   {
+    "corpus": "ef6",
+    "from": "template:ef6/test/FunctionalTests/TestModels/TemplateModels/CsMonsterModel/CsMonsterModel.tt",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "template:ef6/test/FunctionalTests/TestModels/TemplateModels/CsMonsterModel/EF.Utility.CS.ttinclude"
+   },
+   {
+    "corpus": "ef6",
+    "from": "template:ef6/test/FunctionalTests/TestModels/TemplateModels/CsAdvancedPatterns/CsAdvancedPatterns.Context.tt",
+    "label": "TP",
+    "rel": "GENERATES",
+    "to": "file:ef6/test/FunctionalTests/TestModels/TemplateModels/CsAdvancedPatterns/CsAdvancedPatterns.Context.cs"
+   },
+   {
+    "corpus": "ef6",
+    "from": "template:ef6/test/FunctionalTests/TestModels/TemplateModels/CsMonsterModel/CsMonsterModel.Context.tt",
+    "label": "TP",
+    "rel": "GENERATES",
+    "to": "file:ef6/test/FunctionalTests/TestModels/TemplateModels/CsMonsterModel/CsMonsterModel.Context.cs"
+   },
+   {
+    "corpus": "ef6",
+    "from": "template:ef6/test/FunctionalTests/TestModels/TemplateModels/CsMonsterModel/CsMonsterModel.tt",
+    "label": "TP",
+    "rel": "GENERATES",
+    "to": "file:ef6/test/FunctionalTests/TestModels/TemplateModels/CsMonsterModel/CsMonsterModel.cs"
+   },
+   {
+    "corpus": "ef6",
+    "from": "template:ef6/test/VBTests/VbAdvancedPatterns/VbAdvancedPatterns.Context.tt",
+    "label": "TP",
+    "rel": "GENERATES",
+    "to": "file:ef6/test/VBTests/VbAdvancedPatterns/VbAdvancedPatterns.Context.vb"
+   },
+   {
+    "corpus": "ef6",
+    "from": "template:ef6/test/VBTests/VbAdvancedPatterns/VbAdvancedPatterns.tt",
+    "label": "TP",
+    "rel": "GENERATES",
+    "to": "file:ef6/test/VBTests/VbAdvancedPatterns/VbAdvancedPatterns.vb"
+   },
+   {
+    "corpus": "ef6",
+    "from": "template:ef6/test/VBTests/VbMonsterModel/VbMonsterModel.Context.tt",
+    "label": "TP",
+    "rel": "GENERATES",
+    "to": "file:ef6/test/VBTests/VbMonsterModel/VbMonsterModel.Context.vb"
+   },
+   {
+    "corpus": "ef6",
+    "from": "template:ef6/test/VBTests/VbMonsterModel/VbMonsterModel.tt",
+    "label": "TP",
+    "rel": "GENERATES",
+    "to": "file:ef6/test/VBTests/VbMonsterModel/VbMonsterModel.vb"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "project:codesmith/Templates/Frameworks/PLINQO/Source/CodeSmith.Data/CodeSmith.Data.csproj",
+    "label": "TP",
+    "rel": "GENERATES",
+    "to": "file:codesmith/Templates/Frameworks/PLINQO/Source/CodeSmith.Data/Properties/Resources.Designer.cs"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "project:codesmith/Templates/Frameworks/PLINQO-EF/Source/CodeSmith.Data/CodeSmith.Data.csproj",
+    "label": "TP",
+    "rel": "GENERATES",
+    "to": "file:codesmith/Templates/Frameworks/PLINQO-EF/Source/CodeSmith.Data/Properties/Resources.Designer.cs"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Projects/CSharp/CustomPropertiesSample/CustomPropertiesSample.cst",
+    "label": "TP",
+    "rel": "GENERATES",
+    "to": "file:codesmith/Projects/CSharp/CustomPropertiesSample/CustomPropertiesSample.cs"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Examples/Merge/VisualBasic/InsertRegionSample.cst",
+    "label": "TP",
+    "rel": "GENERATES",
+    "to": "file:codesmith/Templates/Examples/Merge/VisualBasic/InsertRegionSample.vb"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/ActiveSnippets/CSharp/TableProperties.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:codesmith/Maps/System-CSharpAlias.csmap"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Database/DBDocumenter/table_details.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:codesmith/Templates/Database/DBDocumenter/DBDocumenterTemplate.cs"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Database/DBDocumenter/view_summary.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:codesmith/Templates/Database/DBDocumenter/DBDocumenterTemplate.cs"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Database/DbSnapshot/DbSnapshot.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:codesmith/Templates/Database/DbSnapshot/SubTemplates/DbSnapshot.CodeBehind.cs"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Database/Other/CSharp/BusinessObject.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:codesmith/Maps/DbType-CSharp.csmap"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Examples/BasicSamples/VisualBasic/CodeBehind.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:codesmith/Templates/Examples/BasicSamples/VisualBasic/CodeBehind.cst.vb"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Examples/Maps/MapSample.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:codesmith/Maps/Sql-CSharp.csmap"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Frameworks/PLINQO/CSharp/Internal/DataManager.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:codesmith/Templates/Frameworks/PLINQO/CSharp/Internal/Manager.cs"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Frameworks/PLINQO/VisualBasic/Internal/EntityManager.Generated.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:codesmith/Templates/Frameworks/PLINQO/VisualBasic/Internal/Manager.vb"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Frameworks/PLINQO-EF-DbContext/CSharp/Internal/MockedContext.Editable.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:codesmith/Templates/Frameworks/PLINQO-EF-DbContext/CSharp/Internal/Model.cs"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Frameworks/PLINQO-EF-DbContext/CSharp/Internal/Context.Generated.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:codesmith/Templates/Frameworks/PLINQO-EF-DbContext/CSharp/Internal/Extensions.cs"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Frameworks/PLINQO-NH/CSharp/Internal/Hbm.Function.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:codesmith/Templates/Frameworks/PLINQO-NH/CSharp/Internal/NHibernateHelper.cs"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Frameworks/PLINQO-NH/CSharp/Entities.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:codesmith/Templates/Frameworks/PLINQO-NH/CSharp/Internal/NHibernateHelper.cs"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Database/CommandWrapper/CSharp/AllCommandWrappers.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "template:codesmith/Templates/Database/CommandWrapper/CSharp/CommandWrapperClass.cst"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Database/DBDocumenter/sprocs.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "template:codesmith/Templates/Database/DBDocumenter/header.cst"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Database/DBDocumenter/views.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "template:codesmith/Templates/Database/DBDocumenter/view_text.cst"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Database/DbSnapshot/DbSnapshot.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "template:codesmith/Templates/Database/DbSnapshot/SubTemplates/ViewSchema.cst"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Database/StoredProcedures/AllStoredProcedures.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "template:codesmith/Templates/Database/StoredProcedures/StoredProcedures.cst"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Examples/BasicSamples/CSharp/MasterTemplate.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "template:codesmith/Templates/Examples/BasicSamples/CSharp/SubTemplate.cst"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Examples/Xml/CSharp/EntityMaster.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "template:codesmith/Templates/Examples/Xml/CSharp/Entity.cst"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Frameworks/Csla/VisualBasic/BusinessLayer/ReadOnlyList.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "template:codesmith/Templates/Frameworks/Csla/VisualBasic/BusinessLayer/Internal/ReadOnlyList.DataAccess.cst"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Frameworks/Csla/VisualBasic/BusinessLayer/EditableChildList.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "template:codesmith/Templates/Frameworks/Csla/VisualBasic/BusinessLayer/Internal/EditableChildList.cst"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Frameworks/Csla/VisualBasic/BusinessLayer/Internal/ReadOnlyRoot.DataAccess.ParameterizedSQL.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "template:codesmith/Templates/Frameworks/Csla/VisualBasic/Common/MapDataReaderReadOnly.cst"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Frameworks/Csla/CSharp/BusinessLayer/ReadOnlyChildList.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "template:codesmith/Templates/Frameworks/Csla/CSharp/BusinessLayer/Internal/ReadOnlyChildList.DataAccess.LinqToSQL.cst"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Frameworks/Csla/VisualBasic/BusinessLayer/Internal/SwitchableObject.DataAccess.StoredProcedures.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "template:codesmith/Templates/Frameworks/Csla/VisualBasic/Common/MapDataReader.cst"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Frameworks/Csla/CSharp/BusinessLayer/Internal/SwitchableObject.DataAccess.ParameterizedSQL.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "template:codesmith/Templates/Frameworks/Csla/CSharp/Common/DataPortalFetch.ParameterizedSQL.cst"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Frameworks/Csla/VisualBasic/DataAccessLayer/DataAccessLayer.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "template:codesmith/Templates/Frameworks/Csla/VisualBasic/DataAccessLayer/Internal/ObjectFactory.cst"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Frameworks/Csla/CSharp/BusinessLayer/Entities.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "template:codesmith/Templates/Frameworks/Csla/CSharp/BusinessLayer/EditableChildList.cst"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Frameworks/Csla/CSharp/BusinessLayer/Internal/DynamicRoot.DataAccess.StoredProcedures.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "template:codesmith/Templates/Frameworks/Csla/CSharp/Common/DataPortalFetch.StoredProcedures.cst"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Frameworks/Csla/CSharp/DataAccessLayer/DataAccessLayer.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "template:codesmith/Templates/Frameworks/Csla/CSharp/DataAccessLayer/Internal/ObjectFactoryList.DataAccess.ParameterizedSQL.cst"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Frameworks/Csla/CSharp/DataAccessLayer/Internal/ObjectFactory.DataAccess.StoredProcedures.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "template:codesmith/Templates/Frameworks/Csla/CSharp/Common/DataPortalPartialMethods.cst"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Frameworks/Csla/CSharp/WebLayer/Default.aspx.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "template:codesmith/Templates/Frameworks/Csla/CSharp/WebLayer/Internal/Default.aspx.cs.cst"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Frameworks/PLINQO/CSharp/Managers.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "template:codesmith/Templates/Frameworks/PLINQO/CSharp/Internal/DataManager.cst"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Frameworks/PLINQO/CSharp/Entities.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "template:codesmith/Templates/Frameworks/PLINQO/CSharp/Internal/DataContext.Editable.cst"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Frameworks/PLINQO/VisualBasic/Entities.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "template:codesmith/Templates/Frameworks/PLINQO/VisualBasic/Internal/Entity.Interface.cst"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Frameworks/PLINQO-EF/CSharp/Entities.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "template:codesmith/Templates/Frameworks/PLINQO-EF/CSharp/Internal/DataContext.Generated.cst"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Frameworks/PLINQO-EF/CSharp/Internal/View.Kendo.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "template:codesmith/Templates/Frameworks/PLINQO-EF/CSharp/Internal/Kendo/DropDownEditor.cst"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Frameworks/PLINQO-EF-DbContext/CSharp/Entity.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "template:codesmith/Templates/Frameworks/PLINQO-EF-DbContext/CSharp/Internal/Mapping.Editable.cst"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Frameworks/PLINQO-EF-DbContext/CSharp/Entity.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "template:codesmith/Templates/Frameworks/PLINQO-EF-DbContext/CSharp/Internal/Context.Editable.cst"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Frameworks/PLINQO-NH/CSharp/Hbms.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "template:codesmith/Templates/Frameworks/PLINQO-NH/CSharp/Internal/Hbm.Entity.cst"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Frameworks/PLINQO-NH/CSharp/Entities.cst",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "template:codesmith/Templates/Frameworks/PLINQO-NH/CSharp/Internal/Function.Generated.cst"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Examples/Merge/CSharp/InsertRegionSample.cst",
+    "label": "TP",
+    "rel": "GENERATES",
+    "to": "file:codesmith/Templates/Examples/Merge/CSharp/InsertRegionSample.cs"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Examples/Merge/CSharp/PreserveRegionsSample.cst",
+    "label": "TP",
+    "rel": "GENERATES",
+    "to": "file:codesmith/Templates/Examples/Merge/CSharp/PreserveRegionsSample.cs"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Examples/Merge/SQL/PreserveRegionsSample.cst",
+    "label": "TP",
+    "rel": "GENERATES",
+    "to": "file:codesmith/Templates/Examples/Merge/SQL/PreserveRegionsSample.sql"
+   },
+   {
+    "corpus": "codesmith",
+    "from": "template:codesmith/Templates/Examples/Merge/VisualBasic/PreserveRegionsSample.cst",
+    "label": "TP",
+    "rel": "GENERATES",
+    "to": "file:codesmith/Templates/Examples/Merge/VisualBasic/PreserveRegionsSample.vb"
+   }
+  ],
+  "linker": [
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.Fields/Views/EditorTemplates/Fields/Link.Edit.cshtml",
+    "kind": "model",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:orchard.fields:Orchard.Fields.Fields.LinkField"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.MediaPicker/Views/Admin/Tab_Url.cshtml",
+    "kind": "model",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:orchard.media:Orchard.Media.ViewModels.MediaFolderEditViewModel"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.MediaPicker/Views/EditorTemplates/Fields/MediaGallery.Edit.cshtml",
+    "kind": "model",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:orchard.mediapicker:Orchard.MediaPicker.ViewModels.MediaGalleryFieldViewModel"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.ContentPermissions/Views/DefinitionTemplates/SecurableContentItemsSettingsViewModel.cshtml",
+    "kind": "model",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:orchard.contentpermissions:Orchard.ContentPermissions.ViewModels.SecurableContentItemsSettingsViewModel"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.CustomForms/Views/EditorTemplates/Parts.CustomForm.Fields.cshtml",
+    "kind": "model",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:orchard.customforms:Orchard.CustomForms.ViewModels.CustomFormPartEditViewModel"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Core/Navigation/Views/EditorTemplates/Parts.Navigation.AdminMenu.Edit.cshtml",
+    "kind": "model",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:orchard.core:Orchard.Core.Navigation.Models.AdminMenuPart"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.ArchiveLater/Views/EditorTemplates/Parts/ArchiveLater.cshtml",
+    "kind": "model",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:orchard.archivelater:Orchard.ArchiveLater.ViewModels.ArchiveLaterViewModel"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.ContentPicker/Views/EditorTemplates/Parts.ContentMenuItem.Edit.cshtml",
+    "kind": "model",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:orchard.contentpicker:Orchard.ContentPicker.ViewModels.ContentMenuItemEditViewModel"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.JobsQueue/Views/EditorTemplates/Parts/JobsQueueSettings.cshtml",
+    "kind": "model",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:orchard.jobsqueue:Orchard.JobsQueue.ViewModels.JobsQueueSettingsPartViewModel"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.Rules/Views/Admin/Edit.cshtml",
+    "kind": "model",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:orchard.rules:Orchard.Rules.ViewModels.EditRuleViewModel"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.Fields/Views/DefinitionTemplates/BooleanFieldSettings.cshtml",
+    "kind": "model",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:orchard.fields:Orchard.Fields.Settings.BooleanFieldSettings"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.MultiTenancy/Views/Admin/DisplayTemplates/ActionsForInvalid.cshtml",
+    "kind": "model",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:orchard.framework:Orchard.Environment.Configuration.ShellSettings"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Core/Containers/Views/EditorTemplates/Containable.cshtml",
+    "kind": "model",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:orchard.core:Orchard.Core.Containers.ViewModels.ContainableViewModel"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.Projections/Views/Filter/Add.cshtml",
+    "kind": "model",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:orchard.projections:Orchard.Projections.ViewModels.FilterAddViewModel"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.DynamicForms/Views/BlueprintAdmin/Index.cshtml",
+    "kind": "convention",
+    "label": "FP",
+    "note": "found wrong on reading: a DynamicForms view with its own view model, linked by name to the Layouts module's BlueprintAdminController; the cross-project fallback (0.5) was removed",
+    "rel": "IMPORTS",
+    "to": "dotnet:orchard.layouts:Orchard.Layouts.Controllers.BlueprintAdminController"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.Projections/Views/Admin/Index.cshtml",
+    "kind": "convention",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:orchard.projections:Orchard.Projections.Controllers.AdminController"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.MultiTenancy/Views/Admin/Reset.cshtml",
+    "kind": "convention",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:orchard.multitenancy:Orchard.MultiTenancy.Controllers.AdminController"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.Projections/Views/Property/Add.cshtml",
+    "kind": "convention",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:orchard.projections:Orchard.Projections.Controllers.PropertyController"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.Search/Views/Media/MediaItems.cshtml",
+    "kind": "convention",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:orchard.search:Orchard.Search.Controllers.MediaController"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.Indexing/Views/Admin/Create.cshtml",
+    "kind": "convention",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:orchard.indexing:Orchard.Indexing.Controllers.AdminController"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.OutputCache/Views/Admin/Index.cshtml",
+    "kind": "convention",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:orchard.outputcache:Orchard.OutputCache.Controllers.AdminController"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.Comments/Views/Admin/Index.cshtml",
+    "kind": "convention",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:orchard.comments:Orchard.Comments.Controllers.AdminController"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.Projections/Views/Layout/Create.cshtml",
+    "kind": "convention",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:orchard.projections:Orchard.Projections.Controllers.LayoutController"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.Layouts/Views/Element/Edit.cshtml",
+    "kind": "convention",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:orchard.layouts:Orchard.Layouts.Controllers.ElementController"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Upgrade/Views/ContentPicker/Index.cshtml",
+    "kind": "convention",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:upgrade:Upgrade.Controllers.ContentPickerController"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.Alias/Views/Admin/IndexManaged.cshtml",
+    "kind": "convention",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:orchard.alias:Orchard.Alias.Controllers.AdminController"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.Users/Views/Admin/Edit.cshtml",
+    "kind": "convention",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:orchard.users:Orchard.Users.Controllers.AdminController"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.Media/Views/Admin/Edit.cshtml",
+    "kind": "convention",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:orchard.media:Orchard.Media.Controllers.AdminController"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.Roles/Views/Admin/Create.cshtml",
+    "kind": "convention",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:orchard.roles:Orchard.Roles.Controllers.AdminController"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.OutputCache/Views/Statistics/Index.cshtml",
+    "kind": "convention",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:orchard.outputcache:Orchard.OutputCache.Controllers.StatisticsController"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.Projections/Views/Filter/Add.cshtml",
+    "kind": "convention",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:orchard.projections:Orchard.Projections.Controllers.FilterController"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.MultiTenancy/Views/Admin/Edit.cshtml",
+    "kind": "convention",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:orchard.multitenancy:Orchard.MultiTenancy.Controllers.AdminController"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.Widgets/Views/Admin/EditLayer.cshtml",
+    "kind": "convention",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:orchard.widgets:Orchard.Widgets.Controllers.AdminController"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.ContentTypes/Views/Admin/Edit.cshtml",
+    "kind": "convention",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:orchard.contenttypes:Orchard.ContentTypes.Controllers.AdminController"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.Users/Views/Account/ChallengeEmailSent.cshtml",
+    "kind": "convention",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:orchard.users:Orchard.Users.Controllers.AccountController"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.Media/Views/Admin/Add.cshtml",
+    "kind": "convention",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:orchard.media:Orchard.Media.Controllers.AdminController"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.ContentPreview/Views/Preview/Render.cshtml",
+    "kind": "convention",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:orchard.contentpreview:Orchard.ContentPreview.Controllers.PreviewController"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.Blogs/Views/BlogAdmin/List.cshtml",
+    "kind": "convention",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:orchard.blogs:Orchard.Blogs.Controllers.BlogAdminController"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.Taxonomies/Views/EditorTemplates/Parts/Navigation.Taxonomy.Edit.cshtml",
+    "kind": "action",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "dotnet:orchard.taxonomies:Orchard.Taxonomies.Controllers.TermAdminController.RenderTermSelect(int,int)"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/controls/sectionheadcontrol.ascx",
+    "kind": "inherits",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:dotnetnuke:DotNetNuke.UI.UserControls.SectionHeadControl"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/admin/Containers/title.ascx",
+    "kind": "inherits",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:dotnetnuke.website:DotNetNuke.UI.Containers.Title"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Modules/RazorHost/AddScript.ascx",
+    "kind": "inherits",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:dotnetnuke.modules.razorhost:DotNetNuke.Modules.RazorHost.AddScript"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Modules/Groups/Setup.ascx",
+    "kind": "inherits",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:dotnetnuke.modules.groups:DotNetNuke.Modules.Groups.Setup"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/Portals/_default/Containers/_default/No Container.ascx",
+    "kind": "inherits",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:dotnetnuke:DotNetNuke.UI.Containers.Container"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/DesktopModules/Admin/EditExtension/EditExtension.ascx",
+    "kind": "inherits",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:dotnetnuke.website:DotNetNuke.Modules.Admin.EditExtension.EditExtension"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Modules/Journal/Edit.ascx",
+    "kind": "inherits",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:dotnetnuke.modules.journal:DotNetNuke.Modules.Journal.Edit"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/admin/Skins/breadcrumb.ascx",
+    "kind": "inherits",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:dotnetnuke.website:DotNetNuke.UI.Skins.Controls.BreadCrumb"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/admin/Skins/help.ascx",
+    "kind": "inherits",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:dotnetnuke.website:DotNetNuke.UI.Skins.Controls.Help"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Skins/Aperture/partials/_registers-popUpSkin.ascx",
+    "kind": "inherits",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:dotnetnuke:DotNetNuke.UI.Skins.Skin"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/admin/Users/ViewProfile.ascx",
+    "kind": "inherits",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:dotnetnuke.website:DotNetNuke.Modules.Admin.Users.ViewProfile"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Providers/AuthenticationProviders/DotNetNuke.Authentication.Facebook/Settings.ascx",
+    "kind": "inherits",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:dotnetnuke.authentication.facebook:DotNetNuke.Authentication.Facebook.Settings"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/controls/helpbuttoncontrol.ascx",
+    "kind": "inherits",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:dotnetnuke:DotNetNuke.UI.UserControls.HelpButtonControl"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Modules/HTML/EditHtml.ascx",
+    "kind": "inherits",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:dotnetnuke.modules.html:DotNetNuke.Modules.Html.EditHtml"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/DesktopModules/AuthenticationServices/DNN/Settings.ascx",
+    "kind": "control",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:dotnetnuke:DotNetNuke.UI.WebControls.PropertyEditorControl"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Modules/DDRMenu/MenuSettings.ascx",
+    "kind": "control",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:dotnetnuke:DotNetNuke.UI.WebControls.CheckEditControl"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/DesktopModules/Admin/Security/manageusers.ascx",
+    "kind": "control",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:dotnetnuke.web:DotNetNuke.Web.UI.WebControls.DnnImage"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/admin/Skins/DnnCssExclude.ascx",
+    "kind": "control",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:dotnetnuke.web.client:DotNetNuke.Web.Client.ClientResourceManagement.DnnCssExclude"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Modules/TelerikRemoval/View.ascx",
+    "kind": "control",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:dnn.modules.telerikremoval:Dnn.Modules.TelerikRemoval.UserControls.DnnCheckBox"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Modules/Journal/View.ascx",
+    "kind": "control",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:dotnetnuke.modules.journal:DotNetNuke.Modules.Journal.Controls.JournalListControl"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/admin/Containers/title.ascx",
+    "kind": "control",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:dotnetnuke.webcontrols:DotNetNuke.UI.WebControls.DNNToolBarButton"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/DesktopModules/Admin/Security/User.ascx",
+    "kind": "control",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:dotnetnuke.web:DotNetNuke.Web.UI.WebControls.DnnFormEditor"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/admin/Skins/modulemessage.ascx",
+    "kind": "control",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:dotnetnuke.web:DotNetNuke.Web.UI.WebControls.Internal.DnnScriptBlock"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/DesktopModules/Admin/Security/Register.ascx",
+    "kind": "control",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:dotnetnuke.web:DotNetNuke.Web.UI.WebControls.DnnFormEditor"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/DesktopModules/Admin/Authentication/Login.ascx",
+    "kind": "control",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:dotnetnuke.webcontrols:DotNetNuke.UI.WebControls.DNNTabStrip"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/admin/Containers/dropdownactions.ascx",
+    "kind": "control",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:dotnetnuke.web:DotNetNuke.Web.UI.WebControls.DnnImageButton"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/DesktopModules/Admin/EditExtension/EditExtension.ascx",
+    "kind": "control",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:dotnetnuke.web:DotNetNuke.Web.UI.WebControls.DnnFormLiteralItem"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/controls/urlcontrol.ascx",
+    "kind": "control",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "dotnet:dotnetnuke.web.client:DotNetNuke.Web.Client.ClientResourceManagement.DnnCssInclude"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Providers/HtmlEditorProviders/DNNConnect.CKE/Browser/Browser.aspx",
+    "kind": "handler",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "dotnet:dnnconnect.ckeditorprovider:DNNConnect.CKEditorProvider.Browser.Browser.Download_Click(object,EventArgs)"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Modules/TelerikRemoval/View.ascx",
+    "kind": "handler",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "dotnet:dnn.modules.telerikremoval:Dnn.Modules.TelerikRemoval.View.BackupConfirmationCheckBox_CheckedChanged(object,EventArgs)"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Modules/TelerikRemoval/View.ascx",
+    "kind": "handler",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "dotnet:dnn.modules.telerikremoval:Dnn.Modules.TelerikRemoval.View.RemoveTelerikButton_Click(object,EventArgs)"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Providers/HtmlEditorProviders/DNNConnect.CKE/Browser/Browser.aspx",
+    "kind": "handler",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "dotnet:dnnconnect.ckeditorprovider:DNNConnect.CKEditorProvider.Browser.Browser.SortDescendingClick(object,EventArgs)"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Modules/ResourceManager/EditFolderMapping.ascx",
+    "kind": "handler",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "dotnet:dnn.modules.resourcemanager:Dnn.Modules.ResourceManager.EditFolderMapping.CboFolderProviders_SelectedIndexChanged(object,EventArgs)"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Providers/HtmlEditorProviders/DNNConnect.CKE/Browser/Browser.aspx",
+    "kind": "handler",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "dotnet:dnnconnect.ckeditorprovider:DNNConnect.CKEditorProvider.Browser.Browser.SortByDateAscendingClick(object,EventArgs)"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Providers/HtmlEditorProviders/DNNConnect.CKE/Browser/Browser.aspx",
+    "kind": "handler",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "dotnet:dnnconnect.ckeditorprovider:DNNConnect.CKEditorProvider.Browser.Browser.CmdCloseClick(object,EventArgs)"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Providers/HtmlEditorProviders/DNNConnect.CKE/Browser/Browser.aspx",
+    "kind": "handler",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "dotnet:dnnconnect.ckeditorprovider:DNNConnect.CKEditorProvider.Browser.Browser.Create_Click(object,EventArgs)"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Providers/HtmlEditorProviders/DNNConnect.CKE/Browser/Browser.aspx",
+    "kind": "handler",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "dotnet:dnnconnect.ckeditorprovider:DNNConnect.CKEditorProvider.Browser.Browser.Resizer_Click(object,EventArgs)"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Providers/HtmlEditorProviders/DNNConnect.CKE/Browser/Browser.aspx",
+    "kind": "handler",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "dotnet:dnnconnect.ckeditorprovider:DNNConnect.CKEditorProvider.Browser.Browser.SortAscendingClick(object,EventArgs)"
+   }
+  ],
+  "pipeline": [
+   {
+    "corpus": "dbatools",
+    "from": "pipeline:dbatools/.github/workflows/azure-migration-tests.yml",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "script:dbatools/.github/scripts/install-dbatools-library.ps1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "pipeline:dbatools/.github/workflows/gallery.yml",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "script:dbatools/.github/scripts/install-dbatools-library.ps1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "pipeline:dbatools/.github/workflows/gallery.yml",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "script:dbatools/.github/scripts/gh-actions.ps1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "pipeline:dbatools/.github/workflows/github-actions-security.yml",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "script:dbatools/.github/scripts/Test-ActionlintWorkflows.ps1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "pipeline:dbatools/.github/workflows/github-actions-security.yml",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "script:dbatools/.github/scripts/Test-MinioCiSupplyChain.ps1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "pipeline:dbatools/.github/workflows/github-actions-security.yml",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "script:dbatools/.github/scripts/Test-GitHubActionsPins.ps1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "pipeline:dbatools/.github/workflows/integration-tests-external-table.yml",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "script:dbatools/.github/scripts/install-dbatools-library.ps1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "pipeline:dbatools/.github/workflows/integration-tests-external-table.yml",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "script:dbatools/.github/scripts/gh-external-table-actions.ps1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "pipeline:dbatools/.github/workflows/integration-tests-s3.yml",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "script:dbatools/.github/scripts/install-dbatools-library.ps1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "pipeline:dbatools/.github/workflows/integration-tests-s3.yml",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "script:dbatools/.github/scripts/gh-s3actions.ps1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "pipeline:dbatools/.github/workflows/integration-tests.yml",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "script:dbatools/.github/scripts/gh-winactions.ps1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "pipeline:dbatools/.github/workflows/integration-tests.yml",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "script:dbatools/.github/scripts/gh-macactions.ps1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "pipeline:dbatools/.github/workflows/integration-tests.yml",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "script:dbatools/.github/scripts/install-dbatools-library.ps1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "pipeline:dbatools/.github/workflows/xplat-import.yml",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "script:dbatools/.github/scripts/install-dbatools-library.ps1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "pipeline:dbatools/.github/workflows/xplat-import.yml",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "script:dbatools/.github/scripts/Test-SmoResourceFloor.ps1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "script:dbatools/tests/appveyor.prep.ps1",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "script:dbatools/.github/scripts/install-dbatools-library.ps1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "pipeline:dbatools/.github/workflows/azure-migration-tests.yml",
+    "label": "TP",
+    "rel": "DEPENDS_ON",
+    "to": "file:dbatools/dbatools.psd1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "pipeline:dbatools/.github/workflows/integration-tests-external-table.yml",
+    "label": "TP",
+    "rel": "DEPENDS_ON",
+    "to": "file:dbatools/dbatools.psd1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "pipeline:dbatools/.github/workflows/integration-tests-s3.yml",
+    "label": "TP",
+    "rel": "DEPENDS_ON",
+    "to": "file:dbatools/dbatools.psd1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "pipeline:dbatools/.github/workflows/integration-tests.yml",
+    "label": "TP",
+    "rel": "DEPENDS_ON",
+    "to": "file:dbatools/dbatools.psd1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "pipeline:dbatools/.github/workflows/xplat-import.yml",
+    "label": "TP",
+    "rel": "DEPENDS_ON",
+    "to": "file:dbatools/dbatools.psd1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "script:dbatools/.github/runners/tests/bootstrap-runner.Tests.ps1",
+    "label": "TP",
+    "rel": "DEPENDS_ON",
+    "to": "script:dbatools/.github/runners/image-scripts/step1-tools.ps1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "script:dbatools/.github/runners/tests/bootstrap-runner.Tests.ps1",
+    "label": "TP",
+    "rel": "DEPENDS_ON",
+    "to": "script:dbatools/.github/runners/bootstrap-runner.ps1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "script:dbatools/.github/runners/tests/bootstrap-runner.Tests.ps1",
+    "label": "TP",
+    "rel": "DEPENDS_ON",
+    "to": "script:dbatools/.github/runners/image-scripts/invoke-step-async.ps1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "script:dbatools/.github/runners/tests/fleet-controller.Tests.ps1",
+    "label": "TP",
+    "rel": "DEPENDS_ON",
+    "to": "script:dbatools/.github/runners/controller-infra.ps1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "script:dbatools/.github/runners/tests/bootstrap-runner.Tests.ps1",
+    "label": "TP",
+    "rel": "DEPENDS_ON",
+    "to": "script:dbatools/.github/runners/build-modern-image.ps1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "script:dbatools/tests/appveyor.common.Tests.ps1",
+    "label": "TP",
+    "rel": "DEPENDS_ON",
+    "to": "script:dbatools/tests/Get-DbaBuild.Tests.ps1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "script:dbatools/tests/appveyor.watchdog.Tests.ps1",
+    "label": "TP",
+    "rel": "DEPENDS_ON",
+    "to": "script:dbatools/tests/appveyor.watchdog.ps1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "script:dbatools/.github/scripts/gh-actions-repl-1.ps1",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dbatools/dbatools.psd1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "script:dbatools/.github/scripts/gh-actions-repl-2.ps1",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dbatools/dbatools.psd1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "script:dbatools/.github/scripts/gh-actions-repl-3.ps1",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dbatools/dbatools.psd1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "script:dbatools/.github/scripts/gh-actions.ps1",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dbatools/dbatools.psd1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "script:dbatools/.github/scripts/gh-external-table-actions.ps1",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dbatools/dbatools.psd1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "script:dbatools/.github/scripts/gh-macactions.ps1",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dbatools/dbatools.psd1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "script:dbatools/.github/scripts/gh-s3actions.ps1",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dbatools/dbatools.psd1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "script:dbatools/.github/scripts/gh-winactions.ps1",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dbatools/dbatools.psd1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "script:dbatools/.github/runners/controller/profile.ps1",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "script:dbatools/.github/runners/controller/Modules/FleetCore/FleetCore.psm1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "script:dbatools/.github/runners/controller/profile.ps1",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "script:dbatools/.github/runners/controller/Modules/GitHubAppAuth/GitHubAppAuth.psm1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "script:dbatools/.github/runners/tests/runner-policy.Tests.ps1",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "script:dbatools/.github/runners/runner-policy.ps1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "script:dbatools/tests/Get-DirectoryRestoreFile.Tests.ps1",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "script:dbatools/private/functions/Get-DirectoryRestoreFile.ps1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "script:dbatools/tests/Get-SqlDefaultSpConfigure.Tests.ps1",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "script:dbatools/private/functions/Get-SqlDefaultSpConfigure.ps1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "script:dbatools/tests/InModule.Help.Tests.ps1",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "script:dbatools/tests/InModule.Help.Exceptions.ps1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "script:dbatools/tests/appveyor.common.Tests.ps1",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "script:dbatools/tests/appveyor.common.ps1"
+   },
+   {
+    "corpus": "dbatools",
+    "from": "script:dbatools/tests/dbatools.Tests.ps1",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "script:dbatools/tests/dbatools.CommandStructure.ps1"
+   },
+   {
+    "corpus": "sqlsamples",
+    "from": "pipeline:sqlsamples/samples/applications/azure-sql-mcp/azure.yaml",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "script:sqlsamples/samples/applications/azure-sql-mcp/scripts/post-provision.ps1"
+   },
+   {
+    "corpus": "sqlsamples",
+    "from": "script:sqlsamples/runnow.ps1",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "script:sqlsamples/manage-payg-transition/modify-azure-sql-license-type.ps1"
+   },
+   {
+    "corpus": "sqlsamples",
+    "from": "script:sqlsamples/runnow.ps1",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "script:sqlsamples/manage-payg-transition/modify-arc-sql-license-type.ps1"
+   },
+   {
+    "corpus": "sqlsamples",
+    "from": "script:sqlsamples/samples/manage/manage-payg-transition/manage-payg-transition.ps1",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "script:sqlsamples/runnow.ps1"
+   },
+   {
+    "corpus": "sqlsamples",
+    "from": "pipeline:sqlsamples/.github/workflows/vector-search-dotnet-ci.yml",
+    "label": "TP",
+    "rel": "DEPENDS_ON",
+    "to": "project:sqlsamples/samples/features/vector-search/vector-search-query-dotnet/Tests/vector-search-query-dotnet.Tests.csproj"
+   },
+   {
+    "corpus": "sqlsamples",
+    "from": "pipeline:sqlsamples/.github/workflows/vector-search-dotnet-ci.yml",
+    "label": "TP",
+    "rel": "DEPENDS_ON",
+    "to": "project:sqlsamples/samples/features/vector-search/vector-search-query-dotnet/vector-search-query-dotnet.csproj"
+   },
+   {
+    "corpus": "sqlsamples",
+    "from": "script:sqlsamples/samples/manage/azure-sql-db-elastic-pools/PoolTelemetryJobRunner.ps1",
+    "label": "TP",
+    "rel": "DEPENDS_ON",
+    "to": "script:sqlsamples/samples/manage/azure-sql-db-elastic-pools/PoolTelemetry.ps1"
+   },
+   {
+    "corpus": "sqlsamples",
+    "from": "script:sqlsamples/samples/features/shrink/shrink-driver/tests/ShrinkDriver.Integration.Tests.ps1",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "script:sqlsamples/samples/features/shrink/shrink-driver/src/ShrinkDriver.ps1"
+   },
+   {
+    "corpus": "sqlsamples",
+    "from": "script:sqlsamples/samples/features/shrink/shrink-driver/tests/ShrinkDriver.Unit.Tests.ps1",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "script:sqlsamples/samples/features/shrink/shrink-driver/src/ShrinkDriver.ps1"
+   }
+  ],
+  "web": [
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Specs/Hosting/Simple.Web/Simple/Page.aspx",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "file:orchard/src/Orchard.Specs/Hosting/Simple.Web/Simple/Results.aspx"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.Layouts/Assets/Less/LayoutEditor/Row.less",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:orchard/src/Orchard.Web/Modules/Orchard.Layouts/Assets/Less/LayoutEditor/Variables.less"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.Layouts/Assets/Less/LayoutEditor/Container.less",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:orchard/src/Orchard.Web/Modules/Orchard.Layouts/Assets/Less/LayoutEditor/Variables.less"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.Layouts/Assets/Less/LayoutEditor/Toolbox.less",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:orchard/src/Orchard.Web/Modules/Orchard.Layouts/Assets/Less/LayoutEditor/Variables.less"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.Layouts/Assets/Less/LayoutEditor/Content.less",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:orchard/src/Orchard.Web/Modules/Orchard.Layouts/Assets/Less/LayoutEditor/Variables.less"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.Layouts/Assets/Less/LayoutEditor/Canvas.less",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:orchard/src/Orchard.Web/Modules/Orchard.Layouts/Assets/Less/LayoutEditor/Variables.less"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.Layouts/Assets/Less/LayoutEditor/Popup.less",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:orchard/src/Orchard.Web/Modules/Orchard.Layouts/Assets/Less/LayoutEditor/Variables.less"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.Layouts/Assets/Less/LayoutEditor/Column.less",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:orchard/src/Orchard.Web/Modules/Orchard.Layouts/Assets/Less/LayoutEditor/Variables.less"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.Layouts/Assets/Less/LayoutEditor/Element.less",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:orchard/src/Orchard.Web/Modules/Orchard.Layouts/Assets/Less/LayoutEditor/Variables.less"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.Layouts/Assets/Less/LayoutEditor/Editor.less",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:orchard/src/Orchard.Web/Modules/Orchard.Layouts/Assets/Less/LayoutEditor/Variables.less"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.Layouts/Assets/Less/LayoutEditor/Content.less",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:orchard/src/Orchard.Web/Modules/Orchard.Layouts/Assets/Less/LayoutEditor/Reset.less"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.Layouts/Views/Element/Edit.cshtml",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:orchard/src/Orchard.Web/Modules/Orchard.Layouts/Views/ElementEditor.cshtml"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.Layouts/Views/BlueprintAdmin/Edit.cshtml",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:orchard/src/Orchard.Web/Modules/Orchard.Layouts/Views/ElementBlueprintEditor.cshtml"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.MediaPicker/Views/Admin/Index.cshtml",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:orchard/src/Orchard.Web/Modules/Orchard.MediaPicker/Views/Admin/Tab_Gallery.cshtml"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.Layouts/Views/Element/Create.cshtml",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:orchard/src/Orchard.Web/Modules/Orchard.Layouts/Views/ElementEditor.cshtml"
+   },
+   {
+    "corpus": "orchard",
+    "from": "file:orchard/src/Orchard.Web/Modules/Orchard.MediaPicker/Views/Admin/Index.cshtml",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:orchard/src/Orchard.Web/Modules/Orchard.MediaPicker/Views/Admin/Tab_Url.cshtml"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/index.html",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/rst/index.html"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/forth/index.html",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/index.html"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/mathematica/index.html",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/index.html"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/javascript/json-ld.html",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/javascript/index.html"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/soy/index.html",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/index.html"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/slim/index.html",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/index.html"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/shell/index.html",
+    "label": "TP",
+    "rel": "CALLS",
+    "to": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/index.html"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Admin Modules/Dnn.Modules.Console/Settings.ascx",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Admin Modules/Dnn.Modules.Console/Settings.ascx.cs"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Modules/CoreMessaging/View.ascx",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Modules/CoreMessaging/View.ascx.cs"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Modules/DDRMenu/MenuSettings.ascx",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Modules/DDRMenu/MenuSettings.ascx.cs"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Modules/Groups/List.ascx",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Modules/Groups/List.ascx.cs"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Modules/HTML/EditHtml.ascx",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Modules/HTML/EditHtml.ascx.cs"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Modules/HtmlEditorManager/Controls/InvalidConfiguration.ascx",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Modules/HtmlEditorManager/Controls/InvalidConfiguration.ascx.cs"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Modules/Journal/Edit.ascx",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Modules/Journal/Edit.ascx.cs"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Modules/MemberDirectory/Settings.ascx",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Modules/MemberDirectory/Settings.ascx.cs"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Modules/RazorHost/Settings.ascx",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Modules/RazorHost/Settings.ascx.cs"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Modules/ResourceManager/EditFolderMapping.ascx",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Modules/ResourceManager/EditFolderMapping.ascx.cs"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Modules/TelerikRemoval/View.ascx",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Modules/TelerikRemoval/View.ascx.cs"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Providers/AuthenticationProviders/DotNetNuke.Authentication.Facebook/Login.ascx",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Providers/AuthenticationProviders/DotNetNuke.Authentication.Facebook/Login.ascx.cs"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Providers/FolderProviders/AzureFolderProvider/Settings.ascx",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Providers/FolderProviders/AzureFolderProvider/Settings.ascx.cs"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Providers/HtmlEditorProviders/DNNConnect.CKE/CKEditorOptions.ascx",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Providers/HtmlEditorProviders/DNNConnect.CKE/CKEditorOptions.ascx.cs"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/DesktopModules/Admin/Authentication/Authentication.ascx",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Website/DesktopModules/Admin/Authentication/Authentication.ascx.cs"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/DesktopModules/Admin/Security/MemberServices.ascx",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Website/DesktopModules/Admin/Security/MemberServices.ascx.cs"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/Install/WizardUser.ascx",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Website/Install/WizardUser.ascx.cs"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/admin/Skins/logo.ascx",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Website/admin/Skins/Logo.ascx.cs"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/admin/Sales/purchase.ascx",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Website/admin/Sales/Purchase.ascx.cs"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/admin/Security/accessdenied.ascx",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Website/admin/Security/AccessDenied.ascx.cs"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/Dnn.AdminExperience/Library/Dnn.PersonaBar.UI/admin/personaBar/UserControls/PersonaBarContainer.ascx",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/Dnn.AdminExperience/Library/Dnn.PersonaBar.UI/admin/personaBar/UserControls/PersonaBarContainer.ascx.cs"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/Install/InstallWizard.aspx",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Website/Portals/_default/Skins/_default/WebControlSkin/Default/ComboBox.Default.css"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Providers/HtmlEditorProviders/DNNConnect.CKE/Browser/Browser.aspx",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Providers/HtmlEditorProviders/DNNConnect.CKE/Browser/Browser.aspx.cs"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Providers/SmtpOAuthProviders/GoogleMailAuthProvider/Authorize.aspx",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Providers/SmtpOAuthProviders/GoogleMailAuthProvider/Authorize.aspx.cs"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/Default.aspx",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Website/Default.aspx.cs"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/ErrorPage.aspx",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Website/ErrorPage.aspx.cs"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/Install/UpgradeWizard.aspx",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Website/Install/UpgradeWizard.aspx.cs"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/KeepAlive.aspx",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Website/KeepAlive.aspx.cs"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/admin/Sales/paypalipn.aspx",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Website/admin/Sales/PayPalIPN.aspx.cs"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/Portals/_default/Skins/_default/WebControlSkin/Default/Grid.Default.css",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Website/Portals/_default/Skins/_default/WebControlSkin/Default/ComboBox.Default.css"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/asterisk/index.html",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/lib/codemirror.css"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/livescript/index.html",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/theme/solarized.css"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/pig/index.html",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/lib/codemirror.css"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/forth/index.html",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/lib/codemirror.css"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/rst/index.html",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/lib/codemirror.css"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/gfm/index.html",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/lib/codemirror.css"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/Dnn.AdminExperience/ClientSide/Dnn.React.Common/src/IconButton/style.less",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/Dnn.AdminExperience/ClientSide/Dnn.React.Common/styles/index.less"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/Dnn.AdminExperience/ClientSide/Dnn.React.Common/src/PermissionGrid/style.less",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/Dnn.AdminExperience/ClientSide/Dnn.React.Common/styles/index.less"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/Dnn.AdminExperience/ClientSide/Dnn.React.Common/src/Pager/style.less",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/Dnn.AdminExperience/ClientSide/Dnn.React.Common/styles/index.less"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/Dnn.AdminExperience/ClientSide/Pages.Web/src/components/PageDetails/PageIcons/styles.module.less",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/Dnn.AdminExperience/ClientSide/Pages.Web/src/less/globals.less"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/Dnn.AdminExperience/ClientSide/Pages.Web/src/components/PageLocalization/PageLanguage.less",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/Dnn.AdminExperience/ClientSide/Pages.Web/src/less/globals.less"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/Dnn.AdminExperience/ClientSide/SiteSettings.Web/src/components/translatePageContent/style.less",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/Dnn.AdminExperience/ClientSide/SiteSettings.Web/src/less/style.less"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Dnn.ClientSide/src/styles/default-css/10.0.0/ui/ui.scss",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Dnn.ClientSide/src/styles/default-css/10.0.0/ui/jquery-ui/jquery-ui.scss"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Dnn.ClientSide/src/styles/default-css/10.0.0/base/base.scss",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Dnn.ClientSide/src/styles/default-css/10.0.0/base/_reset.scss"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Skins/Aperture/src/scss/utilities/_backgrounds.scss",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Skins/Aperture/src/scss/variables/_colors.scss"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Skins/Aperture/src/scss/style.scss",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Skins/Aperture/src/scss/variables/_variables.scss"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Skins/Aperture/src/scss/variables/_variables.scss",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Skins/Aperture/src/scss/variables/_controls.scss"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/Install/InstallWizard.aspx",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "script:dnn/DNN Platform/Website/Resources/Shared/scripts/dnn.jquery.extensions.js"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/sass/index.html",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "script:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/addon/edit/matchbrackets.js"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/gherkin/index.html",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "script:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/lib/codemirror.js"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/clike/index.html",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "script:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/clike/clike.js"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/javascript/json-ld.html",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "script:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/addon/comment/comment.js"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/gas/index.html",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "script:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/lib/codemirror.js"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/spreadsheet/index.html",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "script:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/spreadsheet/spreadsheet.js"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/vb/index.html",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "script:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/addon/runmode/runmode.js"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/handlebars/index.html",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "script:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/xml/xml.js"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/htmlmixed/index.html",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "script:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/addon/selection/selection-pointer.js"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Admin Modules/Dnn.Modules.Console/Settings.ascx",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:dnn/DNN Platform/Website/controls/labelcontrol.ascx"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Modules/CoreMessaging/View.ascx",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:dnn/DNN Platform/Modules/CoreMessaging/Subscriptions.ascx"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Modules/Groups/Create.ascx",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:dnn/DNN Platform/Website/controls/labelcontrol.ascx"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Modules/HTML/EditHtml.ascx",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:dnn/DNN Platform/Website/controls/texteditor.ascx"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Modules/Journal/Settings.ascx",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:dnn/DNN Platform/Website/controls/labelcontrol.ascx"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Modules/MemberDirectory/Settings.ascx",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:dnn/DNN Platform/Website/controls/labelcontrol.ascx"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Modules/RazorHost/AddScript.ascx",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:dnn/DNN Platform/Website/controls/labelcontrol.ascx"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Modules/ResourceManager/Settings.ascx",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:dnn/DNN Platform/Website/controls/labelcontrol.ascx"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Providers/FolderProviders/AzureFolderProvider/Settings.ascx",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:dnn/DNN Platform/Website/controls/labelcontrol.ascx"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Providers/HtmlEditorProviders/DNNConnect.CKE/CKEditorOptions.ascx",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:dnn/DNN Platform/Website/controls/labelcontrol.ascx"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Skins/Aperture/partials/_registers.ascx",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:dnn/DNN Platform/Website/admin/Skins/privacy.ascx"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Skins/Aperture/popUpSkin.ascx",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:dnn/DNN Platform/Skins/Aperture/partials/_registers-popUpSkin.ascx"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Skins/Aperture/containers/title.ascx",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:dnn/DNN Platform/Website/admin/Containers/title.ascx"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/DesktopModules/Admin/Security/Register.ascx",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:dnn/DNN Platform/Website/controls/labelcontrol.ascx"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/DesktopModules/Admin/Authentication/Login.ascx",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:dnn/DNN Platform/Website/DesktopModules/Admin/Security/Password.ascx"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/admin/Tabs/export.ascx",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:dnn/DNN Platform/Website/controls/labelcontrol.ascx"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/admin/Security/PasswordReset.ascx",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:dnn/DNN Platform/Website/controls/labelcontrol.ascx"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/controls/address.ascx",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:dnn/DNN Platform/Website/controls/labelcontrol.ascx"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/Install/UpgradeWizard.aspx",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:dnn/DNN Platform/Website/controls/labelcontrol.ascx"
+   }
+  ]
+ },
+ "adjudicator": "an AI assistant (Claude), 2026-11-24; no human has reviewed these labels",
+ "populations": {
+  "generators": {
+   "codesmith": 787,
+   "ef6": 112
+  },
+  "linker": {
+   "dnn": 302,
+   "orchard": 527
+  },
+  "pipeline": {
+   "dbatools": 44,
+   "sqlsamples": 9
+  },
+  "web": {
+   "dnn": 1101,
+   "orchard": 16
+  }
+ },
+ "seed": 8
+}

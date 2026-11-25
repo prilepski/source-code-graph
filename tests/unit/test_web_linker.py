@@ -178,6 +178,25 @@ def test_controller_convention_with_two_candidates_is_never_picked():
     assert not edges(d) and [u["kind"] for u in d.unresolved] == ["type_ambiguous"]
 
 
+def test_a_controller_of_that_name_in_another_project_is_not_the_views_controller():
+    d = graph()
+    v = "file:r/Web/Views/Home/Index.cshtml"
+    d.edges = [e for e in d.edges if e["from"] != "dotnet:web:Acme.Web.Controllers.HomeController"]
+    d.edges.append(edge("MEMBER_OF_PROJECT", "dotnet:web:Acme.Web.Controllers.HomeController", "project:r/Lib/Lib.csproj"))
+    d.unresolved = [unres(v, "HomeController", "mvc_controller", controller="Home")]
+    st = link(d)
+    assert not edges(d) and [u["kind"] for u in d.unresolved] == ["mvc_controller_other_project"] and st["views_controller_other_project"] == 1
+
+
+def test_without_project_data_a_unique_controller_name_is_linked_at_a_lower_confidence():
+    d = graph()
+    v = "file:r/Web/Views/Home/Index.cshtml"
+    d.edges = [e for e in d.edges if e["from"] not in (v, "dotnet:web:Acme.Web.Controllers.HomeController")]
+    d.unresolved = [unres(v, "HomeController", "mvc_controller", controller="Home")]
+    link(d)
+    assert edges(d)[("IMPORTS", v, "dotnet:web:Acme.Web.Controllers.HomeController")]["confidence"] == 0.5
+
+
 def test_child_actions():
     d = graph()
     v = "file:r/Web/Views/Home/Index.cshtml"

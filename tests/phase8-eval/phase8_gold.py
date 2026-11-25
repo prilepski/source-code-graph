@@ -281,7 +281,31 @@ def recall_web(root: Path, res: dict, name: str) -> dict:
                         break
         if ext in (".aspx", ".ascx", ".master"):
             out["inherits_directives"] += len(_INHERITS.findall(text))
-    out["inherits_records"] = sum(1 for u in res["unresolved"] if u["kind"] in ("page_inherits", "page_control")) + res["stats"].get("inherits_framework", 0)
+    out["inherits_records"] = sum(1 for u in res["unresolved"] if u["kind"] == "page_inherits") + res["stats"].get("inherits_framework", 0)
+    # accounting by independent regular expressions: Razor partial literals, layouts, event handler attributes of server controls
+    from legacy_graph.adapters.textfile import decode
+    part = hand = lay = 0
+    for p, origin in sorted(res["origins"].items()):
+        ext = posixpath.splitext(p)[1].lower()
+        if origin == "vendor" or ext not in (".cshtml", ".aspx", ".ascx", ".master"):
+            continue
+        text = decode((root / p).read_bytes())
+        if ext == ".cshtml":
+            text = re.sub(r"@\*.*?\*@", "", text, flags=re.S)
+            for m in re.finditer(r"""\bHtml\s*\.\s*(?:Render)?Partial(?:Async)?\s*\(\s*@?"[^"\n]*"?""", text):
+                ls = text.rfind("\n", 0, m.start()) + 1
+                if not re.search(r"(?<![:\w\"'])//", text[ls:m.start()]) and m.group(0).count('"') >= 2:
+                    part += 1
+            lay += len(re.findall(r"""(?m)(?:^|[{;])[ \t]*Layout[ \t]*=[ \t]*"[^"\n]*\"""", text))
+        else:
+            text = re.sub(r"<%--.*?--%>", "", text, flags=re.S)
+            for m in re.finditer(r"""<(\w+:\w+)\b(?:[^>"']|"[^"]*"|'[^']*')*>""", text, re.S):          # a quote-aware tag: `Visible='<%# a > b %>'` holds a `>`
+                tag = m.group(0)
+                if re.search(r"\brunat\s*=\s*[\"']server", tag, re.I):
+                    hand += len(re.findall(r"""\bOn(?!Client)[A-Za-z]+\s*=\s*["'][A-Za-z_]\w*["']""", tag, re.I))
+    out["razor_partial_literals"] = [part, res["stats"].get("refs_partial", 0) - res["stats"].get("partials_dynamic", 0)]
+    out["razor_layout_literals"] = [lay, res["stats"].get("refs_layout", 0)]
+    out["handler_attributes"] = [hand, res["stats"].get("handlers", 0) + res["stats"].get("handlers_inline", 0)]
     out["missed_samples"] = missed
     return out
 

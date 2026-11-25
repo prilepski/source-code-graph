@@ -14,7 +14,8 @@ Rules, as everywhere in the link stage: a name with several possible targets is 
 is relabelled so that the reason shows (`type_not_found`, `handler_not_found`, `page_type_unknown`, `mvc_action_not_found`). When several types
 share a name, the page's own project (the project-build adapter's membership) and the code-behind file narrow them; if that does not leave exactly one,
 the answer stays ambiguous. Confidence: 0.95 the type is declared in the code-behind file the page names, 0.9 a unique full name, 0.85 narrowed by
-project, 0.85 a handler found on the page's type, 0.7 / 0.5 the controller convention (same project / unique elsewhere).
+project, 0.85 a handler found on the page's type, 0.7 / 0.5 the controller convention (same project / no project data and a unique name). A controller of that name in another project is
+not linked (`mvc_controller_other_project`): measured on Orchard, the one such edge was wrong.
 """
 from __future__ import annotations
 
@@ -192,11 +193,16 @@ def link(ctx: Context) -> Linked:
                 out.consumed.add(i)                                   # a view folder with no controller of that name: no edge, nothing unresolved
                 out.stats["views_without_controller"] += 1
                 continue
-            same = [c for c in cands if ix.project.get(c["id"], set()) & ix.project.get(page, set())]
+            known = ix.project.get(page, set())
+            same = [c for c in cands if ix.project.get(c["id"], set()) & known]
             if len(same) == 1:
                 pick, conf = same[0], 0.7
-            elif len(cands) == 1 and not same:
+            elif len(cands) == 1 and not known:                    # no project data for the view: the name alone, unique in the repository
                 pick, conf = cands[0], 0.5
+            elif known and not same:                               # the only controller of that name belongs to another project: a view there is not its view
+                out.relabel[i] = "mvc_controller_other_project"
+                out.stats["views_controller_other_project"] += 1
+                continue
             else:
                 out.relabel[i] = "type_ambiguous"
                 out.stats["views_controller_ambiguous"] += 1

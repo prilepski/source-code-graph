@@ -115,6 +115,7 @@ def scan_razor(em: Emitter, path: str, text: str, lines: list[str]) -> None:
         if not arg.startswith(('"', '@"')):
             b.count("refs_partial")
             b.count("refs_dynamic")
+            b.count("partials_dynamic")
             b.unres(src_id, arg or "?", "unexpanded_variable", path, line)
             continue
         name = arg.lstrip("@").strip('"')
