@@ -10,7 +10,7 @@ find it in a table. It is not marketing: if something is not on this page it is 
 - **All gold labels are AI-made.** Five gold sets exist (T-SQL, .NET, iBATIS, ASP/VB6, web/generators/pipelines). Every label was made by an AI assistant and **no human has reviewed any of them**. Each corpus was
   also used while its adapter was developed, so the accuracy figures are optimistic: held-out T-SQL corpora found four defects the tuning corpus never showed, and in Phases 5, 7 and 8 the first sample drawn found real defects
   in every adapter. Some chain evidence is synthetic (12 of 22 ASP chains). Pass thresholds were proposals.
-- **No real model has been called.** The provider layer was tested only against a fake server; the calibration set was labelled by an AI assistant ([llm.md](llm.md)). GitHub Models, which the `copilot` preset targets, was retired on 2026-07-30.
+- **No real model has been called.** The provider layer was tested only against a fake server; the calibration set was labelled by an AI assistant ([llm.md](llm.md)). GitHub Models was retired on 2026-07-30, so there is no `copilot` provider; GitHub Copilot is supported only as an MCP client of `legacy-graph mcp` (manual runs, [../designs/agent-baseline.md](../designs/agent-baseline.md)); a Copilot SDK adapter was deliberately not built.
 - **MCP tool tuning needs a model run** and has not been done: how well an agent chooses among the 17 tools is unmeasured ([mcp.md](mcp.md)).
 
 ## What the graph does not know

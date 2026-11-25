@@ -3,10 +3,9 @@ caps (`max_calls`, `max_output_tokens_total`) and the API key in the environment
 
     "llm": {
       "enabled": false,                 # true: a build loads accepted decisions (the stored verdicts and approvals) as LIKELY_* edges
-      "provider": "none",               # "none" | "mock" | "replay" | "claude" | "copilot" | "openai-compatible" | "anthropic-compatible"; "none" refuses to run
+      "provider": "none",               # "none" | "mock" | "replay" | "claude" | "openai-compatible" | "anthropic-compatible"; "none" refuses to run
       "model": "mock-adjudicator-1",    # the model label of "mock" and "replay"; a real provider's model comes from model_selection (pinned file or auto)
       "base_url": null,                 # required for the two "-compatible" providers (https, or http on loopback only); optional override for the others
-      "org": null,                      # "copilot" only: bills an organisation (path /orgs/{org}/inference)
       "api_key_env": null,              # the environment variable that holds the key (default per provider); the key is never read from a file
       "live": false,                    # a real call needs true AND both caps AND the key in the environment
       "max_calls": null, "max_output_tokens_total": null,   # the spending caps (every HTTP attempt counts as a call); required for a live run
@@ -32,19 +31,20 @@ caps (`max_calls`, `max_output_tokens_total`) and the API key in the environment
 """
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-REAL_PROVIDERS = ("claude", "copilot", "openai-compatible", "anthropic-compatible")
+REAL_PROVIDERS = ("claude", "openai-compatible", "anthropic-compatible")
 PROVIDERS = ("none", "mock", "replay", *REAL_PROVIDERS)
 SELECTION_MODES = ("auto", "pinned")
+COPILOT_REMOVED = ("'copilot' is not a provider: GitHub Models was retired on 2026-07-30, and GitHub Copilot is supported only as an MCP client "
+                   "of `legacy-graph mcp` (see designs/agent-baseline.md)")
 MAX_CONCURRENCY = 8
 COMPATIBLE = ("openai-compatible", "anthropic-compatible")
 DEFAULT_MODEL = "mock-adjudicator-1"
 _KEYS = {"enabled", "provider", "model", "cassette", "record", "threshold", "approved_confidence", "max_candidates", "fuzzy_threshold",
          "include_snippets", "snippet_context_lines", "snippet_max_chars", "include_vendor", "min_name_length", "low_specificity_names",
-         "common_name_solutions", "base_url", "org", "api_key_env", "live", "max_calls", "max_output_tokens_total", "max_output_tokens", "concurrency",
+         "common_name_solutions", "base_url", "api_key_env", "live", "max_calls", "max_output_tokens_total", "max_output_tokens", "concurrency",
          "timeout_seconds", "max_retries", "model_selection", "models_file", "threshold_model"}
 
 
@@ -67,7 +67,6 @@ class LlmCfg:
     low_specificity_names: tuple[str, ...] = field(default_factory=tuple)
     common_name_solutions: int = 3
     base_url: str | None = None
-    org: str | None = None
     api_key_env: str | None = None
     live: bool = False
     max_calls: int | None = None
@@ -129,7 +128,10 @@ def parse_llm(raw: object, errs: list[str]) -> LlmCfg:
             v = False
         flags[k] = v
     provider = raw.get("provider", "none")
-    if provider not in PROVIDERS:
+    if provider == "copilot":
+        errs.append(f"$.llm.provider: {COPILOT_REMOVED}")
+        provider = "none"
+    elif provider not in PROVIDERS:
         errs.append(f"$.llm.provider: must be one of {list(PROVIDERS)} (see docs/llm.md), got {provider!r}")
         provider = "none"
     model = raw.get("model", DEFAULT_MODEL)
@@ -154,11 +156,6 @@ def parse_llm(raw: object, errs: list[str]) -> LlmCfg:
             base_url = None
     if provider in COMPATIBLE and base_url is None and not any(e.startswith("$.llm.base_url") for e in errs):
         errs.append(f"$.llm.base_url: is required for provider '{provider}'")
-    org = _opt_str(raw, "org", errs)
-    if org is not None and provider != "copilot":
-        errs.append("$.llm.org: applies to provider 'copilot' only")
-    elif org is not None and (base_url is not None or not re.fullmatch(r"[A-Za-z0-9._-]+", org)):
-        errs.append("$.llm.org: must be a GitHub organisation name and cannot be combined with llm.base_url")
     selection = raw.get("model_selection", "auto")
     if selection not in SELECTION_MODES:
         errs.append(f"$.llm.model_selection: must be one of {list(SELECTION_MODES)}, got {selection!r}")
@@ -167,7 +164,7 @@ def parse_llm(raw: object, errs: list[str]) -> LlmCfg:
     if flags["live"] and (max_calls is None or max_total is None):
         errs.append("$.llm.live: true needs both spending caps, llm.max_calls and llm.max_output_tokens_total")
     return LlmCfg(
-        base_url=base_url, org=org, api_key_env=_opt_str(raw, "api_key_env", errs), max_calls=max_calls, max_output_tokens_total=max_total,
+        base_url=base_url, api_key_env=_opt_str(raw, "api_key_env", errs), max_calls=max_calls, max_output_tokens_total=max_total,
         max_output_tokens=_num(raw, "max_output_tokens", 16, 32000, errs, 512, True), concurrency=_num(raw, "concurrency", 1, MAX_CONCURRENCY, errs, 1, True),
         timeout_seconds=_num(raw, "timeout_seconds", 1, 600, errs, 60, True), max_retries=_num(raw, "max_retries", 0, 10, errs, 3, True),
         model_selection=selection, models_file=_opt_str(raw, "models_file", errs), threshold_model=_opt_str(raw, "threshold_model", errs),

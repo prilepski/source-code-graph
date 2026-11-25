@@ -98,9 +98,8 @@ def test_the_configuration_keys_parse_and_validate():
                           ({"concurrency": 0}, "$.llm.concurrency"), ({"live": True}, "needs both spending caps"),
                           ({"live": True, "max_calls": 5}, "needs both spending caps"), ({"max_calls": 0}, "positive integer or null"),
                           ({"max_calls": True}, "positive integer or null"), ({"api_key_env": ""}, "non-empty string or null"),
-                          ({"provider": "claude", "org": "acme"}, "applies to provider 'copilot' only"),
-                          ({"provider": "copilot", "org": "acme", "base_url": "https://h.example.internal"}, "cannot be combined with llm.base_url"),
-                          ({"provider": "copilot", "org": "a/b"}, "GitHub organisation name"), ({"provider": "some-vendor"}, "$.llm.provider"),
+                          ({"provider": "claude", "org": "acme"}, "unknown key 'org'"),
+                          ({"provider": "copilot"}, "GitHub Models was retired on 2026-07-30"), ({"provider": "some-vendor"}, "$.llm.provider"),
                           ({"timeout_seconds": 0}, "$.llm.timeout_seconds"), ({"max_retries": 11}, "$.llm.max_retries"),
                           ({"models_file": 5}, "non-empty string or null")]:
         errs = []
@@ -108,7 +107,7 @@ def test_the_configuration_keys_parse_and_validate():
         assert any(fragment in e for e in errs), (raw, errs)
     assert LlmCfg().model_selection == "auto" and LlmCfg().concurrency == 1 and LlmCfg().max_retries == 3
     errs = []
-    parse_llm({"provider": "copilot", "org": "acme-corp", "api_key_env": "MY_TOKEN"}, errs)
+    parse_llm({"provider": "claude", "api_key_env": "MY_TOKEN"}, errs)
     assert errs == []
 
 

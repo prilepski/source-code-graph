@@ -65,9 +65,9 @@ def test_the_shipped_example_is_valid_in_shape_but_refused_until_the_owner_repla
     path = ROOT / "docs" / "examples" / "llm-models.json"
     with pytest.raises(modelsel.ModelSelectionError) as e:
         modelsel.load_models_file(path)
-    assert "is a placeholder" in str(e.value) and "$.providers.claude.selector" in str(e.value) and "$.providers.copilot.tasks.adjudicate" in str(e.value)
+    assert "is a placeholder" in str(e.value) and "$.providers.claude.selector" in str(e.value) and "$.providers.anthropic-compatible.tasks.adjudicate" in str(e.value)
     mf = modelsel.load_models_file(path, allow_placeholders=True)
-    assert {"claude", "copilot", "openai-compatible"} <= set(mf.providers) and mf.providers["claude"].selector.startswith(modelsel.PLACEHOLDER_PREFIX)
+    assert {"claude", "openai-compatible", "anthropic-compatible"} == set(mf.providers) and mf.providers["claude"].selector.startswith(modelsel.PLACEHOLDER_PREFIX)
     assert set(mf.providers["claude"].tasks) == {"adjudicate"}
 
 
@@ -90,6 +90,16 @@ def test_the_loader_refuses_unknown_keys_and_empty_ids(tmp_path, doc, fragment):
     with pytest.raises(modelsel.ModelSelectionError) as e:
         modelsel.load_models_file(p)
     assert fragment in str(e.value)
+
+
+def test_a_models_file_naming_copilot_is_refused_with_the_reason(tmp_path):
+    p = tmp_path / "m.json"
+    p.write_text(json.dumps({"version": 1, "providers": {"copilot": {"selector": "a/b", "tasks": {"adjudicate": "a/c"}}}}), encoding="utf-8")
+    with pytest.raises(modelsel.ModelSelectionError) as e:
+        modelsel.load_models_file(p)
+    msg = str(e.value)
+    assert "$.providers.copilot: 'copilot' is not a provider" in msg and "GitHub Models was retired on 2026-07-30" in msg
+    assert "supported only as an MCP client of `legacy-graph mcp`" in msg and "designs/agent-baseline.md" in msg
 
 
 def test_a_missing_or_malformed_models_file(tmp_path):

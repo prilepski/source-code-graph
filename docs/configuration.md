@@ -95,11 +95,10 @@ Off by default and not needed to build. All keys are optional; the section and i
 | Key | Default | Meaning |
 |---|---|---|
 | `llm.enabled` | `false` | `true`: a build replays stored verdicts and reviewer decisions as `LIKELY_*` edges. It never calls a model. |
-| `llm.provider` | `none` | `none` (refuses to run), `mock`, `replay`, or a real provider: `claude` (Anthropic Messages API), `copilot` (GitHub Models, see the retirement note in [llm.md](llm.md#providers)), `openai-compatible` (any endpoint with an OpenAI-style chat completions route, reached by `base_url`), `anthropic-compatible` (the same for the Messages route). |
+| `llm.provider` | `none` | `none` (refuses to run), `mock`, `replay`, or a real provider: `claude` (Anthropic Messages API), `openai-compatible` (any endpoint with an OpenAI-style chat completions route, reached by `base_url`), `anthropic-compatible` (the same for the Messages route). There is no `copilot` provider: GitHub Models was retired on 2026-07-30 ([llm.md](llm.md#providers)). |
 | `llm.model` | `mock-adjudicator-1` | The model label of `mock` and `replay`. A real provider's model is not set here: it comes from `llm.model_selection`. |
-| `llm.base_url` | none | Required for `openai-compatible` and `anthropic-compatible`; optional for `claude` and `copilot`. `https://`, or `http://` only for `localhost` or a loopback address. No credentials, query or fragment in it. |
-| `llm.org` | none | `copilot` only: bill an organisation (path `/orgs/NAME/inference`); cannot be combined with `base_url`. |
-| `llm.api_key_env` | none | The environment variable that holds the key. Default per provider: `ANTHROPIC_API_KEY` (`claude`), `GITHUB_TOKEN` (`copilot`), `LLM_API_KEY` (the two compatible ones). The key is read from the environment only and written nowhere. |
+| `llm.base_url` | none | Required for `openai-compatible` and `anthropic-compatible`; optional for `claude`. `https://`, or `http://` only for `localhost` or a loopback address. No credentials, query or fragment in it. |
+| `llm.api_key_env` | none | The environment variable that holds the key. Default per provider: `ANTHROPIC_API_KEY` (`claude`), `LLM_API_KEY` (the two compatible ones). The key is read from the environment only and written nowhere. |
 | `llm.live` | `false` | Must be `true` for a real call. Needs both caps below, or the configuration is refused. |
 | `llm.max_calls` | `none` | Hard cap on HTTP calls of a run, retries and model-choice calls included. Required with `live`. |
 | `llm.max_output_tokens_total` | `none` | Hard cap on output tokens of a run. Each call reserves `max_output_tokens` before it is sent, so the cap is never exceeded. Required with `live`. |
@@ -128,4 +127,4 @@ Off by default and not needed to build. All keys are optional; the section and i
 
 Each message below is printed with its JSON path (`$.output.dir: ...`) by `validate-config` and `build`; the fixes are in [troubleshooting.md](troubleshooting.md#configuration-errors-exit-code-2).
 A repository inside the output directory, a repository path that is not a directory, a duplicate name, an unknown adapter, an unknown placeholder, a `builtin` given together
-with a `command`, an `llm.provider` that is not one of the seven listed above, `llm.live` without both spending caps, a plain `http://` `llm.base_url` that is not loopback.
+with a `command`, an `llm.provider` that is not one of the six listed above (`copilot` included), `llm.live` without both spending caps, a plain `http://` `llm.base_url` that is not loopback.

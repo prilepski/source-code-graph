@@ -1,7 +1,6 @@
 """Providers (Phase 9b): one `Adjudicator` implementation over two wire protocols, with presets.
 
     claude                 anthropic wire   https://api.anthropic.com                      key ANTHROPIC_API_KEY
-    copilot                openai wire      https://models.github.ai/inference             key GITHUB_TOKEN   (GitHub Models; see RETIRED_NOTE)
     openai-compatible      openai wire      llm.base_url (required)                        key LLM_API_KEY
     anthropic-compatible   anthropic wire   llm.base_url (required)                        key LLM_API_KEY
 
@@ -30,13 +29,10 @@ from .settings import COMPATIBLE, LlmCfg, llm_dir
 from .transport import Response, Transport, TransportError
 
 ANTHROPIC_VERSION = "2023-06-01"
-GITHUB_API_VERSION = "2022-11-28"
 MAX_RETRY_AFTER_SECONDS = 120
 BACKOFF_BASE_SECONDS, BACKOFF_CAP_SECONDS = 1.0, 30.0
 BREAKER_AFTER = 5                   # consecutive failed requests (server errors, timeouts) before the run stops
 MAX_CATALOG_ENTRIES, MAX_CATALOG_PAGES = 500, 10
-RETIRED_NOTE = ("GitHub's documentation states that GitHub Models, including its inference API and model catalog, was fully retired on 2026-07-30; "
-                "the default host no longer serves requests. Use llm.base_url to point provider 'copilot' at a compatible gateway, or another provider")
 
 
 @dataclass(frozen=True)
@@ -45,16 +41,10 @@ class Preset:
     wire: str                                   # "anthropic" | "openai"
     base_url: str | None                        # None: llm.base_url is required
     key_env: str
-    headers: tuple[tuple[str, str], ...] = ()
-    catalog_url: str | None = None              # a catalog outside base_url (GitHub Models)
-    note: str = ""
 
 
 PRESETS: dict[str, Preset] = {p.name: p for p in (
     Preset("claude", "anthropic", "https://api.anthropic.com", "ANTHROPIC_API_KEY"),
-    Preset("copilot", "openai", "https://models.github.ai/inference", "GITHUB_TOKEN",
-           headers=(("Accept", "application/vnd.github+json"), ("X-GitHub-Api-Version", GITHUB_API_VERSION)),
-           catalog_url="https://models.github.ai/catalog/models", note=RETIRED_NOTE),
     Preset("openai-compatible", "openai", None, "LLM_API_KEY"),
     Preset("anthropic-compatible", "anthropic", None, "LLM_API_KEY"),
 )}
@@ -223,8 +213,6 @@ class Session:
     def base(self) -> str:
         if self.cfg.base_url:
             return self.cfg.base_url
-        if self.cfg.provider == "copilot" and self.cfg.org:
-            return f"https://models.github.ai/orgs/{self.cfg.org}/inference"
         return self.preset.base_url or ""
 
     def chat_url(self) -> str:
@@ -236,7 +224,6 @@ class Session:
             h.update({"x-api-key": self._key, "anthropic-version": ANTHROPIC_VERSION})
         else:
             h["Authorization"] = f"Bearer {self._key}"
-        h.update(dict(self.preset.headers))
         return h
 
     def scrub(self, text: str) -> str:
@@ -244,8 +231,6 @@ class Session:
 
     def _fail(self, message: str, fatal: bool = False, status: int | None = None) -> None:
         message = self.scrub(message)
-        if self.preset.note and fatal:
-            message += f" ({self.preset.note})"
         err = (FatalProviderError if fatal else AdjudicatorError)(message)
         err.status = status
         raise err
@@ -365,10 +350,6 @@ class Session:
         try:
             if self.wire == "anthropic":
                 entries = self._list_anthropic()
-            elif self.preset.catalog_url and not self.cfg.base_url:
-                entries = self._get_list(self.preset.catalog_url)
-            elif self.preset.catalog_url:
-                return None                                   # a custom base_url for 'copilot': the catalog route is not known to be served there
             else:
                 entries = self._get_list(self.base() + "/models")
         except (FatalProviderError, BudgetExhausted):

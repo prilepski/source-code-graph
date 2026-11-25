@@ -291,7 +291,7 @@ class ProviderStub(Adjudicator):
 
 def get_adjudicator(provider: str, model: str, cassette: Path | None = None, record_to: Path | None = None, *, cfg=None, out_dir: Path | None = None,
                     session=None) -> Adjudicator:
-    """The entry point. `mock` and `replay` need nothing else. A real provider (claude, copilot, openai-compatible, anthropic-compatible) needs `cfg`
+    """The entry point. `mock` and `replay` need nothing else. A real provider (claude, openai-compatible, anthropic-compatible) needs `cfg`
     (an LlmCfg) and `out_dir`, and passes the live gate first (LiveGateError before anything connects); `session` is the already opened one when the
     caller has made the model choice with it (providers.open_session). `model` is the model id the run will use (pipeline.adjudicator_for resolves it)."""
     if provider == "mock":
@@ -300,7 +300,7 @@ def get_adjudicator(provider: str, model: str, cassette: Path | None = None, rec
         if cassette is None:
             raise AdjudicatorError("provider 'replay' needs llm.cassette")
         return ReplayAdjudicator(cassette, model)
-    elif provider in ("claude", "copilot", "openai-compatible", "anthropic-compatible"):
+    elif provider in ("claude", "openai-compatible", "anthropic-compatible"):
         from . import providers
         if cfg is None or out_dir is None:
             raise AdjudicatorError(f"provider '{provider}' needs the llm configuration and the output directory")

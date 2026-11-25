@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import socket
 import ssl
+from pathlib import Path
 
 import pytest
 
@@ -22,7 +23,7 @@ from legacy_graph.llmlink.transport import Transport, TransportError
 from test_llmlink_core import T1, T2, cand, item, make_ref
 
 KEY = "sk-planted-8c1f0e-must-never-leak"
-ENV = {"LLM_API_KEY": KEY, "ANTHROPIC_API_KEY": KEY, "GITHUB_TOKEN": KEY}
+ENV = {"LLM_API_KEY": KEY, "ANTHROPIC_API_KEY": KEY}
 WIRES = [("anthropic-compatible", "anthropic"), ("openai-compatible", "openai")]
 
 
@@ -381,7 +382,7 @@ def test_the_gate_opens_only_with_all_three(tmp_path):
         assert s.budget.max_calls == 10 and srv.connections == 0                  # opening a session does not connect either
 
 
-@pytest.mark.parametrize("provider,expect", [("claude", "ANTHROPIC_API_KEY"), ("copilot", "GITHUB_TOKEN"), ("openai-compatible", "LLM_API_KEY"),
+@pytest.mark.parametrize("provider,expect", [("claude", "ANTHROPIC_API_KEY"), ("openai-compatible", "LLM_API_KEY"),
                                               ("anthropic-compatible", "LLM_API_KEY")])
 def test_default_key_variables(provider, expect):
     assert providers.key_env_name(LlmCfg(provider=provider)) == expect
@@ -496,26 +497,20 @@ def test_presets_addresses_and_headers_without_any_connection():
     claude = sess(provider="claude")
     assert claude.chat_url() == "https://api.anthropic.com/v1/messages" and claude.wire == "anthropic"
     assert claude.headers()["x-api-key"] == KEY and claude.headers()["anthropic-version"] == "2023-06-01"
-    gh = sess(provider="copilot")
-    assert gh.chat_url() == "https://models.github.ai/inference/chat/completions" and gh.wire == "openai"
-    assert gh.headers()["Authorization"] == f"Bearer {KEY}" and gh.headers()["X-GitHub-Api-Version"] == providers.GITHUB_API_VERSION
-    assert gh.headers()["Accept"] == "application/vnd.github+json"
-    org = sess(provider="copilot", org="acme")
-    assert org.chat_url() == "https://models.github.ai/orgs/acme/inference/chat/completions"
     oc = sess(provider="openai-compatible", base_url="https://llm.example.internal/v1")
-    assert oc.chat_url() == "https://llm.example.internal/v1/chat/completions" and "X-GitHub-Api-Version" not in oc.headers()
+    assert oc.chat_url() == "https://llm.example.internal/v1/chat/completions" and oc.wire == "openai"
+    assert oc.headers() == {"Content-Type": "application/json", "Authorization": f"Bearer {KEY}"}          # nothing provider-specific is added
     ac = sess(provider="anthropic-compatible", base_url="https://llm.example.internal")
     assert ac.chat_url() == "https://llm.example.internal/v1/messages" and ac.wire == "anthropic"
 
 
-def test_copilot_errors_carry_the_retirement_note(tmp_path):
-    with FakeLlm("openai") as srv:
-        srv.chat_replies.append(Reply(404, {"error": {"message": "gone"}}))
-        rig = Rig(srv, "copilot", tmp_path)
-        with pytest.raises(adj.FatalProviderError) as e:
-            rig.run(items(1))
-        assert "retired on 2026-07-30" in str(e.value)
-        assert srv.chats()[0].headers["x-github-api-version"] == providers.GITHUB_API_VERSION
+def test_there_is_no_copilot_provider_and_no_github_specific_code():
+    assert "copilot" not in providers.PRESETS and set(providers.PRESETS) == {"claude", "openai-compatible", "anthropic-compatible"}
+    source = Path(providers.__file__).read_text(encoding="utf-8").lower()
+    assert "github" not in source and "x-github" not in source
+    errs: list[str] = []
+    parse_llm({"provider": "copilot"}, errs)
+    assert len(errs) == 1 and "GitHub Models was retired on 2026-07-30" in errs[0] and "MCP client" in errs[0]
 
 
 # ------------------------------------------------------------------------------------------------------------------ the model listing

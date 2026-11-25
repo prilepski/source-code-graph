@@ -1,7 +1,6 @@
 """A fake model API on 127.0.0.1 (port 0), for the provider tests: the only server any test of the LLM layer talks to. No real network is involved.
 
-It speaks the two wire protocols the providers use (anthropic: POST /v1/messages, GET /v1/models; openai: POST /chat/completions, GET /models; and the
-GitHub-style catalog GET /catalog/models), records every request (method, path, headers, body) and every connection, and misbehaves on demand
+It speaks the two wire protocols the providers use (anthropic: POST /v1/messages, GET /v1/models; openai: POST /chat/completions, GET /models), records every request (method, path, headers, body) and every connection, and misbehaves on demand
 (`Reply`: any status, headers, a body cut short, a delay).
 
     with FakeLlm("anthropic") as srv:
@@ -124,7 +123,7 @@ class FakeLlm:
     def respond(self, seen: Seen) -> Reply:
         path = seen.path.split("?")[0]
         if seen.method == "GET":
-            if path in ("/v1/models", "/models", "/catalog/models"):
+            if path in ("/v1/models", "/models"):
                 return self.models_reply or Reply(404, {"error": {"message": "no such route"}})
             return Reply(404, {"error": {"message": "no such route"}})
         if path not in ("/v1/messages", "/chat/completions"):

@@ -23,7 +23,7 @@ from pathlib import Path
 from .adjudicate import AdjudicatorError, BudgetExhausted, FatalProviderError, RequestNotAllowed, build_request
 from .model import atomic_write_bytes, canonical, sha
 from .providers import Session, catalog_hash
-from .settings import REAL_PROVIDERS, LlmCfg, llm_dir
+from .settings import COPILOT_REMOVED, REAL_PROVIDERS, LlmCfg, llm_dir
 
 TASKS = ("adjudicate",)                                   # room for more: add the name here and a prompt that needs a model
 SELECTION_PROMPT_VERSION = "model-select-1"
@@ -100,6 +100,9 @@ def load_models_file(path: Path, allow_placeholders: bool = False) -> ModelsFile
         praw = {}
     for name, body in sorted(praw.items()):
         where = f"$.providers.{name}"
+        if name == "copilot":
+            errs.append(f"{where}: {COPILOT_REMOVED}")
+            continue
         if name not in REAL_PROVIDERS:
             errs.append(f"{where}: unknown provider (allowed: {list(REAL_PROVIDERS)})")
             continue

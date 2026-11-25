@@ -46,15 +46,14 @@ The keys and their rules are in [configuration.md](configuration.md).
 | `.repos: unknown repository '...'` | The adapter's `repos` names a repository that is not in `repositories`. |
 | `$.classification.rules[...]: needs 'origin' (one of ...) and 'path_glob' (string)` | A rule needs both. |
 | `$.classification.ignore_globs: must be a list of strings` | A list of glob strings. |
-| `$.llm.provider: must be one of ...` | Use `none`, `mock`, `replay`, `claude`, `copilot`, `openai-compatible` or `anthropic-compatible` (the message continues `(see docs/llm.md), got ...`). |
+| `$.llm.provider: must be one of ...` | Use `none`, `mock`, `replay`, `claude`, `openai-compatible` or `anthropic-compatible` (the message continues `(see docs/llm.md), got ...`). |
 | `$.llm.model: must be a non-empty string (the pinned model name)` | Give a name, or leave `llm.model` out. |
 | `$.llm.base_url: ...` | The address is refused. The reasons it prints: `must be a URL without spaces`; `must be an https:// URL with a host name`; `must not contain a user name or password (the key comes from the environment)`; `must not contain a query or fragment`; `plain http is refused for any host except localhost or a loopback address; use https`. Only `https://` is accepted, except for `localhost` and loopback addresses (a local test server). |
 | `$.llm.base_url: is required for provider '...'` | `openai-compatible` and `anthropic-compatible` need `llm.base_url`. |
-| `$.llm.org: applies to provider 'copilot' only` | `llm.org` is for `copilot`. |
-| `$.llm.org: must be a GitHub organisation name and cannot be combined with llm.base_url` | Use `org` with the default host, or `base_url` without `org`. |
+| `'copilot' is not a provider: GitHub Models was retired on 2026-07-30, and GitHub Copilot is supported only as an MCP client of legacy-graph mcp (see designs/agent-baseline.md)` | Printed after `$.llm.provider: ` when the configuration names `copilot`, and after `$.providers.copilot: ` when a models file does. Remove it. GitHub Models no longer exists; Copilot is run by hand as an MCP client ([../designs/agent-baseline.md](../designs/agent-baseline.md)); no SDK adapter was built. |
 | `$.llm.model_selection: must be one of ..., got ...` | `auto` or `pinned`. |
 | `$.llm.live: true needs both spending caps, llm.max_calls and llm.max_output_tokens_total` | A live run needs both caps; set them or set `live` to `false`. |
-| `...: must be a non-empty string or null` | `llm.base_url`, `llm.org`, `llm.api_key_env`, `llm.models_file` or `llm.threshold_model` holds something else: give a string or `null`. |
+| `...: must be a non-empty string or null` | `llm.base_url`, `llm.api_key_env`, `llm.models_file` or `llm.threshold_model` holds something else: give a string or `null`. |
 | `...: must be a positive integer or null` | `llm.max_calls` and `llm.max_output_tokens_total`: a positive whole number, or `null` for none (a live run needs both). |
 | `$.llm.cassette: must be a path string` | A path, or leave it out. |
 | `$.llm.low_specificity_names: must be a list of strings` | A list of names. |
@@ -183,7 +182,7 @@ A real call needs `llm.live: true`, both spending caps and the key in the enviro
 | `unknown task '...' (allowed: ...)` | Only the listed tasks exist. |
 | `a model choice needs an open provider session` | A programming error when calling `resolve_model` from your own code. |
 | `... is not valid JSON (...); delete it and run legacy-graph llm choose-model --refresh` | The recorded choice is damaged; delete it and choose again. |
-| `llm choose-model needs a real provider (llm.provider is '...')` | `choose-model` is for `claude`, `copilot`, `openai-compatible` and `anthropic-compatible`. |
+| `llm choose-model needs a real provider (llm.provider is '...')` | `choose-model` is for `claude`, `openai-compatible` and `anthropic-compatible`. |
 
 A calibration belongs to one model:
 

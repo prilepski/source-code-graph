@@ -35,19 +35,15 @@ code fence) is an **error record**, never repaired by guessing.
 | `llm.provider` | Wire protocol | Address | Key variable (default) |
 |---|---|---|---|
 | `claude` | Anthropic Messages API: `POST {base_url}/v1/messages`, headers `x-api-key` and `anthropic-version` | `https://api.anthropic.com` | `ANTHROPIC_API_KEY` |
-| `copilot` | OpenAI-style chat completions: `POST {base_url}/chat/completions`, `Authorization: Bearer`, plus `Accept: application/vnd.github+json` and `X-GitHub-Api-Version` | `https://models.github.ai/inference` (with `llm.org`: `https://models.github.ai/orgs/NAME/inference`) | `GITHUB_TOKEN` |
 | `openai-compatible` | OpenAI-style chat completions, `Authorization: Bearer` | `llm.base_url` (required) | `LLM_API_KEY` |
 | `anthropic-compatible` | Anthropic Messages, `x-api-key` | `llm.base_url` (required) | `LLM_API_KEY` |
 
 `openai-compatible` and `anthropic-compatible` test that the layer is generic: any HTTP endpoint that speaks one of the two protocols is reached by its `llm.base_url`, for example
-`https://llm.example.internal/v1`. `llm.api_key_env` names another environment variable.
+`https://llm.example.internal/v1`. No vendor is named for the generic endpoint, in code, tests, configuration examples or documentation. `llm.api_key_env` names another environment variable.
 
-**GitHub Models has been retired.** GitHub's documentation states that as of 2026-07-30 GitHub Models, including its inference API and model catalog, "are no longer available to any customer".
-The `copilot` preset is kept because the wire protocol is a plain chat-completions one and the code is tested against a fake server, but the default host no longer serves requests: every
-`copilot` error message says so. Use `llm.base_url` to point it at an OpenAI-compatible gateway you control, or use another provider. The GitHub Copilot SDK is a different, agent-style
-product and is out of scope here (it is the route for agent use; see [../designs/llm-linker.md](../designs/llm-linker.md#github-models-what-was-verified-and-what-was-not)).
+**There is no `copilot` provider.** GitHub's documentation states that as of 2026-07-30 GitHub Models, including its inference API and model catalog, "are no longer available to any customer", so a preset for it could not work; configuring `copilot` is refused with that explanation. GitHub Copilot is supported only by running Copilot (VS Code or the CLI) as an MCP client of `legacy-graph mcp` (manual runs: see [../designs/agent-baseline.md](../designs/agent-baseline.md#running-the-same-tasks-against-claude-code-github-copilot-and-another-mcp-client)). A Copilot SDK adapter was considered and deliberately **not** built (owner decision 2026-11-25): the SDK is an agent runtime billed per premium request and needs a subscription; revisit only if scripted Copilot runs are needed. Details: [../designs/llm-linker.md](../designs/llm-linker.md#github-models-and-copilot-why-there-is-no-copilot-provider).
 
-The model sent to the provider is a model **id** (for GitHub Models it carried a publisher prefix such as `openai/gpt-4.1`). Temperature 0 is sent; a model that refuses it (HTTP 400 naming
+The model sent to the provider is a model **id**, exactly as the provider names it. Temperature 0 is sent; a model that refuses it (HTTP 400 naming
 `temperature`) is called without it from then on, and `calls.jsonl` records whether it was sent.
 
 ## The live gate
@@ -101,7 +97,7 @@ task now; the format has room for more.
 
 **`auto`** (the default). A model chooses the model, once:
 
-1. The provider's models are listed (Anthropic `GET /v1/models`, OpenAI-compatible `GET /models`, the GitHub Models catalog `GET /catalog/models`). Each listing is optional: when it is unavailable
+1. The provider's models are listed (Anthropic `GET /v1/models` and `GET {base_url}/models` for the OpenAI-compatible provider). Each listing is optional: when it is unavailable
    the ids of the pinned file are the catalog, and the choice record says so.
 2. The provider's `selector` model (from the models file; an auto run with no selector is a configuration error, never a guess) gets a task descriptor (the task, the number of requests, the p95
    request size in characters, the output size, the need for strict JSON) and the catalog entries (id and the metadata the API gave: context window, output limit, modality, tier; nothing is invented)
