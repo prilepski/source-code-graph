@@ -19,6 +19,7 @@ Design and plan: [designs/legacy-code-graph-design-and-plan.md](designs/legacy-c
 - Phase 6 (MCP v1): built on `dev/phase-6`. `legacy-graph mcp` serves a built graph to MCP clients over stdio through
   a shared query library (`legacy_graph.query`): 17 read-only tools, trust filters, cited evidence on every edge. Agent baseline: 32 questions, all answered
   with cited evidence ([designs/agent-baseline.md](designs/agent-baseline.md)); the iBATIS data in that baseline comes from the Phase 5 `xml` adapter and link stage.
+- Phase 8 (web markup, generators, pipelines): built on branch `dev/phase-8`. The built-in `web` adapter reads Web Forms pages and controls, Razor views, HTML, style sheets and HTML components (page to code-behind, master page, user controls, partial views, scripts, style sheets), the `web` linker ties pages and views to their .NET types, handlers and controllers, the `generators` adapter reads T4 and CodeSmith templates and what they generate, and the `pipeline` adapter reads PowerShell, batch and CI YAML for build and deployment dependencies. Vendor noise is controlled in the classifier. Accuracy: [designs/web-generators-pipelines-accuracy.md](designs/web-generators-pipelines-accuracy.md).
 
 ## Install
 
@@ -97,6 +98,12 @@ written to, telemetry and every other network feature of codegraph are switched 
 memory at about 5,000 files (codegraph's own).
 
 `{"builtin": "vb6-asp"}` reads classic ASP (`.asp`, `.asa`, `.inc` and every file a page includes), VBScript (`.vbs`) and VB6 (`.vbp` projects with their `.cls` and `.bas`). It is lexical (nothing is evaluated or executed) and should come after `project-build` (for `MEMBER_OF_PROJECT`) and `tsql` (so the SQL names it finds in strings can be linked). What it cannot settle is listed in `unresolved`: a `CreateObject` with a non-literal argument (`late_bound_createobject`), an include built at run time, an ambiguous `virtual` include or ProgID, a name two scopes define differently. SQL names that the repository does not define stay `sql_object_not_found`.
+`{"builtin": "web"}`, `{"builtin": "generators"}` and `{"builtin": "pipeline"}` (Phase 8) read `.aspx`, `.ascx`, `.master`, `.cshtml`, `.htm`, `.html`, `.xhtml`, `.htc`, `.css`, `.less`, `.scss`;
+`.tt`, `.ttinclude`, `.cst` and the generator metadata of project files (`LastGenOutput`, `DependentUpon`, CodeSmith `.csp`); `.ps1`, `.psm1`, `.bat`, `.cmd`, `.yml`, `.yaml`. List `project-build` first:
+`web` and `generators` use its file membership (the application root of `~/x` is the project directory) and `pipeline` its Solution and Project nodes. The web linker needs the `.NET`
+types, so `codegraph` should come before the link stage (it always does). Nothing is evaluated or executed: expressions and variable-built paths are listed in `unresolved`
+(`unexpanded_variable`), external URLs are counted by host, templates are not run, YAML is read with a safe loader, and no command line, variable value or secret is stored.
+Vendor files (as the classifier decides) are not read; a first-party page that references a vendor script keeps its edge, and the target node is marked `vendor`.
 
 An adapter is any executable that writes `nodes.jsonl` and `edges.jsonl` (and optionally `errors.jsonl`, `unresolved.jsonl`) into the
 `{out_dir}` it is given; the record format is in section 5 of the design doc. A non-zero exit code fails the build.

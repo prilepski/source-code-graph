@@ -28,14 +28,14 @@ rels:
   INHERITS:             {from: [DotnetType, JsClass, Vb6Class], to: [DotnetType, JsClass, Vb6Class]}
   IMPLEMENTS:           {from: [DotnetType, Vb6Class], to: [DotnetType, Vb6Class]}
   IMPORTS:              {from: [File, DotnetType, ScriptFile, Project, AspPage, AspInclude], to: [File, DotnetType, Assembly, ScriptFile, XmlSchema]}
-  INCLUDES:             {from: [AspPage, AspInclude, File, ScriptFile], to: [AspPage, AspInclude, File, ScriptFile]}
+  INCLUDES:             {from: [AspPage, AspInclude, File, ScriptFile, Template], to: [AspPage, AspInclude, File, ScriptFile, Template]}
   INSTANTIATES:         {from: [code_unit], to: [ComComponent, DotnetType, JsClass, Vb6Class, VbsClass]}
   USES_TYPE:            {from: [DotnetType, DotnetMethod, JsFunction, JsClass, IbatisStatement], to: [DotnetType, JsClass]}
   # Data
   READS:                {from: [code_unit, View], to: [data_object]}
   WRITES:               {from: [code_unit], to: [data_object]}
   EXECUTES:             {from: [code_unit, View], to: [sql_routine]}
-  DEPENDS_ON:           {from: [sql_object, Project, Database, Service], to: ["*"]}
+  DEPENDS_ON:           {from: [sql_object, Project, Database, Service, Pipeline, ScriptFile], to: ["*"]}
   FOREIGN_KEY_TO:       {from: [Table, Column], to: [Table, Column]}
   # Mapping
   MAPS_TO:              {from: [IbatisStatement], to: [sql_object]}

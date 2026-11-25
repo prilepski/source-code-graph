@@ -583,8 +583,8 @@
     "rel": "CALLS",
     "to": "js:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/slim/slim.js:html",
     "stratum": "E js calls by name",
-    "label": "TP",
-    "note": ""
+    "label": "SKIP",
+    "note": "CodeMirror add-on: Phase 8's banner rule (`// CodeMirror, copyright ...`) now classifies it as vendor, so the edge is gone on purpose"
    },
    {
     "from": "js:dnn/Dnn.AdminExperience/Dnn.PersonaBar.Extensions/admin/personaBar/Dnn.SqlConsole/scripts/jspdf.js:d#L11469",

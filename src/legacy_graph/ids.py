@@ -187,6 +187,16 @@ def xslt_id(repo: str, path: str) -> str:
     return f"xslt:{_check_repo(repo)}/{norm_path(path)}"
 
 
+def template_id(repo: str, path: str) -> str:
+    """A code-generation template (CodeSmith, T4): `template:<repo>/<path>`."""
+    return f"template:{_check_repo(repo)}/{norm_path(path)}"
+
+
+def pipeline_id(repo: str, path: str) -> str:
+    """A CI/CD pipeline definition (GitHub Actions, Azure Pipelines, ...): `pipeline:<repo>/<path>`."""
+    return f"pipeline:{_check_repo(repo)}/{norm_path(path)}"
+
+
 def config_id(repo: str, path: str, key: str) -> str:
     """A setting of a configuration file: `config:<repo>/<path>#<section>/<key>`."""
     if not key:

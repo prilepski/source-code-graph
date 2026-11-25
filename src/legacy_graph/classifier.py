@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import fnmatch
 import os
+import posixpath
 from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -49,6 +50,10 @@ class Classifier:
         self.r = rules or default_rules()
         self._vendor_dirs = {d.lower() for d in self.r["vendor"]["dir_names"]}
         self._vendor_globs = [g.lower() for g in self.r["vendor"]["name_globs"]]
+        self._vendor_dir_globs = [g.lower() for g in self.r["vendor"].get("dir_globs", [])]
+        self._vendor_markers = [m.lower() for m in self.r["vendor"].get("header_markers", [])]
+        self._vendor_hdr_ext = {e.lower() for e in self.r["vendor"].get("header_extensions", [])}
+        self._vendor_hdr_bytes = int(self.r["vendor"].get("header_bytes", 1024))
         self._gen_globs = [g.lower() for g in self.r["generated"]["name_globs"]]
         self._markers = [m.lower() for m in self.r["generated"]["header_markers"]]
         self._hdr_ext = {e.lower() for e in self.r["generated"]["header_extensions"]}
@@ -70,9 +75,28 @@ class Classifier:
         d = next((x for x in dirs if x in self._vendor_dirs), None)
         if d:
             return "vendor", f"directory '{d}'"
+        for d in dirs:
+            g = self._match(d, self._vendor_dir_globs)
+            if g:
+                return "vendor", f"directory '{d}' matches {g}"
         g = self._match(name, self._vendor_globs)
         if g:
             return "vendor", f"file name matches {g}"
+        if head and os.path.splitext(name)[1] in self._vendor_hdr_ext:
+            top = head[: self._vendor_hdr_bytes].decode("utf-8", "ignore").lstrip("\ufeff \t\r\n").lower()
+            banner = ""
+            if top.startswith("/*"):                                           # the banner is the comment that opens the file, not a mention further down
+                banner = top[: top.find("*/") + 2] if "*/" in top else top
+            elif top.startswith("//") and not top.startswith("///"):          # `// CodeMirror, copyright (c) by Marijn Haverbeke`: the run of `//` lines at the top
+                run = []
+                for ln in top.split("\n")[:8]:
+                    if not ln.lstrip().startswith("//") or ln.lstrip().startswith("///"):
+                        break
+                    run.append(ln)
+                banner = "\n".join(run)
+            m = next((m for m in self._vendor_markers if m in banner), None) if banner else None
+            if m:
+                return "vendor", f"header names the library '{m.strip()}'"
         g = self._match(name, self._gen_globs)
         if g:
             return "generated", f"file name matches {g}"
@@ -157,7 +181,24 @@ def classify_repo(repo: RepoCfg, cfg: ClassifyCfg | None = None, exclude: list[P
             continue
         origin, reason = clf.classify(rel, head)
         files.append(FileInfo(repo.name, rel, size, digest, origin, reason))
+    files = _demo_pages_of_vendor_scripts(files)
     return ClassificationResult(files, binary, bad, cache.hits - h0, cache.misses - m0)
+
+
+def _demo_pages_of_vendor_scripts(files: list[FileInfo]) -> list[FileInfo]:
+    """An `.html` page in a directory whose scripts are all vendor (and there is at least one) is the documentation or demo page of a vendored library
+    (CodeMirror's `mode/<language>/index.html`): vendor too. Measured on Dnn.Platform: those pages were 66% of the web edges that survived the file rules."""
+    scripts: dict[str, list[bool]] = {}
+    for f in files:
+        if f.ext == ".js":
+            scripts.setdefault(posixpath.dirname(f.path), []).append(f.origin == "vendor")
+    out = []
+    for f in files:
+        d = posixpath.dirname(f.path)
+        if f.origin == "first-party" and f.ext in (".html", ".htm") and scripts.get(d) and all(scripts[d]):
+            f = FileInfo(f.repo, f.path, f.size, f.sha256, "vendor", "page in a directory whose scripts are all vendor")
+        out.append(f)
+    return out
 
 
 def to_records(repo: RepoCfg, result: ClassificationResult) -> tuple[list[dict], list[dict]]:
