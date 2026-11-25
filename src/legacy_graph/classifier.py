@@ -49,6 +49,10 @@ class Classifier:
         self.r = rules or default_rules()
         self._vendor_dirs = {d.lower() for d in self.r["vendor"]["dir_names"]}
         self._vendor_globs = [g.lower() for g in self.r["vendor"]["name_globs"]]
+        self._vendor_dir_globs = [g.lower() for g in self.r["vendor"].get("dir_globs", [])]
+        self._vendor_markers = [m.lower() for m in self.r["vendor"].get("header_markers", [])]
+        self._vendor_hdr_ext = {e.lower() for e in self.r["vendor"].get("header_extensions", [])}
+        self._vendor_hdr_bytes = int(self.r["vendor"].get("header_bytes", 1024))
         self._gen_globs = [g.lower() for g in self.r["generated"]["name_globs"]]
         self._markers = [m.lower() for m in self.r["generated"]["header_markers"]]
         self._hdr_ext = {e.lower() for e in self.r["generated"]["header_extensions"]}
@@ -70,9 +74,28 @@ class Classifier:
         d = next((x for x in dirs if x in self._vendor_dirs), None)
         if d:
             return "vendor", f"directory '{d}'"
+        for d in dirs:
+            g = self._match(d, self._vendor_dir_globs)
+            if g:
+                return "vendor", f"directory '{d}' matches {g}"
         g = self._match(name, self._vendor_globs)
         if g:
             return "vendor", f"file name matches {g}"
+        if head and os.path.splitext(name)[1] in self._vendor_hdr_ext:
+            top = head[: self._vendor_hdr_bytes].decode("utf-8", "ignore").lstrip("\ufeff \t\r\n").lower()
+            banner = ""
+            if top.startswith("/*"):                                           # the banner is the comment that opens the file, not a mention further down
+                banner = top[: top.find("*/") + 2] if "*/" in top else top
+            elif top.startswith("//") and not top.startswith("///"):          # `// CodeMirror, copyright (c) by Marijn Haverbeke`: the run of `//` lines at the top
+                run = []
+                for ln in top.split("\n")[:8]:
+                    if not ln.lstrip().startswith("//") or ln.lstrip().startswith("///"):
+                        break
+                    run.append(ln)
+                banner = "\n".join(run)
+            m = next((m for m in self._vendor_markers if m in banner), None) if banner else None
+            if m:
+                return "vendor", f"header names the library '{m.strip()}'"
         g = self._match(name, self._gen_globs)
         if g:
             return "generated", f"file name matches {g}"
