@@ -67,6 +67,8 @@ with a fake codegraph; the real run is checked to leave the repository and the c
 codegraph skips directories named `build`, `dist`, `target`, `bin`, ... by default and says nothing: 55 first-party files in `Build/` folders were silently missing
 until the adapter re-included them; any file codegraph still does not index is reported in `errors`.
 
+**Line endings change codegraph's answer.** The same corpus gave different results on Windows CI and on Linux: with Windows (CRLF) line endings codegraph attributes some JavaScript calls to the wrong enclosing function (`serversTabActions` instead of `loadServers`), losing reviewed edges. It was reproduced locally by converting the files, reduced to a 49-line fixture (`tests/fixtures/crlf_reproducer.js`) and fixed by staging files with `\n` line endings (the repository is never changed; `stats.json` counts them). A legacy Microsoft repository is very likely mostly CRLF, so this is probably the more common case in practice. A test builds the fixture with both line endings and requires the same graph; it fails without the fix.
+
 ## 5. Limits
 
 * Labels made by one adjudicator, an AI assistant, not reviewed by a human; small samples (read the lower bounds).

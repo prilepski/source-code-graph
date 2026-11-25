@@ -106,3 +106,24 @@ def test_rebuild_gives_the_same_database(built, tmp_path):
     cfgp.write_text(json.dumps({"version": 1, "output": {"dir": str(tmp_path / "out2")}, "repositories": [{"name": "shop", "path": str(repo)}],
                                 "adapters": [{"builtin": "project-build"}, {"builtin": "codegraph"}]}), encoding="utf-8")
     assert orchestrator.run_build(config.load_config(cfgp)).stats.content_hash == res.stats.content_hash
+
+
+def test_windows_line_endings_give_the_same_graph_as_unix_ones(tmp_path):
+    """codegraph attributes some calls to the wrong enclosing function when the file has CRLF line endings (found as a Windows-only difference in
+    CI, then reduced to tests/fixtures/crlf_reproducer.js). The staging copy is normalised, so a repository with either gives the same graph."""
+    from pathlib import Path
+    text = (Path(__file__).resolve().parents[1] / "fixtures" / "crlf_reproducer.js").read_bytes().decode("utf-8").replace("\r\n", "\n")
+    edge_sets = {}
+    for name, eol in (("lf", "\n"), ("crlf", "\r\n")):
+        repo = tmp_path / name / "r"
+        (repo / "web").mkdir(parents=True)
+        (repo / "web" / "svc.js").write_bytes(f"export function getServers() {{ return 1; }}{eol}".encode())
+        (repo / "web" / "a.js").write_bytes(text.replace("\n", eol).encode())
+        cfgp = tmp_path / f"{name}.json"
+        cfgp.write_text(json.dumps({"version": 1, "output": {"dir": str(tmp_path / f"out-{name}")}, "repositories": [{"name": "r", "path": str(repo)}],
+                                    "adapters": [{"builtin": "codegraph"}]}), encoding="utf-8")
+        before = (repo / "web" / "a.js").read_bytes()
+        res = orchestrator.run_build(config.load_config(cfgp))
+        edge_sets[name] = sorted(q(res, "SELECT rel, src_key, dst_key FROM v_edges_named WHERE evidence_class='codegraph'"))
+        assert (repo / "web" / "a.js").read_bytes() == before                                       # the repository file is untouched
+    assert edge_sets["lf"] and edge_sets["lf"] == edge_sets["crlf"]

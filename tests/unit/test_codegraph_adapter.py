@@ -118,8 +118,19 @@ def test_keep_stage_keeps_the_staging_directory(tmp_path, fake_env):
 def test_staged_files_are_links_or_copies_of_the_originals(tmp_path, fake_env):
     repo = make_repo(tmp_path / "repo")
     stats, out = run(tmp_path, repo, keep_stage=True)
-    assert stats["linked"] + stats["copied"] == 6
+    assert stats["linked"] + stats["copied"] + stats["line_endings_normalized"] == 6
     assert (out / "stage" / "web/app.js").read_text() == (repo / "web/app.js").read_text()
+
+
+def test_windows_line_endings_are_normalised_in_the_stage_only(tmp_path, fake_env):
+    repo = make_repo(tmp_path / "repo", {"a/crlf.js": "function a() {\r\n  b();\r\n}\r\n", "a/lf.js": "function b() {\n}\n", "a/mixed.cs": "class M {\r\n}\n"})
+    before = tree_hash(repo)
+    stats, out = run(tmp_path, repo, keep_stage=True)
+    st = out / "stage" / "a"
+    assert (st / "crlf.js").read_bytes() == b"function a() {\n  b();\n}\n" and (st / "mixed.cs").read_bytes() == b"class M {\n}\n"
+    assert (st / "lf.js").read_bytes() == b"function b() {\n}\n"
+    assert stats["line_endings_normalized"] == 2 and stats["linked"] + stats["copied"] == 1
+    assert tree_hash(repo) == before and (repo / "a/crlf.js").read_bytes().count(b"\r\n") == 3             # the repository still has its own line endings
 
 
 def test_output_records_come_from_the_fake_database(tmp_path, fake_env):

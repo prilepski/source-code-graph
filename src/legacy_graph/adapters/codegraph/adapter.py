@@ -133,22 +133,30 @@ def looks_minified(path: Path) -> bool:
 
 
 def stage_files(repo_path: Path, chosen: dict[str, str], stage: Path) -> dict:
+    """Stage the files. A file with Windows line endings is copied with `\\n` instead: codegraph's JavaScript call extraction loses a method
+    call whose receiver and `.method()` are on different lines when the lines end in `\\r\\n` (found because the same sample gave different
+    results on Windows and Linux, then reproduced locally by converting the files). The repository file is never changed."""
     shutil.rmtree(stage, ignore_errors=True)
     stage.mkdir(parents=True)
     rules = reinclude_rules(chosen)
     if rules:
         (stage / ".gitignore").write_text("\n".join(rules) + "\n", encoding="utf-8")
-    linked = copied = 0
+    linked = copied = normalized = 0
     for rel in sorted(chosen):
         src, dst = repo_path / rel, stage / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
+        data = src.read_bytes()
+        if b"\r\n" in data:
+            dst.write_bytes(data.replace(b"\r\n", b"\n"))
+            normalized += 1
+            continue
         try:
             os.link(src, dst)
             linked += 1
         except OSError:
             shutil.copy2(src, dst)
             copied += 1
-    return {"linked": linked, "copied": copied, "reincluded_directories": len(rules) // 2}
+    return {"linked": linked, "copied": copied, "line_endings_normalized": normalized, "reincluded_directories": len(rules) // 2}
 
 
 def run_codegraph(cg: Path, stage: Path, out: Path, timeout: int) -> tuple[Path, float]:
