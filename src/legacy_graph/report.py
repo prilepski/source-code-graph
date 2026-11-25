@@ -12,7 +12,8 @@ from .output import atomic_write_text
 MAX_REJECTIONS_LISTED = 10_000
 
 
-def coverage(data: Assembled, classification: dict[str, dict], timings: dict[str, float], adapters: dict | None = None) -> dict:
+def coverage(data: Assembled, classification: dict[str, dict], timings: dict[str, float], adapters: dict | None = None,
+             linkers: dict | None = None) -> dict:
     nodes_by = Counter((n["label"], n["origin"]) for n in data.nodes)
     edges_by = Counter((e["rel"], e["evidence_class"]) for e in data.edges)
     producers = Counter(n["producer"] for n in data.nodes)
@@ -29,6 +30,8 @@ def coverage(data: Assembled, classification: dict[str, dict], timings: dict[str
         "property_conflicts": data.prop_conflicts,
         "classification": classification,
         "adapters": adapters or {},
+        "linkers": linkers or {},
+        "unresolved_by_kind": dict(sorted(Counter(u.get("kind", "?") for u in data.unresolved).items())),
         "seconds": {k: round(v, 3) for k, v in timings.items()},
     }
 
@@ -66,14 +69,18 @@ def markdown(cov: dict) -> str:
     for name, per_repo in sorted(cov.get("adapters", {}).items()):
         for repo, st in sorted(per_repo.items()):
             out += ["", f"## Adapter {name} on {repo}", ""] + _adapter_lines(st)
+    if cov.get("linkers"):
+        out += ["", "## Linkers", ""] + [f"- {name}: " + ", ".join(f"{k}={_fmt(v)}" for k, v in sorted(st.items())) for name, st in sorted(cov["linkers"].items())]
+    if cov.get("unresolved_by_kind"):
+        out += ["", "## Unresolved references by kind", ""] + [f"- {k}: {v:,}" for k, v in cov["unresolved_by_kind"].items()]
     if cov["rejection_summary"]:
         out += ["", "## Rejections (see rejected.jsonl)", ""] + [f"- {k}: {v:,}" for k, v in cov["rejection_summary"].items()]
     return "\n".join(out) + "\n"
 
 
 def write_reports(reports_dir: Path, data: Assembled, classification: dict[str, dict], timings: dict[str, float],
-                  adapters: dict | None = None) -> dict:
-    cov = coverage(data, classification, timings, adapters)
+                  adapters: dict | None = None, linkers: dict | None = None) -> dict:
+    cov = coverage(data, classification, timings, adapters, linkers)
     reports_dir.mkdir(parents=True, exist_ok=True)
     atomic_write_text(reports_dir / "coverage.json", json.dumps(cov, indent=2, sort_keys=True) + "\n")
     atomic_write_text(reports_dir / "coverage.md", markdown(cov))
