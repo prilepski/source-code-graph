@@ -210,3 +210,20 @@ def test_a_bare_class_name_that_is_no_alias_links_only_when_one_type_has_it():
     run_linkers(d, load_schema(), {"r"}, True, linkers=[("ibatis", ibatis.link)])
     e = [x for x in d.edges if x["rel"] == "USES_TYPE"]
     assert len(e) == 1 and e[0]["to"] == "dotnet:a:Acme.Dom.Account" and e[0]["confidence"] == 0.7
+
+
+def test_an_edge_index_shared_between_calls_gives_exactly_the_result_of_a_fresh_index_each_time():
+    """The link stage builds the lookups once for its five linkers (a measured saving); the result must equal what rebuilding them for every call gives."""
+    from legacy_graph.assemble import EdgeIndex, add_edges
+    schema = load_schema()
+    e1 = {"type": "edge", "rel": "CALLS", "from": "dotnet:a:Acme.Repo.Get()", "to": "ibatis:Account.Only", "evidence_class": "regex", "confidence": 0.8, "producer": "t@1"}
+    e2 = {"type": "edge", "rel": "CALLS", "from": "dotnet:a:Acme.Repo.Get()", "to": "ibatis:Account.GetAccount", "evidence_class": "regex", "confidence": 0.8, "producer": "t@1"}
+    ghost = {**e1, "to": "ibatis:Ghost"}
+    batches = [[e1, ghost], [e1, e2], [e2]]                       # the second and third batches repeat edges the earlier ones added
+
+    def run(shared: bool):
+        d = graph()
+        idx = EdgeIndex(d) if shared else None
+        added = [add_edges(d, b, schema, {"r"}, True, where="t", index=idx) for b in batches]
+        return added, d.edges, [r.reason for r in d.rejections], d.duplicate_edges
+    assert run(True) == run(False) and run(True)[0] == [1, 1, 0] and run(True)[3] == 2
