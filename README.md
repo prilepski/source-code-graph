@@ -39,7 +39,7 @@ if it is missing, and then runs `install.py`, which creates `.venv` and installs
 | Option (`install.sh` / `install.ps1`) | Effect |
 |---|---|
 | `--check` / `-Check` | Report what is present and what is missing; change nothing. |
-| `--dev` / `-Dev` | Also install `requirements-dev.txt`: pytest, and the T-SQL parser bake-off and spike tools. Some of these are not permissively licensed (sqlfluff brings MPL-2.0 packages), which is why they are never part of the default install. |
+| `--dev` / `-Dev` | Also install `requirements-dev.txt`: pytest, and the T-SQL parser bake-off and spike tools. Some of these are not permissively licensed (igraph, used only by a benchmark, is GPL), which is why they are never part of the default install. |
 | `--with-codegraph` / `-WithCodegraph` | Also install codegraph 1.6.2 (needs Node.js 18+; the script can install it). Installed with `npm ci --ignore-scripts` from a lockfile with integrity hashes. |
 | `--with-antlr` / `-WithAntlr` | Also install ANTLR 4.13.2 and its Python runtime (needs Java 11+; the script can install it). The jar is downloaded from Maven Central and checked against a pinned SHA-256 before use. |
 | `--dry-run` / `-DryRun` | Print the steps without running them. |
@@ -96,8 +96,8 @@ instead of being guessed.
 `{"builtin": "tsql"}` reads the `.sql` files. It takes the database of a file from the SSDT project that lists it, keeps a content-hash cache in
 `work/cache/tsql`, uses all cores, and writes `stats.json` (parse and fallback rate, dynamic SQL, resolution), which appears in `reports/coverage.md`.
 References to objects the repository does not define are never turned into edges: system objects are counted, the rest is listed in `unresolved`.
-sqlfluff is an optional second opinion (`pip install -e ".[tsql-parser]"` or `install.py --with-tsql-parser`): it is MIT-licensed but depends on two
-MPL-2.0 packages, so it is not installed by default; without it the adapter runs on its own token scanner and says so in its statistics.
+sqlfluff is installed with the tool and gives a second opinion (`evidence_class` parser): it is MIT-licensed and depends on two MPL-2.0 packages, installed
+unmodified from PyPI (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)); if it cannot be imported the adapter runs on its own token scanner and says so in its statistics.
 
 `{"builtin": "codegraph"}` needs codegraph (`python install.py --with-codegraph`, Node.js 18+) and should come after `project-build`, which gives it the assembly names
 and the project references. It indexes only first-party, generated and demo `.cs`, `.vb` and `.js` files, in a copy of them under `work/`: the repository is never
@@ -194,6 +194,14 @@ The viewer's JavaScript logic is tested with `node --test` (`tests/js/`; run fro
 
 Platform independence is a requirement: everything must run on Windows, macOS and Linux with Python 3.10+ (and Node only for codegraph).
 CI runs the tests on all three systems with Python 3.10 and 3.12.
+
+## License
+
+Legacy Graph is free software under the [Apache License 2.0](LICENSE) ([NOTICE](NOTICE)). Anyone may use, modify and redistribute it, including on commercial code.
+The license covers this tool only: it places no terms on the code you analyse or on the graphs the tool writes.
+Everything else that ships with it, is installed with it or is used to test it is listed with its license in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Two of the Python packages that sqlfluff needs (`pathspec`, `tqdm`) are MPL-2.0 (file-level copyleft); they are installed unmodified from PyPI and nothing is owed by
+this project's own code. That file explains what to do if you redistribute them yourself.
 
 ## How phases work
 

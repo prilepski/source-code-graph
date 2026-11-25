@@ -56,7 +56,7 @@ The vendor, generated and demo rules are generic and **unvalidated on the real r
 - Linux and Windows on Python 3.10 and 3.12 are tested in CI on every push; macOS only by a manual run and is not a condition for a release. The documentation's PowerShell and GitHub Actions examples have never been run.
 - **No browser test runs in CI**: the viewer's layouts, clicks, double-clicks and expand/collapse are not tested automatically (the pages were rendered by hand in headless Chrome and not clicked through).
 - MCP clients were not tested; the server is tested over real pipes by a hand-written client.
-- Licenses: numpy is accepted with a named exception for the runtime libraries its wheels vendor; sqlfluff (optional) pulls two MPL-2.0 packages. Whether MPL-2.0 may become core is pending.
+- Licenses: numpy is accepted with a named exception for the runtime libraries its wheels vendor; sqlfluff (a core dependency since 2026-11-25) pulls two MPL-2.0 packages, accepted by the project owner as unmodified library dependencies; see THIRD_PARTY_NOTICES.md.
 
 ## Still open
 

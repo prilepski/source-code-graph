@@ -164,7 +164,7 @@ def test_without_a_parser_references_are_regex_at_0_8_and_structure_is_parser_at
     assert all(e["evidence"]["line"] >= 1 and e["evidence"]["file"].startswith("shop/") for e in result["edges"])
 
 
-@pytest.mark.skipif(not HAS_FLUFF, reason="sqlfluff (extra tsql-parser) is not installed")
+@pytest.mark.skipif(not HAS_FLUFF, reason="sqlfluff is not importable")
 def test_with_sqlfluff_confirmed_references_become_parser_evidence(tmp_path):
     root = tsql_repo.write_repo(tmp_path / "repo")
     adapter.run("shop", root, tmp_path / "out", parser="auto", workers=1)
