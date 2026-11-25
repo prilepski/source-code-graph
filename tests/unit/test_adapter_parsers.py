@@ -110,7 +110,7 @@ def test_bom_is_accepted():
 
 @pytest.mark.parametrize("data,why", [
     (b"", "no root"), (b"<Project><a></Project>", "mismatched"), (b"<Other/>", "not <Project>"),
-    (b'<!DOCTYPE p [<!ENTITY a "b">]><Project/>', "DTD"), (b'<Project>&ext;</Project>', ""), (b"\x00\x01\x02", ""),
+    (b'<!DOCTYPE p [<!ENTITY a "b">]><Project/>', "entity"), (b'<Project>&ext;</Project>', ""), (b"\x00\x01\x02", ""),
 ])
 def test_unreadable_projects_raise_xml_error(data, why):
     with pytest.raises(msbuild.XmlError):
@@ -219,3 +219,22 @@ def test_vbp_in_ansi_code_page():
 def test_vbg_projects_and_startup():
     g = vb6.parse_vbg(b"VBGROUP 5.0\nStartupProject=App\\App.vbp\nProject=App\\App.vbp\nProject=*\\A..\\Lib\\Lib.vbp\n")
     assert g.startup == "App\\App.vbp" and g.projects == [("App\\App.vbp", 3), ("..\\Lib\\Lib.vbp", 4)]
+
+
+def test_a_doctype_that_only_names_a_dtd_is_accepted_and_never_fetched():
+    xml = (b'<?xml version="1.0"?>\n<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">\n'
+           b'<sqlMap namespace="A"><select id="x">select 1</select></sqlMap>')
+    root = msbuild.parse_xml(xml)                                  # no network access: expat does not load external DTDs
+    assert root.tag == "sqlMap" and root.attrs["namespace"] == "A" and root.children[0].text == "select 1"
+
+
+def test_billion_laughs_is_refused_by_the_entity_declaration():
+    bomb = b'<!DOCTYPE l [<!ENTITY a "aaaaaaaaaa"><!ENTITY b "&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;">]><l>&b;</l>'
+    with pytest.raises(msbuild.XmlError, match="entity declarations"):
+        msbuild.parse_xml(bomb)
+
+
+def test_content_keeps_text_and_child_elements_in_document_order():
+    root = msbuild.parse_xml(b"<s>select * from A <d>where x = 1</d> order by y <i/> end</s>")
+    assert root.all_text() == "select * from A where x = 1 order by y  end"
+    assert [c if isinstance(c, str) else c.tag for c in root.content] == ["select * from A ", "d", " order by y ", "i", " end"]
