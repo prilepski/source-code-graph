@@ -17,7 +17,8 @@ from typing import Callable
 from ..assemble import Assembled, add_edges
 from ..schema_def import Schema
 
-KINDS = {"ibatis_call", "sql_read", "sql_write", "sql_exec", "ibatis_type_ref", "service_implementation"}
+KINDS = {"ibatis_call", "sql_read", "sql_write", "sql_exec", "ibatis_type_ref", "service_implementation",
+         "com_instantiate", "com_member_call"}
 
 
 @dataclass
@@ -55,8 +56,9 @@ def edge(rel: str, src: str, dst: str, cls: str, conf: float, producer: str, fil
 
 def run_linkers(data: Assembled, schema: Schema, repos, include_snippets: bool = True, linkers: list[tuple[str, Linker]] | None = None) -> dict:
     """Run the linkers in order and fold their results into `data`. Returns per-linker statistics."""
-    from . import ibatis, services, web
-    linkers = linkers if linkers is not None else [("ibatis", ibatis.link), ("services", services.link), ("web", web.link)]
+    from . import adosql, com, ibatis, services, web
+    linkers = linkers if linkers is not None else [("ibatis", ibatis.link), ("services", services.link), ("com", com.link),
+                                                   ("adosql", adosql.link), ("web", web.link)]
     out: dict[str, dict] = {}
     for name, fn in linkers:
         by_label: dict[str, list[dict]] = defaultdict(list)

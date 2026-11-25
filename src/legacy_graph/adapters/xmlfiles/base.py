@@ -12,9 +12,12 @@ PRODUCER = "xml@1.0"
 
 
 class Builder:
-    def __init__(self, repo: str, root: Path, paths: list[str], origins: dict[str, str], known_files: bool, producer: str = PRODUCER):
+    producer = PRODUCER                                 # subclasses (other adapters) name themselves here
+
+    def __init__(self, repo: str, root: Path, paths: list[str], origins: dict[str, str], known_files: bool, producer: str | None = None):
         self.repo, self.root, self.origins = repo, root, origins
-        self.producer = producer                        # other adapters (web, generators, pipeline) reuse this builder under their own name
+        if producer is not None:                        # other adapters (web, generators, pipeline) reuse this builder under their own name
+            self.producer = producer
         self.known_files = known_files                  # origins came from the classifier: File nodes exist for exactly those paths
         self.paths = paths
         self.lower = {p.lower(): p for p in paths}

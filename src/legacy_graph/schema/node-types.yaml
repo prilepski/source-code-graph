@@ -21,6 +21,8 @@ labels:
   JsClass:          {prefix: js,        description: "JavaScript class"}
   Vb6Class:         {prefix: vb6,       description: "VB6 class"}
   Vb6Module:        {prefix: vb6,       description: "VB6 module (.bas)"}
+  VbsClass:         {prefix: vbs,       description: "VBScript class defined in an ASP page, include or .vbs file"}
+  VbProcedure:      {prefix: vbproc,    description: "VBScript / VB6 Sub, Function or Property (Get/Let/Set merged) in a page, include, class or module"}
   AspPage:          {prefix: asp,       description: "Classic ASP page"}
   AspInclude:       {prefix: aspinc,    description: "Classic ASP include file"}
   ComComponent:     {prefix: com,       description: "COM component by ProgID"}

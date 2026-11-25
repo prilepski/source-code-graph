@@ -18,52 +18,13 @@ from __future__ import annotations
 from collections import defaultdict
 
 from . import Context, Linked, edge
+from .sqlobjects import index_sql, pick_sql
 
 PRODUCER = "linker-ibatis@1"
-SQL_LABELS = ("Table", "View", "StoredProcedure", "Function")
-EXPECT = {"sql_read": ("Table", "View", "Function"), "sql_write": ("Table", "View"), "sql_exec": ("StoredProcedure", "Function")}
 
 
 def _ev(rec: dict) -> tuple[str | None, int | None]:
     return rec.get("file"), rec.get("line")
-
-
-def _index_sql(ctx: Context):
-    by_sn: dict[tuple[str, str], list[dict]] = defaultdict(list)
-    by_n: dict[str, list[dict]] = defaultdict(list)
-    for label in SQL_LABELS:
-        for n in ctx.by_label.get(label, ()):
-            p = n["props"]
-            by_sn[((p.get("schema") or "dbo").casefold(), n["props"]["name"].casefold())].append(n)
-            by_n[n["props"]["name"].casefold()].append(n)
-    return by_sn, by_n
-
-
-def _pick_sql(parts: list[str], kind: str, db_hint: str | None, by_sn, by_n) -> tuple[str, dict | None]:
-    """('ok', node) | ('ambiguous', None) | ('missing', None)"""
-    parts = [p for p in parts if p != ""]
-    if not parts:
-        return "missing", None
-    name = parts[-1].casefold()
-    if len(parts) >= 2:
-        cands = list(by_sn.get((parts[-2].casefold(), name), ()))
-    else:
-        cands = list(by_n.get(name, ()))
-    if len(parts) == 3:
-        cands = [c for c in cands if (c["props"].get("database") or "").casefold() == parts[0].casefold()]
-    want = EXPECT.get(kind)
-    if want:
-        cands = [c for c in cands if c["label"] in want]          # strict: a "read" of a procedure name is a mislabel, not a link
-    if len(cands) > 1 and db_hint:
-        narrowed = [c for c in cands if (c["props"].get("database") or "").casefold() == db_hint.casefold()]
-        if narrowed:
-            cands = narrowed
-    ids = {c["id"]: c for c in cands}
-    if not ids:
-        return "missing", None
-    if len(ids) > 1:
-        return "ambiguous", None
-    return "ok", next(iter(ids.values()))
 
 
 def link(ctx: Context) -> Linked:
@@ -77,7 +38,7 @@ def link(ctx: Context) -> Linked:
         p = n["props"]
         by_ns_id[((p.get("namespace") or "").casefold(), p["name"].casefold())].append(n)
         by_id[p["name"].casefold()].append(n)
-    by_sn, by_n = _index_sql(ctx)
+    sql_index = index_sql(ctx)
     types: dict[str, list[dict]] = defaultdict(list)
     simple: dict[str, list[dict]] = defaultdict(list)
     for n in ctx.by_label.get("DotnetType", ()):
@@ -92,6 +53,8 @@ def link(ctx: Context) -> Linked:
         kind, src = rec.get("kind"), rec.get("from")
         if kind not in ("ibatis_call", "sql_read", "sql_write", "sql_exec", "ibatis_type_ref") or src not in ctx.nodes:
             continue
+        if kind.startswith("sql_") and ctx.nodes[src]["label"] != "IbatisStatement":
+            continue                                           # SQL found in ASP and VB6 strings belongs to linkers/adosql.py
         file, line = _ev(rec)
         text = (rec.get("text") or "").strip()
         if kind == "ibatis_call":
@@ -130,7 +93,7 @@ def link(ctx: Context) -> Linked:
                 out.relabel[i] = "type_not_found"
                 out.stats["types_not_found"] += 1
         else:
-            status, tgt = _pick_sql(text.split("."), kind, rec.get("db"), by_sn, by_n)
+            status, tgt = pick_sql(text.split("."), kind, rec.get("db"), sql_index)
             if status == "ok":
                 routine = tgt["label"] in ("StoredProcedure", "Function")
                 rel = "EXECUTES" if routine else ("WRITES" if kind == "sql_write" else "READS")
