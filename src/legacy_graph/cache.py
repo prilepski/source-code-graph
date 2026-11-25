@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import uuid
 from pathlib import Path
 
 
@@ -79,6 +80,10 @@ class ContentCache:
     def put(self, key: str, data: bytes) -> None:
         p = self._path(key)
         p.parent.mkdir(parents=True, exist_ok=True)
-        tmp = p.with_name(p.name + ".tmp")
-        tmp.write_bytes(data)
-        os.replace(tmp, p)
+        tmp = p.with_name(f"{p.name}.{os.getpid()}.{uuid.uuid4().hex[:8]}.tmp")     # unique: workers may store the same key at once
+        try:
+            tmp.write_bytes(data)
+            os.replace(tmp, p)
+        finally:
+            if tmp.exists():
+                tmp.unlink()

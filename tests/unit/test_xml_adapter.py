@@ -221,3 +221,25 @@ def test_include_cycles_and_unknown_refids_do_not_hang():
     root = parse_xml(b'<sqlMap><sql id="a">x <include refid="a"/></sql><select id="s"><include refid="a"/> <include refid="zzz"/> FROM t</select></sqlMap>')
     frags = {c.attrs["id"]: c for c in root.children if c.tag == "sql"}
     assert "FROM t" in sqltext.flatten(root.children[1], frags)
+
+
+def test_ibatis_net_wrappers_variables_and_parent_relative_resources(tmp_path):
+    repo = tmp_path / "r"
+    (repo / "test/Maps/MSSQL").mkdir(parents=True)
+    (repo / "test/Maps/MSSQL/A.xml").write_text('<sqlMap namespace="A"><resultMaps><resultMap id="rm" class="Acme.Dom.A"/></resultMaps>'
+                                                 '<statements><sql id="c">Id</sql><select id="Get" resultMap="rm">SELECT <include refid="c"/> FROM dbo.T</select>'
+                                                 '</statements></sqlMap>', encoding="utf-8")
+    (repo / "test/cfg.config").write_text('<sqlMapConfig><sqlMaps><sqlMap resource="../../../Maps/MSSQL/A.xml"/><sqlMap resource="../../../${dir}/MSSQL/B.xml"/></sqlMaps></sqlMapConfig>',
+                                          encoding="utf-8")
+    adapter.run("r", repo, tmp_path / "o")
+    nodes = [json.loads(x) for x in (tmp_path / "o/nodes.jsonl").read_text(encoding="utf-8").splitlines()]
+    recs = [json.loads(x) for x in (tmp_path / "o/unresolved.jsonl").read_text(encoding="utf-8").splitlines()]
+    edges_ = [json.loads(x) for x in (tmp_path / "o/edges.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert [n["id"] for n in nodes] == ["ibatis:A.Get"]
+    assert {(r["kind"], r["text"]) for r in recs} == {("ibatis_type_ref", "Acme.Dom.A"), ("sql_read", "dbo.T"), ("unexpanded_variable", "../../../${dir}/MSSQL/B.xml")}
+    assert ("IMPORTS", "file:r/test/cfg.config", "file:r/test/Maps/MSSQL/A.xml") in {(e["rel"], e["from"], e["to"]) for e in edges_}
+
+
+def test_sql_server_catalog_names_are_not_reported():
+    names, _ = sqltext.scan_names("m.xml", "SELECT * FROM dbo.sysobjects o JOIN sys.tables t ON 1=1 JOIN dbo.Real r ON 1=1")
+    assert [n for _, n, _ in names] == ["dbo.Real"]

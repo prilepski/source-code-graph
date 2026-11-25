@@ -11,6 +11,7 @@ database named in its connection string, which becomes a hint for resolving the 
 from __future__ import annotations
 
 import posixpath
+import re
 
 from ... import ids
 from ..msbuild import El
@@ -66,9 +67,19 @@ def expand_type(t: str, aliases: dict[str, str]) -> str | None:
     return t
 
 
+def _members(root: El) -> list[El]:
+    """The elements of a map, whether they sit directly under the root (MyBatis, iBATIS 2 Java) or in the `<statements>`, `<resultMaps>`
+    and `<parameterMaps>` wrappers of iBATIS.NET."""
+    out = list(root.children)
+    for c in root.children:
+        if c.tag in ("statements", "resultMaps", "parameterMaps", "sqls"):
+            out.extend(c.children)
+    return out
+
+
 def _result_map_types(root: El) -> dict[str, str]:
     out = {}
-    for el in root.children:
+    for el in _members(root):
         if el.tag == "resultMap":
             t = el.attrs.get("class") or el.attrs.get("type")
             if el.attrs.get("id") and t:
@@ -77,15 +88,15 @@ def _result_map_types(root: El) -> dict[str, str]:
 
 
 def _parameter_map_types(root: El) -> dict[str, str]:
-    return {el.attrs["id"]: el.attrs["class"] for el in root.children if el.tag == "parameterMap" and el.attrs.get("id") and el.attrs.get("class")}
+    return {el.attrs["id"]: el.attrs["class"] for el in _members(root) if el.tag == "parameterMap" and el.attrs.get("id") and el.attrs.get("class")}
 
 
 def process_map(b: Builder, path: str, root: El, aliases: dict[str, str], db_hint: str | None) -> None:
     ns = root.attrs.get("namespace", "").strip()
-    fragments = {c.attrs["id"]: c for c in root.children if c.tag == "sql" and c.attrs.get("id")}
+    fragments = {c.attrs["id"]: c for c in _members(root) if c.tag == "sql" and c.attrs.get("id")}
     result_types, param_types = _result_map_types(root), _parameter_map_types(root)
     b.count("map_files")
-    for el in root.children:
+    for el in _members(root):
         if el.tag not in STATEMENT_TAGS:
             continue
         sid = el.attrs.get("id", "").strip()
@@ -152,9 +163,12 @@ def process_config(b: Builder, path: str, root: El, aliases: dict[str, str]) -> 
     src_id = ids.file_id(b.repo, path)
     for ref, line in sorted(listed, key=lambda x: x[1]):
         written = ref[len("file://"):] if ref.lower().startswith("file://") else ref
+        if "${" in written or "$(" in written or "%" in written:
+            b.unres(src_id, ref, "unexpanded_variable", path, line)
+            continue
         target = b.find(base, written)
         if target is None:
-            hits = b.find_suffix(written)
+            hits = b.find_suffix(re.sub(r"^(?:\.{1,2}/)+", "", written.replace("\\", "/")))      # `../../Maps/A.xml` is relative to an unknown base
             target = hits[0] if len(hits) == 1 else None
             if len(hits) > 1:
                 b.unres(src_id, ref, "ibatis_map_ambiguous", path, line)

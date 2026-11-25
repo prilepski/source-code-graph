@@ -344,3 +344,14 @@ def test_a_file_that_cannot_be_deleted_is_reported_not_a_traceback(tmp_path, mon
     monkeypatch.setattr(shutil, "rmtree", locked)
     with pytest.raises(output.OutputError, match="open in another program"):
         output.clean_generated(lay)
+
+
+def test_content_cache_survives_many_writers_storing_the_same_key_at_once(tmp_path):
+    """Identical files make workers store the same key together (seen on a real corpus: a rename of a shared temp name failed)."""
+    from concurrent.futures import ThreadPoolExecutor
+    from legacy_graph.cache import ContentCache
+    cache = ContentCache(tmp_path)
+    key = cache.key("a")
+    with ThreadPoolExecutor(16) as ex:
+        list(ex.map(lambda i: cache.put(key, b"same"), range(200)))
+    assert cache.get(key) == b"same" and [p for p in tmp_path.rglob("*.tmp")] == []

@@ -297,3 +297,13 @@ def test_create_external_table_is_a_table_definition():
     d = f.definitions[0]
     assert (d.kind, d.parts, d.props, [c.name for c in d.columns]) == ("table", ("ext", "Trip"), {"external": True}, ["Id", "Name"])
     assert f.refs == []
+
+
+def test_statements_after_use_in_the_same_batch_are_scanned():
+    """`USE db` then a CREATE TABLE and an INSERT with no GO between them (found on a real corpus: the whole rest of the batch was skipped)."""
+    from legacy_graph.adapters.tsql.preprocess import split_script
+    from legacy_graph.adapters.tsql.scanner import scan_script
+    sql = "use [IBatisNet]\nCREATE TABLE [dbo].[Coupons] (\n [a] [int] NOT NULL\n)\nINSERT INTO [dbo].[Coupons] VALUES (1)\n"
+    f = scan_script("c.sql", sql, split_script(sql), {})
+    assert [(d.kind, d.parts, d.use_db) for d in f.definitions] == [("table", ("dbo", "Coupons"), "IBatisNet")]
+    assert [(r.kind, r.parts) for r in f.refs] == [("write", ("dbo", "Coupons"))] and f.use_databases == ["IBatisNet"]

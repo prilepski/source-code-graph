@@ -11,6 +11,7 @@ import re
 
 from ..msbuild import El
 from ..tsql.preprocess import split_script
+from ..tsql.sysobjects import is_system
 from ..tsql.scanner import scan_script
 
 DYN = "__dyn__"
@@ -65,6 +66,8 @@ def scan_names(path: str, sql: str) -> tuple[list[tuple[str, str, int]], int]:
             continue
         if r.parts[-1].startswith("#") or r.parts[-1].startswith("@"):
             continue                                                  # temp table, table variable
+        if is_system(tuple(r.parts)):
+            continue                                                  # SQL Server's own catalog and procedures
         name = ".".join(r.parts)
         key = (r.kind, name.casefold())
         if key in seen:
