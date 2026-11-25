@@ -20,7 +20,7 @@ The keys and their rules are in [configuration.md](configuration.md).
 | `$.version: must be ..., got ...` | Set `"version": 1`; it is the only value accepted. |
 | `$.output: required object with a 'dir'` | Add `"output": {"dir": "..."}`. |
 | `$.output.dir: required, a path (absolute, or relative to the config file)` | `output.dir` is missing or empty. |
-| `...: must be true or false` | A flag (`output.include_snippets`, `output.keep_intermediate`, `llm.enabled`, `llm.record`, `llm.include_snippets`, `llm.include_vendor`) holds something else; use `true` or `false` without quotes. |
+| `...: must be true or false` | A flag (`output.include_snippets`, `output.keep_intermediate`, `llm.enabled`, `llm.record`, `llm.include_snippets`, `llm.include_vendor`, `llm.live`) holds something else; use `true` or `false` without quotes. |
 | `$.classification: must be an object` | `classification` is a `{ ... }` (or left out). An entry of `repositories` or `adapters` that is not a `{ ... }` gets a message of the same form with its own path. |
 | `$.llm: must be an object` | `llm` is a `{ ... }` (or left out). |
 | `$.llm: unknown key '...' (allowed: ...)` | A misspelt `llm` key; the allowed ones are listed in the message and in [configuration.md](configuration.md#llm). |
@@ -46,8 +46,16 @@ The keys and their rules are in [configuration.md](configuration.md).
 | `.repos: unknown repository '...'` | The adapter's `repos` names a repository that is not in `repositories`. |
 | `$.classification.rules[...]: needs 'origin' (one of ...) and 'path_glob' (string)` | A rule needs both. |
 | `$.classification.ignore_globs: must be a list of strings` | A list of glob strings. |
-| `$.llm.provider: must be one of ...` | Use `none`, `mock` or `replay`: there is no real provider (the message continues `(a real provider is not built; see designs/llm-linker.md), got ...`). |
+| `$.llm.provider: must be one of ...` | Use `none`, `mock`, `replay`, `claude`, `copilot`, `openai-compatible` or `anthropic-compatible` (the message continues `(see docs/llm.md), got ...`). |
 | `$.llm.model: must be a non-empty string (the pinned model name)` | Give a name, or leave `llm.model` out. |
+| `$.llm.base_url: ...` | The address is refused. The reasons it prints: `must be a URL without spaces`; `must be an https:// URL with a host name`; `must not contain a user name or password (the key comes from the environment)`; `must not contain a query or fragment`; `plain http is refused for any host except localhost or a loopback address; use https`. Only `https://` is accepted, except for `localhost` and loopback addresses (a local test server). |
+| `$.llm.base_url: is required for provider '...'` | `openai-compatible` and `anthropic-compatible` need `llm.base_url`. |
+| `$.llm.org: applies to provider 'copilot' only` | `llm.org` is for `copilot`. |
+| `$.llm.org: must be a GitHub organisation name and cannot be combined with llm.base_url` | Use `org` with the default host, or `base_url` without `org`. |
+| `$.llm.model_selection: must be one of ..., got ...` | `auto` or `pinned`. |
+| `$.llm.live: true needs both spending caps, llm.max_calls and llm.max_output_tokens_total` | A live run needs both caps; set them or set `live` to `false`. |
+| `...: must be a non-empty string or null` | `llm.base_url`, `llm.org`, `llm.api_key_env`, `llm.models_file` or `llm.threshold_model` holds something else: give a string or `null`. |
+| `...: must be a positive integer or null` | `llm.max_calls` and `llm.max_output_tokens_total`: a positive whole number, or `null` for none (a live run needs both). |
 | `$.llm.cassette: must be a path string` | A path, or leave it out. |
 | `$.llm.low_specificity_names: must be a list of strings` | A list of names. |
 | `...: must be ... between ... and ...` | A numeric `llm` key (`$.llm.threshold: must be a number between 0.0 and 1.0`, or an integer) is out of range; the ranges are in [configuration.md](configuration.md#llm). |
@@ -116,7 +124,7 @@ A tool call that is wrong returns an error result (`isError`) with one of these;
 
 | Message | Meaning and fix |
 |---|---|
-| `cannot adjudicate: ... no provider configured; see the decision gate ...` | Exit 1. `llm.provider` is `none`. Only `mock` and `replay` exist ([llm.md](llm.md)). |
+| `cannot adjudicate: ... no provider configured; see the decision gate ...` | Exit 1. `llm.provider` is `none`: choose `mock`, `replay` or a real provider ([llm.md](llm.md)). |
 | `provider 'replay' needs llm.cassette` | Set `llm.cassette` to a recorded file. |
 | `llm ... failed: ... no database at ...; run legacy-graph build first` | Build first; every `llm` command reads the built database. |
 | `llm ... failed: ... does not exist; run the previous stage first (extract, candidates, adjudicate)` | Run the stages in order, or `llm run`. |
@@ -130,6 +138,57 @@ A tool call that is wrong returns an error result (`isError`) with one of these;
 | `: 'labeller_type' must be one of ...` | One of those label errors. |
 | `: 'date' must be YYYY-MM-DD` | One of those label errors. |
 | `... is labelled twice` | One of those label errors. |
+
+## `llm` live runs (a real provider)
+
+A real call needs `llm.live: true`, both spending caps and the key in the environment ([llm.md](llm.md#the-live-gate)). These messages come from the live gate, the provider layer and the model choice.
+
+| Message | Meaning and fix |
+|---|---|
+| `cannot adjudicate: ... no call is made: ...` | Exit 1. The live gate is closed and nothing connected. It lists what is missing: `llm.live is not true`; `both spending caps (llm.max_calls and llm.max_output_tokens_total) must be set`; `the environment variable NAME is not set`. The message ends `. A real model call needs all three; see the decision gate in designs/llm-linker.md`. |
+| `provider '...' is not a real provider` | The live gate was asked about `none`, `mock` or `replay`: those need no gate. |
+| `provider '...' needs the llm configuration and the output directory` | A programming error when calling `get_adjudicator` from your own code with a real provider. |
+| `stopped: ... request(s) are not done; finished ones are cached, so rerunning the same command (after raising the cap) continues from there` | Exit 3. A spending cap stopped the run cleanly. The reason before it is `budget cap reached: llm.max_calls (N) calls are used` or `budget cap reached: llm.max_output_tokens_total (N) has no room for another call of up to M output tokens`. Raise the cap and run the same command again. |
+| `llm ... failed: ... authentication failed (HTTP ...); check the key in the environment variable ...` | The provider refused the key (also HTTP 403). Check the variable named in the message. The run stopped; finished requests are cached. |
+| `not found (HTTP 404): check llm.base_url and the model id` | The address or the model id does not exist at the provider. The run stopped. |
+| `rate limited (HTTP 429) after ...` | The provider kept answering 429 (or asked to wait more than 120 s). The run stopped; rerun later, it continues from the cache. |
+| `server error (HTTP ...) after ...` | One request failed after the retries (`llm.max_retries`); it is an error record in the queue, `--retry-errors` runs it again. After five such failures in a row the run stops with `requests in a row failed; a rerun continues from the cache`. |
+| `request refused (HTTP ...)` | The provider rejected this one request (for example it is too long); an error record, the run goes on. |
+| `unexpected response: not a JSON object` | The provider's answer had an unexpected shape (also `unexpected response: no choices`, `unexpected response: no message content`, `unexpected response: no content list`, and the model list `is not JSON`). An error record. |
+| `the answer was cut off at the output token limit (llm.max_output_tokens)` | The model needed more output than `llm.max_output_tokens`; the answer is an error record, never repaired. Raise the limit. |
+| `request field not allowed: ...` | The allow-list refused to send a request that has a field outside the stage-1 schema; the message names the path (`request field not allowed: request.reference.<name>`, `request field not allowed: request.candidates[N].<name>`). Nothing was sent. A programming error. |
+| `request field not allowed: schema, prompt_version and instructions must be the fixed stage-1 values` | The same, for the fixed fields. |
+| `request field not allowed: request.choices must be a list of strings` | The same. Also `request field not allowed: request.reference.source values must be strings`. |
+| `request field not allowed: selection....` | The same for the model-choice call: only the five-field task descriptor and the catalog may be sent (`request field not allowed: selection.task must be exactly the five-field task descriptor`, `request field not allowed: selection.catalog[N].<key>`). |
+| `refused URL: ...` | The transport refused the address (plain `http://` to a host that is not loopback). |
+| `TLS error: ...` | The certificate or handshake failed (`certificate or handshake failure` when the library gives no reason). Certificate verification cannot be turned off. The run stops. |
+| `timed out after ... s` | The request took longer than `llm.timeout_seconds` (also `timed out after N s while reading the response`). Retried, then an error record. |
+| `connection failed: ...` | The connection could not be made or broke (also `connection failed while reading the response: ...`). Retried, then an error record. |
+| `response body truncated` | The provider closed the connection before the announced body arrived. Retried, then an error record. |
+| `response larger than ... bytes` | The answer was larger than 4 MiB; refused. |
+
+### Model choice
+
+| Message | Meaning and fix |
+|---|---|
+| `models file not found: ...; create it from docs/examples/llm-models.json or set llm.models_file` | Exit 2. Copy [examples/llm-models.json](examples/llm-models.json) next to the configuration file and replace the placeholders. |
+| `models file ... is not valid JSON: ...` | The file does not parse. |
+| `models file ...: the top level must be an object` | Use the shape of the example. |
+| `invalid models file ...:` | Exit 2. Every problem is listed under it: `$: unknown key '...' (allowed: ...)`, `$.providers.NAME: unknown provider (allowed: ...)`, `$.providers.NAME.tasks: unknown task '...' (allowed: ...)`, `$.providers.NAME.selector: must be a non-empty model id`, `$.version: must be 1`, `$.providers: must be a non-empty object`, `.tasks: must be an object`, and `' is a placeholder; replace it with the model id the owner has chosen` for a `REPLACE_WITH_...` id. |
+| `the models file ... has no entry for provider '...'` | Exit 2. Add the provider to the models file. |
+| `llm.model_selection is 'auto' but the models file ... has no selector for provider '...'` | Exit 2. Auto selection needs a `selector` model; add one or set `llm.model_selection` to `pinned`. Nothing was sent. |
+| `llm.model_selection is 'pinned' but the models file ... has no model for provider '...', task '...'` | Exit 2. Add `tasks.adjudicate` for the provider. |
+| `the selector model did not give a usable choice (...) and the models file has no pinned model for provider '...', task '...': failing closed` | Exit 2. The selector's answer was rejected (not in the catalog, not the strict shape) and there is no pinned model to fall back to. Add `tasks.adjudicate`. |
+| `unknown task '...' (allowed: ...)` | Only the listed tasks exist. |
+| `a model choice needs an open provider session` | A programming error when calling `resolve_model` from your own code. |
+| `... is not valid JSON (...); delete it and run legacy-graph llm choose-model --refresh` | The recorded choice is damaged; delete it and choose again. |
+| `llm choose-model needs a real provider (llm.provider is '...')` | `choose-model` is for `claude`, `copilot`, `openai-compatible` and `anthropic-compatible`. |
+
+A calibration belongs to one model:
+
+| Message | Meaning and fix |
+|---|---|
+| `the verdicts come from more than one model (...); a calibration belongs to one model: run llm adjudicate for one model and calibrate that` | `llm calibrate` refuses a verdict file that mixes models. |
 
 ## When nothing matches
 

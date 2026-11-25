@@ -352,7 +352,8 @@ def test_every_documented_message_still_exists_in_the_code():
     assert not missing, "docs/troubleshooting.md documents messages that are not in the code:\n  " + "\n  ".join(missing)
 
 
-RAISED = {"ConfigError", "BuildError", "OutputError", "LoadError", "DatabaseError", "StatusError", "PipelineError", "AdjudicatorError", "ProviderNotConfigured", "LabelError"}
+RAISED = {"ConfigError", "BuildError", "OutputError", "LoadError", "DatabaseError", "StatusError", "PipelineError", "AdjudicatorError", "ProviderNotConfigured", "LabelError", "LiveGateError", "BudgetExhausted",
+          "FatalProviderError", "RequestNotAllowed", "ModelSelectionError", "TransportError"}
 
 
 def _longest_literal(node: ast.AST) -> str:
@@ -369,7 +370,8 @@ def _messages_in_code() -> list[tuple[str, str]]:
     """(file, longest literal piece) of what the command line can print: error classes raised, configuration problems appended to `errs`, stderr prints of the command modules."""
     found = []
     for rel in ("config.py", "output.py", "orchestrator.py", "loader.py", "status.py", "cli.py", "query/db.py", "llmlink/settings.py", "llmlink/cli.py", "llmlink/pipeline.py",
-                "llmlink/adjudicate.py", "llmlink/calibrate.py", "llmlink/loading.py", "viewer/assets.py", "viewer/mcpconfig.py", "adapters/codegraph/adapter.py"):
+                "llmlink/adjudicate.py", "llmlink/calibrate.py", "llmlink/loading.py", "llmlink/providers.py", "llmlink/modelsel.py", "llmlink/transport.py",
+                "llmlink/urlcheck.py", "viewer/assets.py", "viewer/mcpconfig.py", "adapters/codegraph/adapter.py"):
         tree = ast.parse(read(SRC / rel))
         for n in ast.walk(tree):
             msg = None

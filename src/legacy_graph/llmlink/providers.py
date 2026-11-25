@@ -277,16 +277,23 @@ class Session:
                     continue
                 self._count_failure()
                 self._fail(f"{e} (after {attempt} attempt{'s' if attempt != 1 else ''})")
-            usage_out = None
+            usage_in = usage_out = None
             if 200 <= resp.status < 300:
                 try:
                     data = json.loads(resp.body.decode("utf-8", "replace")) if resp.body else None
-                    usage_out = _int(((data or {}).get("usage") or {}).get("output_tokens" if self.wire == "anthropic" else "completion_tokens")) \
-                        if isinstance(data, dict) and isinstance(data.get("usage"), dict) else None
                 except ValueError:
-                    pass
+                    data = None
+                usage = data.get("usage") if isinstance(data, dict) and isinstance(data.get("usage"), dict) else {}
+                if self.wire == "anthropic":
+                    usage_in, usage_out = _int(usage.get("input_tokens")), _int(usage.get("output_tokens"))
+                else:
+                    usage_in, usage_out = _int(usage.get("prompt_tokens")), _int(usage.get("completion_tokens"))
             self.budget.settle(max_tokens, usage_out if 200 <= resp.status < 300 else 0)
             rec.update({"status": resp.status, "latency_ms": int((time.monotonic() - t0) * 1000)})
+            if usage_in is not None:
+                rec["input_tokens"] = usage_in
+            if usage_out is not None:
+                rec["output_tokens"] = usage_out
             if 200 <= resp.status < 300:
                 self._ok()
                 self.log.write(rec)

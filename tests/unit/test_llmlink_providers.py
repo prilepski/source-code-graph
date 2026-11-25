@@ -310,23 +310,60 @@ def _closed(srv, **kw):
     return LlmCfg(**base)
 
 
-@pytest.mark.parametrize("label,cfg_kw,env,fragment", [
+GATE_CASES = [
     ("live false", {"live": False}, ENV, "llm.live is not true"),
     ("no call cap", {"max_calls": None}, ENV, "both spending caps"),
     ("no token cap", {"max_output_tokens_total": None}, ENV, "both spending caps"),
     ("no key", {}, {}, "environment variable LLM_API_KEY is not set"),
     ("blank key", {}, {"LLM_API_KEY": "  "}, "LLM_API_KEY is not set"),
     ("custom variable", {"api_key_env": "MY_LLM_KEY"}, ENV, "MY_LLM_KEY is not set"),
-])
-def test_the_live_gate_refuses_before_anything_connects(label, cfg_kw, env, fragment, tmp_path):
-    with FakeLlm("openai") as srv:
-        cfg = _closed(srv, **cfg_kw)
-        with pytest.raises(adj.LiveGateError) as e:
-            providers.open_session(cfg, tmp_path, env=env)
-        assert fragment in str(e.value) and "no call is made" in str(e.value)
-        with pytest.raises(adj.LiveGateError):
-            adj.get_adjudicator("openai-compatible", "m", cfg=cfg, out_dir=tmp_path)
-        assert srv.connections == 0 and srv.seen == []
+]
+
+
+def check_the_gate_refuses(cases, tmp_path):
+    """Every case must raise LiveGateError before anything connects (the fake counts connections). AssertionError when one does not."""
+    for label, cfg_kw, env, fragment in cases:
+        with FakeLlm("openai") as srv:
+            cfg = _closed(srv, **cfg_kw)
+            for attempt in (lambda: providers.open_session(cfg, tmp_path, env=env), lambda: adj.get_adjudicator("openai-compatible", "m", cfg=cfg, out_dir=tmp_path)):
+                try:
+                    attempt()
+                except adj.LiveGateError as e:
+                    assert fragment in str(e) and "no call is made" in str(e), label
+                else:
+                    raise AssertionError(f"{label}: the gate let it through")
+            assert srv.connections == 0 and srv.seen == [], label
+
+
+@pytest.mark.parametrize("case", GATE_CASES, ids=[c[0] for c in GATE_CASES])
+def test_the_live_gate_refuses_before_anything_connects(case, tmp_path):
+    check_the_gate_refuses([case], tmp_path)
+
+
+def _gate_without(skip: str):
+    real = providers.check_live_gate
+
+    def gate(cfg, env=None):
+        env = {} if env is None else env
+        name = providers.key_env_name(cfg)
+        problems = []
+        if skip != "live" and not cfg.live:
+            problems.append("llm.live is not true")
+        if skip != "caps" and (cfg.max_calls is None or cfg.max_output_tokens_total is None):
+            problems.append("both spending caps")
+        if skip != "key" and not env.get(name, "").strip():
+            problems.append(f"{name} is not set")
+        if problems and skip != "all":
+            raise adj.LiveGateError("no call is made: " + "; ".join(problems))
+        return env.get(name, "") or "k"
+    return gate
+
+
+@pytest.mark.parametrize("skip,case", [("live", GATE_CASES[0]), ("caps", GATE_CASES[1]), ("caps", GATE_CASES[2]), ("key", GATE_CASES[3]), ("all", GATE_CASES[0])])
+def test_the_gate_test_fails_when_a_guard_is_removed(skip, case, tmp_path, monkeypatch):
+    monkeypatch.setattr(providers, "check_live_gate", _gate_without(skip))
+    with pytest.raises(AssertionError):
+        check_the_gate_refuses([case], tmp_path)
 
 
 def test_the_gate_names_everything_that_is_missing_and_default_config_is_inert(tmp_path):
@@ -396,21 +433,40 @@ def test_tls_verification_is_on_and_there_is_no_downgrade(tmp_path):
 
 
 # ------------------------------------------------------------------------------------------------------------------ the key
-def test_the_key_never_appears_in_an_error_a_log_or_a_file(wired, tmp_path, capsys):
-    provider, srv = wired
+def check_the_key_never_leaks(provider, srv, tmp_path, capsys):
+    """The assertions that prove the key stays in memory; the mutation tests below run them against a broken guard."""
     echo = {"error": {"message": f"bad request, you sent {KEY} and Bearer {KEY}"}}
     srv.chat_replies.extend([Reply(400, echo), Reply(500, echo), Reply(500, echo), Reply(500, echo), Reply(500, echo)])
     rig = Rig(srv, provider, tmp_path)
     verdicts, _ = rig.run(items(1))
     verdicts += rig.run([item(make_ref("dbo.Other"), [cand(T1)])])[0]
     assert verdicts[0]["status"] == "error" and "***" in verdicts[0]["error"]
-    blob = json.dumps(verdicts)
-    assert KEY not in blob
+    assert KEY not in json.dumps(verdicts)
     for path in tmp_path.rglob("*"):                                          # the whole output directory
         if path.is_file():
             assert KEY.encode() not in path.read_bytes(), path
     cap = capsys.readouterr()
     assert KEY not in cap.out and KEY not in cap.err
+
+
+def test_the_key_never_appears_in_an_error_a_log_or_a_file(wired, tmp_path, capsys):
+    provider, srv = wired
+    check_the_key_never_leaks(provider, srv, tmp_path, capsys)
+
+
+def test_the_leak_test_fails_when_the_scrub_guard_is_removed(wired, tmp_path, capsys, monkeypatch):
+    provider, srv = wired
+    monkeypatch.setattr(providers.Session, "scrub", lambda self, text: text)               # the guard removed
+    with pytest.raises(AssertionError):
+        check_the_key_never_leaks(provider, srv, tmp_path, capsys)
+
+
+def test_the_leak_test_fails_when_the_call_log_would_carry_the_key(wired, tmp_path, capsys, monkeypatch):
+    provider, srv = wired
+    orig = providers.CallLog.write
+    monkeypatch.setattr(providers.CallLog, "write", lambda self, rec: orig(self, {**rec, "authorization": f"Bearer {KEY}"}))
+    with pytest.raises(AssertionError):
+        check_the_key_never_leaks(provider, srv, tmp_path, capsys)
 
 
 def test_the_key_is_not_part_of_the_session_repr_or_the_call_log(tmp_path):
@@ -428,7 +484,8 @@ def test_calls_jsonl_has_provider_model_usage_and_latency_without_bodies(wired, 
     log = read_jsonl_list(tmp_path / "llm" / "calls.jsonl")
     assert len(log) == 2
     r = log[0]
-    assert set(r) == {"ts", "provider", "model", "task", "attempt", "request_hash", "temperature_sent", "status", "latency_ms"}
+    assert set(r) == {"ts", "provider", "model", "task", "attempt", "request_hash", "temperature_sent", "status", "latency_ms", "input_tokens", "output_tokens"}
+    assert (r["input_tokens"], r["output_tokens"]) == (100, 20)
     assert r["provider"] == provider and r["model"] == "test-model-1" and r["task"] == "adjudicate" and r["status"] == 200 and isinstance(r["latency_ms"], int)
 
 

@@ -118,7 +118,7 @@ class FakeLlm:
             do_GET = do_POST = _serve
 
         self.httpd = _Server(("127.0.0.1", 0), Handler)
-        self.thread = threading.Thread(target=self.httpd.serve_forever, daemon=True)
+        self.thread = threading.Thread(target=lambda: self.httpd.serve_forever(poll_interval=0.02), daemon=True)
 
     # ---- behaviour
     def respond(self, seen: Seen) -> Reply:

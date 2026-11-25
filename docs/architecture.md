@@ -54,7 +54,7 @@ publish       database, reports, manifest replace the previous ones (database fi
 | Query library | `query/` | The **only** code that reads the database: SQL for bounded queries, a numpy CSR graph for deep traversals, trust filters, redaction, a guarded `read_sql`. Opens the file read-only per call. |
 | MCP server | `mcp/` | A small stdio JSON-RPC server written for this project (no SDK dependency); the 17 tools are thin calls into `query/`. |
 | Viewer | `viewer/` | `serve`: a standard-library HTTP server (GET only, loopback) with a JSON API that **is** the MCP tools plus a few viewer queries, and a static ES-module frontend with vendored Cytoscape.js. |
-| Cross-solution linker | `llmlink/` | Stage 1: extraction, candidates, adjudicator interface (mock, cassette, inert stub), review queue, calibration. |
+| Cross-solution linker | `llmlink/` | Extraction, candidates, adjudicator interface (mock, cassette, inert stub, and HTTP providers behind the live gate: `providers.py`, `transport.py`, `modelsel.py`), review queue, per-model calibration. |
 | Installers | `install.py`, `install.sh`, `install.ps1`, `tools.lock.json` | Pinned and checksum-verified; nothing downloaded is executed. |
 
 ## Output and storage
