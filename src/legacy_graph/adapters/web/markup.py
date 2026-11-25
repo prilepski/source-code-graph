@@ -12,11 +12,10 @@ import re
 from html.parser import HTMLParser
 
 from ... import ids
-from ..refs import line_of
+from ..refs import iter_directives, line_of
 from . import styles
 from .emit import Emitter
 
-_DIRECTIVE_HEAD = re.compile(r"<%@\s*([A-Za-z]{1,40})")
 _ATTR = re.compile(r"""([A-Za-z_][\w:.\-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>%]{1,1000}))""")
 _SERVER_COMMENT = re.compile(r"<%--.*?--%>", re.S)
 _SSI = re.compile(r"""^\s*#include\s+(file|virtual)\s*=\s*["']([^"']+)["']""", re.I)
@@ -83,24 +82,6 @@ class TagCollector(HTMLParser):
 
     def unknown_decl(self, data):                                       # `<![CDATA[`, conditional comment markers: nothing to read
         pass
-
-
-def _directives(b, path: str, text: str):
-    """(name, attribute text, offset of the attribute text) of each `<%@ ... %>`; one forward pass, so a file of unclosed directives costs no more than a closed one."""
-    pos, n = 0, 0
-    while True:
-        m = _DIRECTIVE_HEAD.search(text, pos)
-        if m is None:
-            return
-        end = text.find("%>", m.end())
-        if end < 0:
-            return                                                      # nothing after this point can close it either
-        n += 1
-        if n > MAX_DIRECTIVES:
-            b.error(path, f"more than {MAX_DIRECTIVES} directives, the rest were not read")
-            return
-        yield m.group(1), text[m.end():end], m.end()
-        pos = end + 2
 
 
 def attr_line(raw: str, name: str, tag_line: int) -> int:
@@ -208,7 +189,10 @@ def scan_webforms(em: Emitter, path: str, text: str, lines: list[str]) -> None:
     src_id = ids.file_id(b.repo, path)
     text = literalize(blank(_SERVER_COMMENT, text))
     controls: dict[str, str] = {}
-    for m in _directives(b, path, text):
+    found, truncated = iter_directives(text, limit=MAX_DIRECTIVES)
+    if truncated:
+        b.error(path, f"more than {MAX_DIRECTIVES} directives, the rest were not read")
+    for m in found:
         kind = m[0].lower()
         attrs = directive_attrs(m[1])
 

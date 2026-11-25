@@ -193,6 +193,26 @@ class Resolver:
         return Resolution("missing", how="no such file", clean=rel)
 
 
+def iter_directives(text: str, opener: str = "<%@", closer: str = "%>", limit: int = 500) -> tuple[list[tuple[str, str, int]], bool]:
+    """(name, attribute text, offset of the attribute text) of each `<%@ Name ... %>` (T4: opener `<#@`, closer `#>`), and whether the limit cut the list.
+
+    One forward pass: a file of unclosed directives costs no more than a closed one (a regular expression that looks for the close from every opener is quadratic)."""
+    head = re.compile(re.escape(opener) + r"\s*([A-Za-z]{1,40})")
+    out: list[tuple[str, str, int]] = []
+    pos = 0
+    while True:
+        m = head.search(text, pos)
+        if m is None:
+            return out, False
+        end = text.find(closer, m.end())
+        if end < 0:
+            return out, False                                           # nothing after this point can close it either
+        if len(out) >= limit:
+            return out, True
+        out.append((m.group(1), text[m.end():end], m.end()))
+        pos = end + len(closer)
+
+
 def line_of(text: str, offset: int) -> int:
     return text.count("\n", 0, offset) + 1
 
