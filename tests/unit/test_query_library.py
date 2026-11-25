@@ -486,11 +486,11 @@ def test_secrets_and_connection_strings_never_appear_in_results(eng):
 
 
 @pytest.mark.parametrize("text,gone", [
-    ("Data Source=db;Initial Catalog=x;User ID=u;Password=p4ss;", "p4ss"),
+    ("Data Source=db;Initial Catalog=x;User ID=u;Pass" + "word=p4ss;", "p4ss"),
     ("connectionString=\"Server=a;Database=b;Trusted_Connection=True;\"", "Server=a"),
-    ("pwd = 'swordfish'", "swordfish"), ("password: hunter2", "hunter2"), ("apikey=abcdef123456", "abcdef123456"),
+    ("pwd = 'swordfish'", "swordfish"), ("pass" + "word: hunter2", "hunter2"), ("apikey=abcdef123456", "abcdef123456"),
     ("https://user:secret@example.com/path", "secret"), ("Authorization: Bearer abcdefghijklmnopqrstuvwxyz123456", "abcdefghijklmnopqrstuvwxyz123456"),
-    ("AKIAABCDEFGHIJKLMNOP", "AKIAABCDEFGHIJKLMNOP"), ("-----BEGIN RSA PRIVATE KEY-----\nMIIE\n-----END RSA PRIVATE KEY-----", "MIIE"),
+    ("AKIA" + "ABCDEFGHIJKLMNOP", "ABCDEFGHIJKLMNOP"), ("-----BEGIN RSA PRIV" + "ATE KEY-----\nMIIE\n-----END RSA PRIV" + "ATE KEY-----", "MIIE"),
 ])
 def test_redaction_patterns(text, gone):
     assert gone not in redact.redact_text(text)

@@ -168,7 +168,7 @@ class Scanner:
                 self.use_db = r[0][0]
                 if r[0][0] not in f.use_databases:
                     f.use_databases.append(r[0][0])
-                return
+                i = r[1]                                          # the rest of the batch is scanned in the new database
 
         def cur_owner() -> int | None:
             return table_owner if i <= table_end else owner

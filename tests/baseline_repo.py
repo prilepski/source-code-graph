@@ -1,15 +1,14 @@
 """The fixture repository for the agent baseline (designs/agent-baseline.md): one small mono-repo `shop` with a database project (SQL), three .NET
 projects and the iBATIS maps the .NET code uses, plus a vendor SQL file.
 
-Everything here is source text. The graph is built from it by the real adapters (project-build, tsql, codegraph). The iBATIS layer is
-SYNTHETIC until the xml-ibatis adapter exists (Phase 5): `baseline/synthetic_ibatis_adapter.py` writes it from `baseline/ibatis_layer.json`, and the
-XML maps below are what that layer cites, so every citation can be checked against a real line of a real file.
+Everything here is source text. The graph is built from it by the real adapters (project-build, tsql, xml, codegraph) and the link stage, so every
+citation can be checked against a real line of a real file.
 
 Layout (what calls what):
 
     Web/OrderController.Post  ->  Orders/OrderService.Place  ->  Orders/OrderRepository.Save   -> ibatis Orders.SaveOrder -> usp_SaveOrder -> Orders
                                   Orders/OrderService.Find   ->  Orders/OrderRepository.Get    -> ibatis Orders.GetOrder  -> OrderSummary -> Orders
-                                  Web/ReportJob.Run          ->  Orders/OrderRepository.Archive-> ibatis Orders.ArchiveOrder (maps to nothing: unresolved)
+                                  Web/ReportJob.Run          ->  Orders/OrderRepository.Archive-> ibatis Orders.ArchiveOrder (maps to nothing: dbo.OrdersArchive is not defined)
     Billing/InvoiceWriter.Write (no reference to Orders; calls nothing in Orders)
 """
 from __future__ import annotations
@@ -39,7 +38,9 @@ Project("{00D1A9C2-B5F0-4AF3-8072-F6C62B433612}") = "Shop", "db\\Shop.sqlproj", 
 EndProject
 """
 
-ORDERS_CS = """namespace Shop.Orders
+ORDERS_CS = """using IBatisNet.DataMapper;
+
+namespace Shop.Orders
 {
     public class Order
     {
@@ -47,27 +48,28 @@ ORDERS_CS = """namespace Shop.Orders
         public decimal Total;
     }
 
-    public static class Mapper
-    {
-        public static void Update(string statement, object parameter) { }
-        public static object Get(string statement, object parameter) { return null; }
-    }
-
     public static class OrderRepository
     {
+        private static ISqlMapper mapper;
+
         public static void Save(Order order)
         {
-            Mapper.Update("Orders.SaveOrder", order);
+            mapper.Update("Orders.SaveOrder", order);
         }
 
         public static Order Get(int id)
         {
-            return (Order)Mapper.Get("Orders.GetOrder", id);
+            return (Order)mapper.QueryForObject("Orders.GetOrder", id);
+        }
+
+        public static Order Get(int id, bool archived)
+        {
+            return Get(id);
         }
 
         public static void Archive(int id)
         {
-            Mapper.Update("Orders.ArchiveOrder", id);
+            mapper.Update("Orders.ArchiveOrder", id);
         }
     }
 
@@ -135,7 +137,7 @@ BILLING_CS = """namespace Shop.Billing
 }
 """
 
-# The iBATIS maps. Statement ids are namespace.id; the line numbers are cited by baseline/ibatis_layer.json (a test checks them).
+# The iBATIS map and its configuration (read by the xml adapter; the link stage connects the C# call sites to the statements and the statements to SQL).
 ORDERS_MAP = """<?xml version="1.0" encoding="utf-8" ?>
 <sqlMap namespace="Orders" xmlns="http://ibatis.apache.org/mapping">
   <statements>
@@ -146,6 +148,12 @@ ORDERS_MAP = """<?xml version="1.0" encoding="utf-8" ?>
 </sqlMap>
 """
 
+SQLMAP_CONFIG = """<sqlMapConfig xmlns="http://ibatis.apache.org/dataMapper">
+  <alias><typeAlias alias="Order" type="Shop.Orders.Order, Shop.Orders"/></alias>
+  <sqlMaps><sqlMap resource="Maps/Orders.xml"/></sqlMaps>
+</sqlMapConfig>
+"""
+
 VENDOR_SQL = "CREATE PROCEDURE dbo.usp_VendorSync AS\nBEGIN\n  UPDATE dbo.Orders SET Total = Total;\nEND\n"
 
 FILES: dict[str, str] = {
@@ -153,6 +161,7 @@ FILES: dict[str, str] = {
     "src/Orders/Orders.csproj": _csproj("Shop.Orders", ["Orders.cs"]),
     "src/Orders/Orders.cs": ORDERS_CS,
     "src/Orders/Maps/Orders.xml": ORDERS_MAP,
+    "src/Orders/SqlMap.config": SQLMAP_CONFIG,
     "src/Web/Web.csproj": _csproj("Shop.Web", ["Web.cs"], ["..\\Orders\\Orders.csproj"]),
     "src/Web/Web.cs": WEB_CS,
     "src/Billing/Billing.csproj": _csproj("Shop.Billing", ["Billing.cs"]),

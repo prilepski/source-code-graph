@@ -156,7 +156,7 @@ def test_nothing_unresolvable_is_guessed_it_is_listed(result):
 def test_broken_and_hostile_projects_are_errors_not_failures(result):
     by_file = {e["file"]: e["message"] for e in result["errors"]}
     assert "mismatched tag" in by_file["demo/bad/Broken.csproj"]
-    assert "DTDs" in by_file["demo/bad/Bomb.csproj"]
+    assert "entity declarations" in by_file["demo/bad/Bomb.csproj"]
     assert all(e["line"] == 1 for e in result["errors"])
 
 

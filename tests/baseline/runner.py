@@ -28,10 +28,11 @@ from legacy_graph.query import GraphStore, QueryEngine       # noqa: E402
 
 REPO = "shop"
 STRUCTURAL = {"CONTAINS", "HAS_COLUMN", "MEMBER_OF_PROJECT", "PART_OF_SOLUTION"}
-# Snippet conventions the check tolerates: codegraph edges carry "<callee> [<resolution kind>]" (the callee must be on the line); project edges carry the
+# Snippet conventions the check tolerates (descriptor snippets are checked for file and line only): codegraph edges carry "<callee> [<resolution kind>]" (the callee must be on the line); project edges carry the
 # start tag of the element; the tsql adapter's DEPENDS_ON snippets describe the dependency ("trigger on dbo.Orders", "HISTORY_TABLE = dbo.Orders_History"); they are not the
 # text of the cited line, so only the file and line are checked for them.
 DESCRIPTIVE_SNIPPETS = {"DEPENDS_ON"}
+DESCRIPTIVE_PRODUCERS = ("linker-",)          # the link stage cites a line with a descriptor (`iBATIS statement "Orders.SaveOrder"`, `procedure statement`)
 
 
 @dataclass
@@ -43,14 +44,10 @@ class Fixture:
 
 
 def build_fixture(tmp: Path, with_dotnet: bool = True) -> Fixture:
-    """The real adapters (project-build, tsql and, with_dotnet, codegraph) plus the synthetic iBATIS layer, on the fixture repository."""
+    """The real adapters (project-build, tsql, xml and, with_dotnet, codegraph) and the link stage, on the fixture repository."""
     tmp = Path(tmp)
     repo = baseline_repo.write_repo(tmp / "src" / REPO)
-    synth = [sys.executable, str(HERE / "synthetic_ibatis_adapter.py"), "--repo-name", "{repo_name}", "--repo-path", "{repo_path}", "--out", "{out_dir}"]
-    if not with_dotnet:
-        synth.append("--without-dotnet")
-    adapters = [{"builtin": "project-build"}, {"builtin": "tsql"}] + ([{"builtin": "codegraph"}] if with_dotnet else []) + \
-               [{"name": "synthetic-ibatis", "command": synth, "timeout_seconds": 120}]
+    adapters = [{"builtin": "project-build"}, {"builtin": "tsql"}, {"builtin": "xml"}] + ([{"builtin": "codegraph"}] if with_dotnet else [])
     cfg = tmp / "config.json"
     cfg.write_text(json.dumps({"version": 1, "output": {"dir": str(tmp / "out")}, "repositories": [{"name": REPO, "path": str(repo)}],
                                "adapters": adapters}), encoding="utf-8")
@@ -71,7 +68,6 @@ class Q:
     absent: tuple = ()                          # node ids that must not be
     cited: tuple = ()                           # (src, rel, dst, file, line): edges that must be in the answer, with this exact citation (file/line None = any)
     check: object = None                        # extra: callable(result) -> list of problems
-    synthetic: bool = False                     # answered from the synthetic iBATIS layer
     needs_dotnet: bool = False
     answer: str = ""                            # the expected answer in words, for the documentation
 
@@ -108,7 +104,7 @@ def citation_problem(repo_root: Path, edge: dict) -> str | None:
     lines = p.read_bytes().decode("utf-8", errors="replace").splitlines()
     if not 1 <= line <= len(lines):
         return f"{f}:{line} is outside the file ({len(lines)} lines)"
-    if snip and edge["rel"] not in DESCRIPTIVE_SNIPPETS:
+    if snip and edge["rel"] not in DESCRIPTIVE_SNIPPETS and not str(edge.get("producer", "")).startswith(DESCRIPTIVE_PRODUCERS):
         core = snip.split(" [")[0] if edge.get("evidence_class") == "codegraph" else snip       # codegraph snippets are "<callee> [<resolution kind>]"
         want = re.sub(r"/?>$", "", _norm(core))                                                  # project snippets are the start tag, the line may end "/>"
         if want not in re.sub(r"/?>$", "", _norm(lines[line - 1])):
@@ -195,11 +191,9 @@ evidence class and confidence (and a snippet for anything read from source), the
 and nothing that must stay hidden (vendor code, low-confidence edges) appears.
 
 **Data.** `tests/baseline_repo.py` writes one small mono-repo `shop`: a database project (SQL Server objects, the repository of `tests/tsql_repo.py`), three
-.NET projects, the iBATIS map the .NET code uses, and a vendor SQL file. The graph is built by the real adapters (project-build, tsql, codegraph).
-**The iBATIS layer is synthetic**: the xml-ibatis adapter belongs to Phase 5, so `tests/baseline/ibatis_layer.json` holds hand-written statements and links
-(`CALLS` caller to statement, `MAPS_TO`/`READS`/`EXECUTES` statement to SQL object) in the schema's shape, every record under the producer
-`synthetic-ibatis@0`, citing real lines of the fixture (a test checks them). Questions that depend on it are marked *synthetic*. When Phase 5 lands the layer
-is replaced by the adapter's output and the questions stay the same (the placeholder test `test_ibatis_questions_with_the_real_adapter` marks the work).
+.NET projects, the iBATIS map and configuration the .NET code uses, and a vendor SQL file. The graph is built by the real adapters (project-build, tsql, xml,
+codegraph) and the link stage: nothing is hand-written. (The first version of this baseline, before the Phase 5 adapter was merged, used a hand-written iBATIS layer
+with the same questions; it was replaced by the real adapter's output.)
 
 **Running.** `pytest tests/e2e/test_agent_baseline.py` (the .NET questions need codegraph and are skipped without it), or
 `python tests/baseline/runner.py [--no-dotnet]`, which prints the score and exits 1 when a question fails.
@@ -212,11 +206,10 @@ is replaced by the adapter's output and the questions stay the same (the placeho
 def render_document(outcomes: list[Outcome]) -> str:
     def cell(x) -> str:
         return str(x).replace("|", "\\|").replace("\n", " ")
-    rows = ["| ID | Area | Question | Tool and arguments | Expected answer | Data |", "|---|---|---|---|---|---|"]
+    rows = ["| ID | Area | Question | Tool and arguments | Expected answer |", "|---|---|---|---|---|"]
     for o in outcomes:
         q = o.q
-        data = "synthetic iBATIS layer" if q.synthetic else "real adapters"
-        rows.append(f"| {q.id} | {q.area} | {cell(q.question)} | `{q.tool}` `{cell(json.dumps(q.args, sort_keys=True))}` | {cell(q.answer)} | {data} |")
+        rows.append(f"| {q.id} | {q.area} | {cell(q.question)} | `{q.tool}` `{cell(json.dumps(q.args, sort_keys=True))}` | {cell(q.answer)} |")
     s = summary(outcomes)
     results = ["", "## Baseline result", "", "Run on the fixture above with codegraph 1.6.2. Passed / questions:", "", "| Area | Passed | Questions |", "|---|---|---|"]
     results += [f"| {a} | {p} | {n} |" for a, (p, n) in sorted(s["areas"].items())]
@@ -225,7 +218,9 @@ def render_document(outcomes: list[Outcome]) -> str:
                 "- codegraph edges carry the snippet `<callee> [<resolution kind>]` (for example `OrderService.Place [qualified-name]`), a descriptor of the call, not the text of the line; the file and line are exact. The baseline checks that the callee appears on the cited line.",
                 "- The tsql adapter's `DEPENDS_ON` snippets describe the dependency (`trigger on dbo.Orders`); the file and line are exact.",
                 "- The tsql adapter records reads and writes at table level, never at column level, so `impact_of` on a column finds nothing unless the table is asked as well (the tool says so).",
-                "- Solutions are attached to projects only: a node's solution is derived from the project that holds its file. iBATIS statements, whose XML map is not a project item, therefore group under *(no solution)* until the Phase 5 adapter links them.",
+                "- Solutions are attached to projects only: a node's solution is derived from the project that holds its file. iBATIS statements, whose XML map is not an item of any project, therefore group under *(no solution)* in `impact_of`.",
+                "- The link stage (`linker-ibatis`) cites a line with a descriptor (`iBATIS statement \"Orders.SaveOrder\"`, `procedure statement`) rather than its text; the file and line are exact, and the baseline checks those.",
+                "- The link stage gives a statement's `MAPS_TO` edge confidence 0.7 when it is found by pattern (`select * from dbo.OrderSummary`, regex evidence) and a `READS` edge 0.8, while a stored-procedure statement gets 0.95 from the configuration. With the default threshold of 0.8 the `MAPS_TO` link to the view is therefore hidden and the `READS` link shows; the questions IBATIS-02 and IBATIS-05 pin this.",
                 "- `trace_path` shows one edge between two consecutive nodes when several relationships join them (a procedure that both reads and writes a table appears with its best edge); `explain_edge` and `neighbors` show them all.",
                 ""]
     return DOC_HEAD + "\n".join(rows) + "\n" + "\n".join(results)

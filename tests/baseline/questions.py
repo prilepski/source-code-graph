@@ -4,8 +4,7 @@ Documented in designs/agent-baseline.md. Run by tests/e2e/test_agent_baseline.py
 Facts come from the fixture repository (tests/baseline_repo.py, tests/tsql_repo.py), which was written so that each answer can be checked by reading
 the source. Citations are (file, line) in the repository; `shop/...` is the repository-qualified path the graph stores.
 
-SQL and .NET answers come from the real adapters. The iBATIS layer is SYNTHETIC (see tests/baseline/ibatis_layer.json) until Phase 5; questions that depend on it
-carry synthetic=True.
+All answers come from the real adapters (project-build, tsql, xml, codegraph) and the link stage.
 """
 from __future__ import annotations
 
@@ -24,8 +23,7 @@ VALIDATE = "dotnet:shop.orders:Shop.Orders.OrderService.Validate(Order)"
 REPO_SAVE = "dotnet:shop.orders:Shop.Orders.OrderRepository.Save(Order)"
 REPO_GET = "dotnet:shop.orders:Shop.Orders.OrderRepository.Get(int)"
 REPO_ARCHIVE = "dotnet:shop.orders:Shop.Orders.OrderRepository.Archive(int)"
-MAPPER_UPDATE = "dotnet:shop.orders:Shop.Orders.Mapper.Update(string,object)"
-MAPPER_GET = "dotnet:shop.orders:Shop.Orders.Mapper.Get(string,object)"
+REPO_GET_BOOL = "dotnet:shop.orders:Shop.Orders.OrderRepository.Get(int,bool)"
 ORDER_TYPE = "dotnet:shop.orders:Shop.Orders.Order"
 PROJ_ORDERS, PROJ_WEB, PROJ_BILLING = "project:shop/src/Orders/Orders.csproj", "project:shop/src/Web/Web.csproj", "project:shop/src/Billing/Billing.csproj"
 ST_SAVE, ST_GET, ST_ARCHIVE = "ibatis:Orders.SaveOrder", "ibatis:Orders.GetOrder", "ibatis:Orders.ArchiveOrder"
@@ -162,14 +160,14 @@ QUESTIONS: tuple[Q, ...] = (
     Q("NET-01", ".NET", "Who calls OrderService.Place?", "callers_of", {"node": PLACE}, nodes=(POST,),
       cited=((POST, "CALLS", PLACE, WEB_CS, 9),), needs_dotnet=True, answer="OrderController.Post (Web.cs line 9)."),
     Q("NET-02", ".NET", "Everything that transitively calls OrderRepository.Save, up to 3 levels?", "callers_of", {"node": REPO_SAVE, "depth": 3},
-      nodes=(PLACE, POST), cited=((PLACE, "CALLS", REPO_SAVE, ORDERS_CS, 38), (POST, "CALLS", PLACE, WEB_CS, 9)),
-      check=check_depths({PLACE: 1, POST: 2}), needs_dotnet=True, answer="OrderService.Place (Orders.cs line 38), then OrderController.Post (Web.cs line 9)."),
+      nodes=(PLACE, POST), cited=((PLACE, "CALLS", REPO_SAVE, ORDERS_CS, 41), (POST, "CALLS", PLACE, WEB_CS, 9)),
+      check=check_depths({PLACE: 1, POST: 2}), needs_dotnet=True, answer="OrderService.Place (Orders.cs line 41), then OrderController.Post (Web.cs line 9)."),
     Q("NET-03", ".NET", "What does OrderController.Post call, transitively?", "callees_of", {"node": POST, "depth": 3},
-      nodes=(PLACE, VALIDATE, REPO_SAVE, MAPPER_UPDATE), cited=((PLACE, "CALLS", REPO_SAVE, ORDERS_CS, 38), (REPO_SAVE, "CALLS", MAPPER_UPDATE, ORDERS_CS, 19)),
-      check=check_depths({PLACE: 1, VALIDATE: 2, REPO_SAVE: 2, MAPPER_UPDATE: 3}), needs_dotnet=True,
-      answer="Place; then Validate and Repository.Save; then Mapper.Update."),
+      nodes=(PLACE, VALIDATE, REPO_SAVE, ST_SAVE), cited=((PLACE, "CALLS", REPO_SAVE, ORDERS_CS, 41), (REPO_SAVE, "CALLS", ST_SAVE, ORDERS_CS, 17)),
+      check=check_depths({PLACE: 1, VALIDATE: 2, REPO_SAVE: 2, ST_SAVE: 3}), needs_dotnet=True,
+      answer="Place; then Validate and Repository.Save; then the iBATIS statement Orders.SaveOrder (Orders.cs line 17)."),
     Q("NET-04", ".NET", "What is affected if OrderRepository.Get changes?", "impact_of", {"node": REPO_GET, "include_members": False},
-      nodes=(FIND, SHOW), cited=((FIND, "CALLS", REPO_GET, ORDERS_CS, 43), (SHOW, "CALLS", FIND, WEB_CS, 14)),
+      nodes=(FIND, SHOW), cited=((FIND, "CALLS", REPO_GET, ORDERS_CS, 46), (SHOW, "CALLS", FIND, WEB_CS, 14)),
       check=all_checks(check_depths({FIND: 1, SHOW: 2}), check_field("by_solution", [{"solution": "Shop", "count": 2, "by_kind": {"DotnetMethod": 2}}])),
       needs_dotnet=True, answer="Service.Find (depth 1) and OrderController.Show (depth 2), both in solution Shop."),
     Q("NET-05", ".NET", "Which projects reference the Orders project?", "dependents_of", {"node": PROJ_ORDERS}, nodes=(PROJ_WEB,), absent=(PROJ_BILLING,),
@@ -180,51 +178,56 @@ QUESTIONS: tuple[Q, ...] = (
     Q("NET-07", ".NET", "Which methods use the Order type?", "neighbors", {"node": ORDER_TYPE, "direction": "in", "rels": ["USES_TYPE"]},
       nodes=(REPO_SAVE, REPO_GET, PLACE, FIND, VALIDATE, POST, SHOW), needs_dotnet=True, answer="Save, Get, Place, Find, Validate, Post, Show."),
     Q("NET-08", ".NET", "What does Get refer to? (ambiguous name)", "resolve_name", {"name": "Get"}, status="ambiguous",
-      nodes=(REPO_GET, MAPPER_GET), needs_dotnet=True,
+      nodes=(REPO_GET, REPO_GET_BOOL), needs_dotnet=True,
       check=lambda res: [] if "node" not in res else ["an ambiguous name must not return a single node"],
-      answer="Ambiguous: OrderRepository.Get(int) and Mapper.Get(string,object). The server lists both and picks neither."),
+      answer="Ambiguous: the overloads OrderRepository.Get(int) and Get(int,bool). The server lists both and picks neither."),
     Q("NET-09", ".NET", "Which types are members of the Web project?", "neighbors", {"node": PROJ_WEB, "direction": "in", "rels": ["MEMBER_OF_PROJECT"]},
       nodes=("dotnet:shop.web:Shop.Web.OrderController", "dotnet:shop.web:Shop.Web.ReportJob"), needs_dotnet=True, answer="OrderController and ReportJob."),
 
     # ================================================================ iBATIS (SYNTHETIC layer until Phase 5)
     Q("IBATIS-01", "iBATIS", "Which SQL object does iBATIS statement Orders.SaveOrder run, and who calls it?", "where_used_ibatis", {"node": "Orders.SaveOrder"},
-      nodes=(ST_SAVE, SAVE_PROC, REPO_SAVE, PLACE, POST), synthetic=True, needs_dotnet=True,
-      cited=((ST_SAVE, "MAPS_TO", SAVE_PROC, MAP_XML, 4), (REPO_SAVE, "CALLS", ST_SAVE, ORDERS_CS, 19), (PLACE, "CALLS", REPO_SAVE, ORDERS_CS, 38), (POST, "CALLS", PLACE, WEB_CS, 9)),
+      nodes=(ST_SAVE, SAVE_PROC, REPO_SAVE, PLACE, POST), needs_dotnet=True,
+      cited=((ST_SAVE, "MAPS_TO", SAVE_PROC, MAP_XML, 4), (REPO_SAVE, "CALLS", ST_SAVE, ORDERS_CS, 17), (PLACE, "CALLS", REPO_SAVE, ORDERS_CS, 41), (POST, "CALLS", PLACE, WEB_CS, 9)),
       check=all_checks(check_depths({REPO_SAVE: 1, PLACE: 2, POST: 3}), check_field("total_callers", 3)),
-      answer="It maps to and executes dbo.usp_SaveOrder (Orders.xml line 4). Called by OrderRepository.Save (Orders.cs line 19), reached from OrderService.Place and OrderController.Post."),
+      answer="It maps to and executes dbo.usp_SaveOrder (Orders.xml line 4). Called by OrderRepository.Save (Orders.cs line 17), reached from OrderService.Place and OrderController.Post."),
     Q("IBATIS-02", "iBATIS", "What does Orders.GetOrder read?", "where_used_ibatis", {"node": ST_GET, "caller_depth": 1},
-      nodes=(SUMMARY_VIEW, REPO_GET), synthetic=True, needs_dotnet=True,
-      cited=((ST_GET, "MAPS_TO", SUMMARY_VIEW, MAP_XML, 5), (ST_GET, "READS", SUMMARY_VIEW, MAP_XML, 5), (REPO_GET, "CALLS", ST_GET, ORDERS_CS, 24)),
-      answer="The view OrderSummary (Orders.xml line 5); called by OrderRepository.Get (Orders.cs line 24)."),
+      nodes=(SUMMARY_VIEW, REPO_GET), needs_dotnet=True,
+      cited=((ST_GET, "READS", SUMMARY_VIEW, MAP_XML, 5), (REPO_GET, "CALLS", ST_GET, ORDERS_CS, 22)),
+      check=lambda res: [] if not any(e["rel"] == "MAPS_TO" for e in res["edges"]) else ["the MAPS_TO edge (regex, 0.7) must be hidden at the default threshold"],
+      answer="The view OrderSummary (Orders.xml line 5, READS, confidence 0.8). The MAPS_TO link to it is regex evidence at 0.7 and is hidden by default (IBATIS-05); called by OrderRepository.Get (Orders.cs line 22)."),
+    Q("IBATIS-05", "iBATIS", "Does Orders.GetOrder also map to the view when lower-confidence links are allowed?", "where_used_ibatis",
+      {"node": ST_GET, "caller_depth": 1, "min_confidence": 0.5}, nodes=(SUMMARY_VIEW,), needs_dotnet=True, cited=((ST_GET, "MAPS_TO", SUMMARY_VIEW, MAP_XML, 5),),
+      check=lambda res: [] if next(e for e in res["edges"] if e["rel"] == "MAPS_TO")["confidence"] == 0.7 else ["MAPS_TO is not the 0.7 regex link"],
+      answer="Yes: MAPS_TO the view OrderSummary, regex evidence, confidence 0.7 (the statement is `select * from dbo.OrderSummary`)."),
     Q("IBATIS-03", "iBATIS", "Which statement has no SQL object, and why?", "where_used_ibatis", {"node": ST_ARCHIVE},
-      nodes=(ST_ARCHIVE, REPO_ARCHIVE, RUN), synthetic=True, needs_dotnet=True,
-      check=all_checks(check_field("sql_objects", []), check_unresolved("dbo.OrdersArchive", "ibatis_sql_object_not_found", MAP_XML, 6), check_note("no edge to a SQL object")),
-      cited=((REPO_ARCHIVE, "CALLS", ST_ARCHIVE, ORDERS_CS, 29), (RUN, "CALLS", REPO_ARCHIVE, WEB_CS, 22)),
+      nodes=(ST_ARCHIVE, REPO_ARCHIVE, RUN), needs_dotnet=True,
+      check=all_checks(check_field("sql_objects", []), check_unresolved("dbo.OrdersArchive", "sql_object_not_found", MAP_XML, 6), check_note("no edge to a SQL object")),
+      cited=((REPO_ARCHIVE, "CALLS", ST_ARCHIVE, ORDERS_CS, 32), (RUN, "CALLS", REPO_ARCHIVE, WEB_CS, 22)),
       answer="Orders.ArchiveOrder updates dbo.OrdersArchive (Orders.xml line 6), which the SQL project does not define: reported as unresolved. Called by OrderRepository.Archive, reached from ReportJob.Run."),
     Q("IBATIS-04", "iBATIS", "How does the Orders.SaveOrder statement reach dbo.Orders?", "trace_path", {"source": ST_SAVE, "target": ORDERS},
-      synthetic=True, nodes=(SAVE_PROC,), check=check_paths(2, (SAVE_PROC,)),
+      nodes=(SAVE_PROC,), check=check_paths(2, (SAVE_PROC,)),
       cited=((ST_SAVE, "EXECUTES", SAVE_PROC, MAP_XML, 4),),
       answer="Through dbo.usp_SaveOrder, which reads and writes dbo.Orders (two steps)."),
 
     # ================================================================ cross-technology chains
     Q("CROSS-01", "cross-technology", "Which application code ends up writing dbo.Orders, and by which chain?", "table_usage", {"node": ORDERS},
-      synthetic=True, needs_dotnet=True,
+      needs_dotnet=True,
       cited=((SAVE_PROC, "WRITES", ORDERS, SAVE_SQL, 7),),
       check=all_checks(check_usage([SAVE_PROC, SUMMARY_VIEW], {SAVE_PROC: ["READS", "WRITES"]}),
                        check_chain(SAVE_PROC, POST, [(POST, "CALLS", PLACE), (PLACE, "CALLS", REPO_SAVE), (REPO_SAVE, "CALLS", ST_SAVE), (ST_SAVE, "EXECUTES", SAVE_PROC)]),
-                       check_chain(SUMMARY_VIEW, SHOW, [(SHOW, "CALLS", FIND), (FIND, "CALLS", REPO_GET), (REPO_GET, "CALLS", ST_GET), (ST_GET, "MAPS_TO", SUMMARY_VIEW)])),
+                       check_chain(SUMMARY_VIEW, SHOW, [(SHOW, "CALLS", FIND), (FIND, "CALLS", REPO_GET), (REPO_GET, "CALLS", ST_GET), (ST_GET, "READS", SUMMARY_VIEW)])),
       answer="usp_SaveOrder writes it: OrderController.Post -> OrderService.Place -> OrderRepository.Save -> iBATIS Orders.SaveOrder -> usp_SaveOrder. The view OrderSummary reads it, reached from OrderController.Show."),
     Q("CROSS-02", "cross-technology", "Blast radius of changing the view OrderSummary, four levels deep?", "impact_of", {"node": SUMMARY_VIEW, "depth": 4},
-      synthetic=True, needs_dotnet=True, nodes=(ST_GET, REPO_GET, FIND, SHOW),
-      cited=((ST_GET, "MAPS_TO", SUMMARY_VIEW, MAP_XML, 5), (SHOW, "CALLS", FIND, WEB_CS, 14)),
+      needs_dotnet=True, nodes=(ST_GET, REPO_GET, FIND, SHOW),
+      cited=((ST_GET, "READS", SUMMARY_VIEW, MAP_XML, 5), (SHOW, "CALLS", FIND, WEB_CS, 14)),
       check=check_depths({ST_GET: 1, REPO_GET: 2, FIND: 3, SHOW: 4}),
       answer="iBATIS Orders.GetOrder, OrderRepository.Get, OrderService.Find, OrderController.Show."),
     Q("CROSS-03", "cross-technology", "How does OrderController.Post reach dbo.Orders?", "trace_path", {"source": POST, "target": ORDERS},
-      synthetic=True, needs_dotnet=True, check=check_paths(5, (PLACE, REPO_SAVE, ST_SAVE, SAVE_PROC)),
+      needs_dotnet=True, check=check_paths(5, (PLACE, REPO_SAVE, ST_SAVE, SAVE_PROC)),
       cited=((POST, "CALLS", PLACE, WEB_CS, 9), (SAVE_PROC, "READS", ORDERS, SAVE_SQL, 5)),
       answer="Post -> Place -> Repository.Save -> iBATIS Orders.SaveOrder -> usp_SaveOrder -> dbo.Orders (five steps; the last step is shown once although the procedure both reads and writes the table)."),
     Q("CROSS-04", "cross-technology", "Which application entry points can reach the function fnLines (which reads OrderLines)?", "table_usage", {"node": ORDERLINES},
-      synthetic=True, needs_dotnet=True, nodes=(FN_LINES, FN_TOTAL),
+      needs_dotnet=True, nodes=(FN_LINES, FN_TOTAL),
       check=all_checks(check_usage([FN_LINES, FN_TOTAL], {FN_LINES: ["READS"], FN_TOTAL: ["READS"]}),
                        check_chain(FN_LINES, POST, [(POST, "CALLS", PLACE), (PLACE, "CALLS", REPO_SAVE), (REPO_SAVE, "CALLS", ST_SAVE), (ST_SAVE, "EXECUTES", SAVE_PROC),
                                                     (SAVE_PROC, "EXECUTES", FN_LINES)])),

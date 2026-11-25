@@ -13,11 +13,11 @@ Design and plan: [designs/legacy-code-graph-design-and-plan.md](designs/legacy-c
 - Phase 3 (T-SQL): complete. The built-in `tsql` adapter reads `.sql` files into tables, columns, views, procedures, functions, triggers, foreign keys,
   reads/writes/executes between them, and SQLCMD includes, with per-edge evidence and confidence. Accuracy is measured without SQL Server:
   [designs/tsql-accuracy.md](designs/tsql-accuracy.md). 
-- Phase 4 (.NET and JavaScript): complete. The built-in `codegraph` adapter maps codegraph 1.6.2 (C#, VB.NET, JavaScript) into types, methods, calls, instantiation, inheritance and type use, checks cross-project edges against the project references, and runs on a staging copy so the repository is untouched. Accuracy: [designs/codegraph-accuracy.md](designs/codegraph-accuracy.md).
-- Phase 5 (XML, iBATIS, services): in progress on its own branch.
-- Phase 6 (MCP v1): built on `dev/phase-6` (merged and tagged only after Phase 5). `legacy-graph mcp` serves a built graph to MCP clients over stdio through
-  a shared query library (`legacy_graph.query`): 17 read-only tools, trust filters, cited evidence on every edge. Agent baseline: 31 questions, all answered
-  with cited evidence ([designs/agent-baseline.md](designs/agent-baseline.md)); the iBATIS data in that baseline is synthetic until Phase 5.
+- Phase 4 (.NET and JavaScript): complete. The built-in `codegraph` adapter maps codegraph 1.6.2 (C#, VB.NET, JavaScript) into types, methods, calls, instantiation, inheritance and type use, checks cross-project edges against the project references, and runs on a staging copy so the repository is untouched. Accuracy: [designs/codegraph-accuracy.md](designs/codegraph-accuracy.md). 
+- Phase 5 (XML, iBATIS, services): built on branch `dev/phase-5`, not tagged yet. The built-in `xml` adapter reads iBATIS/MyBatis maps and configuration, application config (secrets redacted), XSD, XSLT, WSDL and ASMX/SVC; the new link stage connects C# call sites to statements, statements to stored procedures and tables, and endpoints to their classes. Accuracy: [designs/ibatis-accuracy.md](designs/ibatis-accuracy.md).
+- Phase 6 (MCP v1): built on `dev/phase-6`. `legacy-graph mcp` serves a built graph to MCP clients over stdio through
+  a shared query library (`legacy_graph.query`): 17 read-only tools, trust filters, cited evidence on every edge. Agent baseline: 32 questions, all answered
+  with cited evidence ([designs/agent-baseline.md](designs/agent-baseline.md)); the iBATIS data in that baseline comes from the Phase 5 `xml` adapter and link stage.
 
 ## Install
 
@@ -128,7 +128,7 @@ Every traversal tool takes the trust filters `min_confidence` (default 0.8), `ev
 `include_likely` (default false) and `origins`; every result states the filters applied, and every edge carries file, line, snippet (when stored), producer,
 evidence class and confidence so an answer can be cited. Strings in results are passed through a redactor for credentials and connection strings (a
 second lock; adapters should never store them). Results are capped and paged (`limit`, `next_cursor`, `truncated`). `trace_request` (ASP page or service
-operation to tables) waits for Phases 7 and 5. The query library behind the tools is `legacy_graph.query` (`QueryEngine`), shared with the future viewer.
+operation to tables) waits for Phase 7. The query library behind the tools is `legacy_graph.query` (`QueryEngine`), shared with the future viewer.
 The agent baseline questions, and how they are scored without a language model, are in [designs/agent-baseline.md](designs/agent-baseline.md).
 
 ## Development

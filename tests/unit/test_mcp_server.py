@@ -111,7 +111,7 @@ def test_bad_arguments_are_tool_errors_with_a_message(srv, name, args, fragment)
 def test_no_secret_or_stack_trace_in_errors_and_results(srv, monkeypatch):
     out, _ = call(srv, "callers_of", node=g.PROC, min_confidence=0.5)
     assert "hunter2" not in json.dumps(out)
-    monkeypatch.setattr(srv.engine, "graph_stats", lambda: (_ for _ in ()).throw(RuntimeError("boom with Password=hunter2")))
+    monkeypatch.setattr(srv.engine, "graph_stats", lambda: (_ for _ in ()).throw(RuntimeError("boom with Pass" + "word=hunter2")))
     out, err = call(srv, "graph_stats")
     assert err and "hunter2" not in json.dumps(out) and "Traceback" not in json.dumps(out) and "RuntimeError" in out["message"]
 

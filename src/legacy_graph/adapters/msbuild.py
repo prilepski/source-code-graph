@@ -3,7 +3,8 @@
 Never evaluates MSBuild: no targets run, no imports are followed. Properties are read as text and `$(Name)` references to other
 properties of the same file are expanded; anything else stays unexpanded and callers treat it as unresolved. Items and
 properties under a `Condition` are kept but flagged, because which configuration applies is unknown.
-DTDs and entities are refused (XML bombs / external entities); a file that is not well-formed XML raises `XmlError`.
+Entity declarations are refused (XML bombs, external entities) and no external DTD is ever fetched; a `<!DOCTYPE>` that only names a DTD
+(common in old iBATIS and MyBatis maps) is accepted. A file that is not well-formed XML raises `XmlError`.
 """
 from __future__ import annotations
 
@@ -28,6 +29,11 @@ class El:
     line: int
     text: str = ""
     children: list["El"] = field(default_factory=list)
+    content: list = field(default_factory=list)      # text pieces (str) and child elements, in document order
+
+    def all_text(self) -> str:
+        """The text of this element and of everything inside it, in document order (SQL inside dynamic iBATIS tags, for example)."""
+        return "".join(c if isinstance(c, str) else c.all_text() for c in self.content)
 
 
 def parse_xml(data: bytes) -> El:
@@ -40,11 +46,15 @@ def parse_xml(data: bytes) -> El:
 
     def start(name, attrs):
         el = El(name.rsplit(":", 1)[-1], dict(attrs), parser.CurrentLineNumber)
-        (stack[-1].children if stack else root).append(el)
+        if stack:
+            stack[-1].children.append(el)
+            stack[-1].content.append(el)
+        else:
+            root.append(el)
         stack.append(el)
 
     def refuse(*_a, **_k):
-        raise XmlError("DTDs and entity declarations are not accepted", parser.CurrentLineNumber)
+        raise XmlError("entity declarations are not accepted", parser.CurrentLineNumber)
 
     parser.StartElementHandler = start
     parser.EndElementHandler = lambda name: stack.pop()
@@ -52,10 +62,14 @@ def parse_xml(data: bytes) -> El:
     def chars(text):
         if stack:
             stack[-1].text += text
+            c = stack[-1].content
+            if c and isinstance(c[-1], str):
+                c[-1] += text
+            else:
+                c.append(text)
 
     parser.CharacterDataHandler = chars
-    parser.StartDoctypeDeclHandler = refuse
-    parser.EntityDeclHandler = refuse
+    parser.EntityDeclHandler = refuse                 # a DOCTYPE alone is harmless: expat does not load external DTDs
     try:
         parser.Parse(data, True)
     except expat.ExpatError as e:

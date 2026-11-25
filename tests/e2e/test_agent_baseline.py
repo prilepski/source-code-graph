@@ -1,11 +1,10 @@
 """The agent baseline (design doc Phase 6 exit criterion): baseline questions for SQL, .NET and iBATIS answered through the MCP tools with cited evidence.
 
-The graph is built by the real adapters from the small repository in tests/baseline_repo.py. The iBATIS layer is synthetic until Phase 5
-(tests/baseline/ibatis_layer.json). Questions that need .NET need codegraph and are skipped without it (CI installs it).
+The graph is built by the real adapters (project-build, tsql, xml, codegraph) and the link stage from the small repository in tests/baseline_repo.py.
+Questions that need .NET need codegraph and are skipped without it (CI installs it).
 """
 from __future__ import annotations
 
-import json
 import re
 import sys
 from pathlib import Path
@@ -78,30 +77,12 @@ def test_the_documentation_lists_every_question():
         assert q.question in text, q.id
 
 
-# ---------------------------------------------------------------------------------------------------------- the synthetic layer is honest
-def test_the_synthetic_ibatis_layer_cites_real_lines(tmp_path):
-    repo = baseline_repo.write_repo(tmp_path / "shop")
-    layer = json.loads((Path(runner.HERE) / "ibatis_layer.json").read_text(encoding="utf-8"))
-    assert layer["producer"].startswith("synthetic")
-    cites = [(n["file"], n["line"], None) for n in layer["nodes"]] + [(e["file"], e["line"], e["snippet"]) for e in layer["edges"]] + \
-            [(u["file"], u["line"], None) for u in layer["unresolved"]]
-    for f, line, snippet in cites:
-        edge = {"src": "s", "rel": "r", "dst": "d", "file": f"shop/{f}", "line": line, "snippet": snippet}
-        assert runner.citation_problem(repo, edge) is None, runner.citation_problem(repo, edge)
-
-
-def test_synthetic_records_are_labelled_so_nothing_mistakes_them_for_adapter_output(sql_only):
+# ---------------------------------------------------------------------------------------------------------- the iBATIS data is the real adapter's
+def test_ibatis_statements_come_from_the_xml_adapter_and_the_link_stage(sql_only):
     with GraphStore.from_output_dir(sql_only.out_dir).raw_connection() as con:
-        producers = {r[0] for r in con.execute("SELECT p.name FROM nodes n JOIN producers p ON p.id = n.producer_id WHERE n.key LIKE 'ibatis:%'")}
-        edge_producers = {r[0] for r in con.execute("SELECT p.name FROM edges e JOIN producers p ON p.id = e.producer_id JOIN nodes n ON n.id = e.src "
-                                                    "WHERE n.key LIKE 'ibatis:%'")}
-    assert producers == edge_producers == {"synthetic-ibatis@0"}
-
-
-@pytest.mark.skip(reason="TODO after Phase 5: the xml-ibatis adapter does not exist yet. When it does, build the fixture with it instead of the synthetic layer "
-                         "(replace tests/baseline/synthetic_ibatis_adapter.py in runner.build_fixture) and drop synthetic=True from the IBATIS and CROSS questions.")
-def test_ibatis_questions_with_the_real_adapter():
-    raise AssertionError("not implemented")
+        producers = {r[0].split("@")[0] for r in con.execute("SELECT p.name FROM nodes n JOIN producers p ON p.id = n.producer_id WHERE n.key LIKE 'ibatis:%'")}
+        edge_producers = {r[0].split("@")[0] for r in con.execute("SELECT producer FROM v_edges_named WHERE src_key LIKE 'ibatis:%' AND rel IN ('MAPS_TO', 'READS', 'EXECUTES')")}
+    assert producers == {"xml"} and edge_producers and not any("synthetic" in p for p in edge_producers)
 
 
 def test_runner_script_runs_and_scores(tmp_path):
