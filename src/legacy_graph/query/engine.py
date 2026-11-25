@@ -253,8 +253,9 @@ class QueryEngine:
         unresolved = [{"kind": r[0], "producer": r[1], "count": r[2]} for r in s.con.execute(
             "SELECT COALESCE(u.kind, '?'), COALESCE(p.name, '?'), COUNT(*) FROM unresolved u LEFT JOIN producers p ON p.id = u.producer_id "
             "GROUP BY 1, 2 ORDER BY 1, 2")]
-        return {"status": "ok", "database": {k: s.meta.get(k) for k in ("content_hash", "schema_version", "tool_version", "nodes", "edges")} |
-                {"repos": json.loads(s.meta.get("repos", "[]"))},
+        return {"status": "ok", "database": {"content_hash": s.meta.get("content_hash"), "schema_version": int(s.meta.get("schema_version", 0)),
+                                             "tool_version": s.meta.get("tool_version"), "nodes": int(s.meta.get("nodes", 0)), "edges": int(s.meta.get("edges", 0)),
+                                             "repos": json.loads(s.meta.get("repos", "[]"))},
                 "nodes": {"total": sum(nodes.values()), "by_label": nodes,
                           "by_origin": group("SELECT o.name, COUNT(*) FROM nodes n JOIN origins o ON o.id = n.origin_id GROUP BY o.name ORDER BY o.name"),
                           "by_producer": group("SELECT p.name, COUNT(*) FROM nodes n JOIN producers p ON p.id = n.producer_id GROUP BY p.name ORDER BY p.name")},

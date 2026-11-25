@@ -136,7 +136,7 @@ def build_db(tmp: Path, nodes=NODES, edges=EDGES, unresolved=UNRESOLVED, errors=
     jsonl.write_jsonl(d / "unresolved.jsonl", unresolved)
     jsonl.write_jsonl(d / "errors.jsonl", errors)
     data = assemble.assemble(assemble.find_inputs(d), S, REPOS, base=d)
-    assert data.rejections == [], [r.reason for r in data.rejections]
+    assert data.rejections == [], [r.reason for r in data.rejections[:3]]
     path = Path(tmp) / sub / "out" / "db" / "codegraph.sqlite"
     loader.build_database(path, data, S, REPOS)
     return path
