@@ -141,6 +141,7 @@ class Session:
             tuple(i for n, i in sorted(self.lk.rels.items()) if not trust.rel_allowed(n)),
             trust.applied(self.lk.evidence, self.lk.origins))
         self._label_names = {i: n for n, i in self.lk.labels.items()}
+        self.fts_failed = False                # set when the full-text index could not be used and a LIKE scan stood in
 
     @property
     def content_hash(self) -> str:
@@ -272,10 +273,13 @@ class Session:
         tokens = fts_tokens(query)
         if mode == "fts" and tokens:
             match = " ".join(f'"{t}"' for t in tokens[:-1]) + (" " if len(tokens) > 1 else "") + f'"{tokens[-1]}"*'
-            rows = self.con.execute(
-                f"SELECT n.id FROM nodes_fts f JOIN nodes n ON n.id = f.rowid WHERE nodes_fts MATCH ?{extra} "
-                f"ORDER BY bm25(nodes_fts, 10.0, 1.0), n.key LIMIT ? OFFSET ?", [match, *args, limit, offset]).fetchall()
-            return [r[0] for r in rows], "fts"
+            try:
+                rows = self.con.execute(
+                    f"SELECT n.id FROM nodes_fts f JOIN nodes n ON n.id = f.rowid WHERE nodes_fts MATCH ?{extra} "
+                    f"ORDER BY bm25(nodes_fts, 10.0, 1.0), n.key LIMIT ? OFFSET ?", [match, *args, limit, offset]).fetchall()
+                return [r[0] for r in rows], "fts"
+            except sqlite3.OperationalError:       # no usable FTS5 index on this SQLite build or database: degrade to a substring scan
+                self.fts_failed = True
         needle = query.casefold().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         rows = self.con.execute(
             f"SELECT n.id FROM nodes n WHERE lower(n.name) LIKE ? ESCAPE '\\'{extra} ORDER BY n.key LIMIT ? OFFSET ?",
@@ -307,8 +311,14 @@ class Session:
             return "none", [], "no searchable characters"
         match = '"' + " ".join(tokens) + '"'
         extra, args = (" AND n.label_id = ?", [label_id]) if label_id is not None else ("", [])
-        rows = self.con.execute(f"{NODE_SQL} JOIN nodes_fts ft ON ft.rowid = n.id WHERE nodes_fts MATCH ?{extra} ORDER BY n.key LIMIT 2000",
-                                [match, *args]).fetchall()
+        try:
+            rows = self.con.execute(f"{NODE_SQL} JOIN nodes_fts ft ON ft.rowid = n.id WHERE nodes_fts MATCH ?{extra} ORDER BY n.key LIMIT 2000",
+                                    [match, *args]).fetchall()
+        except sqlite3.OperationalError:           # no usable FTS5 index: scan ids and names for the text instead (candidates are verified below)
+            self.fts_failed = True
+            like = "%" + norm.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+            rows = self.con.execute(f"{NODE_SQL} WHERE (lower(n.key) LIKE ? ESCAPE '\\' OR lower(n.name) LIKE ? ESCAPE '\\'){extra} ORDER BY n.key LIMIT 2000",
+                                    [like, like, *args]).fetchall()
         tiers: dict[int, list[sqlite3.Row]] = {1: [], 2: []}
         for r in rows:
             key = r["key"].casefold()

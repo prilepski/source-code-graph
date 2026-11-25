@@ -66,7 +66,9 @@ def _tool(fn: Callable) -> Callable:
                 res = fn(self, s, *args, **kwargs)
             except Unresolved as u:
                 res = {"status": u.status, "query": u.text, "candidates": u.candidates, "nodes": [], "edges": [], "truncated": False,
-                       "next_cursor": None, "query_notes": u.notes, "filters": s.trust.applied}
+                       "next_cursor": None, "filters": s.trust.applied,
+                       "query_notes": u.notes + (["the full-text index could not be used on this SQLite build, so names were matched by a (slower) substring scan"]
+                                                 if s.fts_failed else [])}
         return redact_obj(res)
     return wrapper
 
@@ -138,8 +140,11 @@ class QueryEngine:
 
     def _envelope(self, s: Session, nodes: list[dict], edges: list[dict], *, truncated: bool = False, next_cursor: str | None = None,
                   notes: list[str] | None = None, **extra) -> dict:
+        notes = list(notes or [])
+        if s.fts_failed:
+            notes.append("the full-text index could not be used on this SQLite build, so names were matched by a (slower) substring scan")
         return {"status": "ok", "nodes": nodes, "edges": edges, "truncated": truncated, "next_cursor": next_cursor,
-                "query_notes": notes or [], "filters": s.trust.applied, **extra}
+                "query_notes": notes, "filters": s.trust.applied, **extra}
 
     def _rels(self, s: Session, rels, default: tuple[str, ...]) -> tuple[list[str], list[int]]:
         """The relationship set to follow: the caller's list, or `default` (plus LIKELY_ variants when allowed)."""

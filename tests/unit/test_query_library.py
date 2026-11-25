@@ -554,3 +554,61 @@ def test_the_server_holds_no_file_open_between_calls(tmp_path):
     e.impact_of(g.ORDERS)
     path.unlink()                                                                         # would fail on Windows if a connection were left open
     assert not path.exists()
+
+
+# ------------------------------------------------------------------------------------------------------ the full-text index under the guard
+def test_read_sql_can_query_the_full_text_index(eng):
+    r = eng.read_sql("SELECT rowid FROM nodes_fts WHERE nodes_fts MATCH 'saveorder' ORDER BY rowid")
+    assert r["row_count"] >= 2 and not r["truncated"]
+    j = eng.read_sql("SELECT n.key FROM nodes_fts f JOIN nodes n ON n.id = f.rowid WHERE nodes_fts MATCH ? ORDER BY n.key", ["usp_saveorder"])
+    assert g.PROC in [x[0] for x in j["rows"]]
+
+
+def test_virtual_tables_are_connected_before_the_authorizer_is_installed(db):
+    """Some SQLite builds (bundled with older Pythons) run statements of their own when a virtual table is first connected; the authorizer would
+    refuse them ("vtable constructor failed: nodes_fts"). The guard must therefore touch the index before it installs the authorizer."""
+    from legacy_graph.query import sqlguard
+    events: list[str] = []
+
+    class Spy(sqlite3.Connection):
+        def execute(self, sql, *a):
+            if "nodes_fts" in sql and "sqlite_master" not in sql:
+                events.append("user-query" if "MATCH" in sql else "connect-fts")
+            return super().execute(sql, *a)
+
+        def set_authorizer(self, cb):
+            events.append("authorizer-on" if cb else "authorizer-off")
+            return super().set_authorizer(cb)
+
+    con = sqlite3.connect(db.as_uri() + "?mode=ro", uri=True, factory=Spy)
+    try:
+        sqlguard.run_select(con, "SELECT COUNT(*) FROM nodes_fts WHERE nodes_fts MATCH 'saveorder'", None, 10, 2000)
+    finally:
+        con.close()
+    assert events.index("connect-fts") < events.index("authorizer-on") < events.index("user-query")
+
+
+@pytest.mark.parametrize("sql", ["SELECT 1 FROM nodes_fts; DELETE FROM nodes", "INSERT INTO nodes_fts(nodes_fts) VALUES('rebuild')", "DELETE FROM nodes_fts",
+                                  "WITH x AS (SELECT 1) INSERT INTO nodes_fts(nodes_fts) VALUES('rebuild')", "SELECT * FROM nodes_fts WHERE nodes_fts MATCH 'a'; PRAGMA query_only=OFF"])
+def test_the_guard_is_not_loosened_by_the_full_text_support(eng, sql):
+    with pytest.raises(QueryError):
+        eng.read_sql(sql)
+
+
+def test_search_and_resolution_degrade_to_a_substring_scan_when_the_index_is_unusable(tmp_path):
+    path = g.build_db(tmp_path, sub="nofts")
+    con = sqlite3.connect(path)
+    con.execute("DROP TABLE nodes_fts")                                   # an index that cannot be used: the same code path as a failing FTS5 connect
+    con.commit()
+    con.close()
+    e = QueryEngine(GraphStore(path))
+    note = "full-text index could not be used"
+    s = e.search_nodes("saveorder")
+    assert {g.PROC, g.STMT_SAVE} <= set(ids(s)) and s["match_mode"] == "like" and any(note in n for n in s["query_notes"])
+    r = e.resolve_name("usp_SaveOrder")
+    assert r["status"] == "ok" and r["node"]["id"] == g.PROC and any(note in n for n in r["query_notes"])
+    assert e.resolve_name("dbo.Orders")["status"] == "ambiguous"                                  # never a pick, with or without the index
+    assert e.resolve_name("Acme.Orders.OrderService.Save(Order)")["node"]["id"] == g.SAVE
+    t = e.callers_of("Orders.SaveOrder", depth=2)
+    assert {n["id"] for n in t["nodes"] if n.get("depth")} == {g.SAVE, g.SAVE_OV, g.POST} and any(note in n for n in t["query_notes"])
+    assert e.callers_of("NoSuchThing")["status"] == "not_found"
