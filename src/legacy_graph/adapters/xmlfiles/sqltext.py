@@ -50,7 +50,11 @@ def neutralise(text: str) -> str:
 
 def scan_names(path: str, sql: str) -> tuple[list[tuple[str, str, int]], int]:
     """([(kind, dotted name, line)], skipped_dynamic): kind is sql_read, sql_write or sql_exec; line is relative to the text."""
-    sql = neutralise(sql)
+    return scan_neutral(path, neutralise(sql))
+
+
+def scan_neutral(path: str, sql: str) -> tuple[list[tuple[str, str, int]], int]:
+    """The same scan for text that has no iBATIS markers left (also used for SQL found in VBScript and VB6 strings)."""
     script = split_script(sql)
     facts = scan_script(path, sql, script, {})
     out: list[tuple[str, str, int]] = []

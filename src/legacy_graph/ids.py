@@ -129,6 +129,42 @@ def vb6_id(repo: str, project_path: str, name: str) -> str:
     return f"vb6:{_check_repo(repo)}/{norm_path(project_path)}:{name}"
 
 
+def aspinc_id(repo: str, path: str) -> str:
+    """An ASP include file (a file some page or include names in `#include`): `aspinc:<repo>/<path>`."""
+    return f"aspinc:{_check_repo(repo)}/{norm_path(path)}"
+
+
+def script_id(repo: str, path: str) -> str:
+    """A script file (JS, PowerShell, batch, VBScript `.vbs`): `script:<repo>/<path>`."""
+    return f"script:{_check_repo(repo)}/{norm_path(path)}"
+
+
+def vbs_id(repo: str, path: str, name: str) -> str:
+    """A VBScript class defined in a page, include or `.vbs` file: `vbs:<repo>/<path>:<ClassName>`."""
+    if not name:
+        raise IdError("empty class name")
+    return f"vbs:{_check_repo(repo)}/{norm_path(path)}:{name}"
+
+
+def vbproc_id(owner_id: str, name: str, class_name: str | None = None) -> str:
+    """A Sub, Function or Property (Get/Let/Set share one id).
+
+    The owner is the node that holds the code (an `asp:`, `aspinc:`, `script:`, `vb6:` or `vbs:` id); its locator (the part after the first
+    colon) is reused, so the procedure id says where it lives. A procedure of a class declared inside a page is
+    `vbproc:<repo>/<path>:<Class>.<name>`; a global one is `vbproc:<repo>/<path>:<name>`; the procedures of a VB6 class or module
+    (owner `vb6:<repo>/<project>:<Class>`) are `vbproc:<repo>/<project>:<Class>.<name>`. The name is kept as first written; VB is
+    case-insensitive, so callers compare case-folded.
+    """
+    head, sep, locator = owner_id.partition(":")
+    if not sep or not locator or not name:
+        raise IdError(f"bad owner id or empty name: {owner_id!r}, {name!r}")
+    if class_name:                                        # the owner is the page/include/script holding a VBScript class
+        return f"vbproc:{locator}:{class_name}.{name}"
+    if head in ("vb6", "vbs"):                            # the owner is itself the class or module: `<repo>/<path>:<Class>`
+        return f"vbproc:{locator}.{name}"
+    return f"vbproc:{locator}:{name}"
+
+
 def com_id(progid: str) -> str:
     if not progid:
         raise IdError("empty ProgID")

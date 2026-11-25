@@ -8,12 +8,12 @@ groups:
   sql_routine:  [StoredProcedure, Function, Trigger]
   data_object:  [Table, View, Column]
   container:    [Repository, Solution, Project, Database, File, Assembly, Service, XmlSchema]
-  code_unit:    [DotnetType, DotnetMethod, JsFunction, JsClass, Vb6Class, Vb6Module, AspPage, AspInclude, ScriptFile, IbatisStatement,
+  code_unit:    [DotnetType, DotnetMethod, JsFunction, JsClass, Vb6Class, Vb6Module, VbsClass, VbProcedure, AspPage, AspInclude, ScriptFile, IbatisStatement,
                  StoredProcedure, Function, Trigger, File, Template, Pipeline]
   endpoint:     [Service, ServiceOperation, ComComponent]
 rels:
   # Structure
-  CONTAINS:             {from: [container, Table, View, DotnetType, JsClass, Vb6Class], to: ["*"]}
+  CONTAINS:             {from: [container, Table, View, DotnetType, JsClass, Vb6Class, Vb6Module, VbsClass, AspPage, AspInclude, ScriptFile], to: ["*"]}
   MEMBER_OF_PROJECT:    {from: [File, DotnetType, Vb6Class, Vb6Module, AspPage, ScriptFile, Template], to: [Project]}
   PART_OF_SOLUTION:     {from: [Project, Database], to: [Solution]}
   HAS_COLUMN:           {from: [Table, View], to: [Column]}
@@ -27,9 +27,9 @@ rels:
   CALLS:                {from: [code_unit], to: [code_unit, endpoint]}
   INHERITS:             {from: [DotnetType, JsClass, Vb6Class], to: [DotnetType, JsClass, Vb6Class]}
   IMPLEMENTS:           {from: [DotnetType, Vb6Class], to: [DotnetType, Vb6Class]}
-  IMPORTS:              {from: [File, DotnetType, ScriptFile, Project], to: [File, DotnetType, Assembly, ScriptFile, XmlSchema]}
+  IMPORTS:              {from: [File, DotnetType, ScriptFile, Project, AspPage, AspInclude], to: [File, DotnetType, Assembly, ScriptFile, XmlSchema]}
   INCLUDES:             {from: [AspPage, AspInclude, File, ScriptFile], to: [AspPage, AspInclude, File, ScriptFile]}
-  INSTANTIATES:         {from: [code_unit], to: [ComComponent, DotnetType, JsClass, Vb6Class]}
+  INSTANTIATES:         {from: [code_unit], to: [ComComponent, DotnetType, JsClass, Vb6Class, VbsClass]}
   USES_TYPE:            {from: [DotnetType, DotnetMethod, JsFunction, JsClass, IbatisStatement], to: [DotnetType, JsClass]}
   # Data
   READS:                {from: [code_unit, View], to: [data_object]}
