@@ -35,7 +35,7 @@ def make_repo(root: Path, files=None) -> Path:
     for rel, text in (files or REPO).items():
         p = root / rel
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(text, encoding="utf-8")
+        p.write_bytes(text.encode("utf-8"))                 # bytes: write_text would turn \n into \r\n on Windows and change what is tested
     return root
 
 
