@@ -23,4 +23,5 @@ legacy-graph = "legacy_graph.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-legacy_graph = ["schema/*.yaml", "rules/*.yaml"]
+legacy_graph = ["schema/*.yaml", "rules/*.yaml", "viewer/web/*.html", "viewer/web/*.css", "viewer/web/*.mjs", "viewer/web/js/*.mjs", "viewer/web/js/views/*.mjs",
+                "viewer/web/vendor/*.js", "viewer/web/vendor/MANIFEST.json", "viewer/web/vendor/licenses/*.txt"]

@@ -20,6 +20,7 @@ Design and plan: [designs/legacy-code-graph-design-and-plan.md](designs/legacy-c
   with cited evidence ([designs/agent-baseline.md](designs/agent-baseline.md)); the iBATIS data in that baseline comes from the Phase 5 `xml` adapter and link stage.
 - Phase 7 (classic ASP and VB6/COM): complete (tag `phase-7`). The built-in `vb6-asp` adapter reads ASP pages and includes, VBScript and VB6 classes and modules into pages, includes, procedures, classes and COM components, with includes, calls, instantiation by ProgID, page references and SQL found in ADO strings; the new `com` and `adosql` linkers connect a ProgID to the VB6 class that implements it, a method call to the procedure, and SQL names to tables and procedures. Accuracy: [designs/asp-vb6-accuracy.md](designs/asp-vb6-accuracy.md).
 - Phase 8 (web markup, generators, pipelines): complete (tag `phase-8`). The built-in `web` adapter reads Web Forms pages and controls, Razor views, HTML, style sheets and HTML components (page to code-behind, master page, user controls, partial views, scripts, style sheets), the `web` linker ties pages and views to their .NET types, handlers and controllers, the `generators` adapter reads T4 and CodeSmith templates and what they generate, and the `pipeline` adapter reads PowerShell, batch and CI YAML for build and deployment dependencies. Vendor noise is controlled in the classifier. Accuracy: [designs/web-generators-pipelines-accuracy.md](designs/web-generators-pipelines-accuracy.md).
+- Phase 6b (viewer): complete (tag `phase-6b`). `legacy-graph serve` opens a local, read-only web page over a built graph: Explorer, Lineage (a table traced to its procedures, iBATIS statements, .NET methods and pages), Coverage and an edge inspector with the evidence of every edge, with the MCP trust filters and DOT/Mermaid export; a build also writes `mcp/mcp.json`. Design and usage: [designs/viewer.md](designs/viewer.md).
 - Phase 9 (cross-solution LLM linker), **stage 1 done, stage 2 gated**: everything that needs no model. `legacy-graph llm extract|candidates|adjudicate|run|review|apply|calibrate` (see below and [designs/llm-linker.md](designs/llm-linker.md)). The adjudicator is an interface with a deterministic mock, a record/replay cassette and a stub that refuses to run; **no real model is called, no key is read, nothing leaves the machine** (tests enforce it). Real calls wait for the project owner's decisions (provider, snippet policy, redaction, budget, who labels the calibration set). The calibration fixture's labels were made by an AI assistant and demonstrate the tooling only.
 
 ## Install
@@ -79,6 +80,8 @@ Output (only inside `output.dir`, which must be empty or created by this tool):
   db/codegraph.sqlite     the graph: one portable file
   reports/                coverage.json/.md, classification-<repo>.json, classification-review-<repo>.md, rejected.jsonl
   work/                   intermediate JSONL (removed unless keep_intermediate); work/cache survives rebuilds
+  viewer/                 the static web viewer for `legacy-graph serve` (copied at build and on serve; theme.json is generated from the schema)
+  mcp/mcp.json            a ready-to-use MCP client configuration for `legacy-graph mcp`
 ```
 
 `{"builtin": "project-build"}` runs the adapter shipped with this package (as `python -I -m legacy_graph.adapters.project_build`, so nothing in
@@ -156,8 +159,26 @@ Every traversal tool takes the trust filters `min_confidence` (default 0.8), `ev
 `include_likely` (default false) and `origins`; every result states the filters applied, and every edge carries file, line, snippet (when stored), producer,
 evidence class and confidence so an answer can be cited. Strings in results are passed through a redactor for credentials and connection strings (a
 second lock; adapters should never store them). Results are capped and paged (`limit`, `next_cursor`, `truncated`). `trace_request` (ASP page or service
-operation to tables) waits for Phase 7. The query library behind the tools is `legacy_graph.query` (`QueryEngine`), shared with the future viewer.
+operation to tables) waits for Phase 7. The query library behind the tools is `legacy_graph.query` (`QueryEngine`), shared with the viewer.
 The agent baseline questions, and how they are scored without a language model, are in [designs/agent-baseline.md](designs/agent-baseline.md).
+
+A build also writes `<output.dir>/mcp/mcp.json`, a ready-to-use client configuration for `legacy-graph mcp` (the standard `mcpServers` shape, the output directory by absolute path, no secret).
+`--require-version` in it makes the server refuse to start under another version of the tool than the one the graph was built with.
+
+## Look at the graph (viewer)
+
+```
+legacy-graph serve --out /path/to/output          # or --config config.json; then open http://127.0.0.1:8765/
+```
+
+A local web page over the same query library, read-only (GET only, no write path, no database file served), bound to `127.0.0.1` (`--host` anything else prints a
+warning: there is no authentication). Views: **Explorer** (repository, solution, project, file, symbol tree synced with a canvas, search, details, double-click to expand a
+neighbourhood), **Lineage** (pick a table, column, procedure, iBATIS statement, page or type and see what reaches it or what it reaches as a left-to-right layered graph, with a depth
+control), **Coverage** (counts by technology, origin and producer, parse failures, unresolved references) and the **Edge inspector** (file, line, snippet, producer, evidence class,
+confidence, model and prompt version). The filters are the MCP trust controls with the same defaults; the graph on the canvas exports as DOT or Mermaid. A schema-version or
+application-id mismatch is refused (non-zero exit; the page shows the reason if the database is replaced while running), a rebuilt database is picked up without a restart.
+The frontend is plain ES modules with vendored, MIT-licensed Cytoscape.js libraries (no build step, nothing loaded from the network); everything shown from the repository is rendered
+as text and the page is served with a strict Content-Security-Policy. Details, endpoints, limits: [designs/viewer.md](designs/viewer.md).
 
 ## Development
 
@@ -165,6 +186,8 @@ The agent baseline questions, and how they are scored without a language model, 
 ./install.sh --dev                      # or: pip install -e . -r requirements-dev.txt
 cd tests && pytest
 ```
+
+The viewer's JavaScript logic is tested with `node --test` (`tests/js/`; run from pytest when Node is installed).
 
 Platform independence is a requirement: everything must run on Windows, macOS and Linux with Python 3.10+ (and Node only for codegraph).
 CI runs the tests on all three systems with Python 3.10 and 3.12.

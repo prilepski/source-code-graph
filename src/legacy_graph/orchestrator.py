@@ -25,6 +25,7 @@ from .report import write_reports
 from .review import write_review
 from .schema_def import load_schema
 from .verify import verify_database
+from .viewer import install_viewer, write_mcp_config
 
 log = logging.getLogger("legacy_graph")
 
@@ -160,6 +161,8 @@ def run_build(cfg: Config) -> BuildResult:
         from .llmlink.queue import write_queue
         write_queue(layout.root, cfg.llm)
         review_pages += [p for p in ("reports/review/queue.jsonl", "reports/review/queue.md") if (layout.root / p).is_file()]
+    install_viewer(layout.root)                      # the static viewer (legacy-graph serve) and the ready-to-use MCP client configuration
+    write_mcp_config(layout.root)
     manifest = {
         "manifest_version": 1,
         "tool": {"name": "legacy-graph", "version": __version__},
@@ -171,6 +174,8 @@ def run_build(cfg: Config) -> BuildResult:
                    "parse_errors": stats.errors, "rejected": len(data.rejections)},
         "db": {"path": layout.db.relative_to(layout.root).as_posix(), "size_bytes": stats.size_bytes, "content_hash": stats.content_hash},
         "reports": ["reports/coverage.json", "reports/coverage.md", "reports/rejected.jsonl", *review_pages],
+        "viewer": "viewer/index.html",
+        "mcp": "mcp/mcp.json",
     }
     output.atomic_write_text(layout.manifest, json.dumps(manifest, indent=2, sort_keys=True) + "\n")
     if not cfg.output.keep_intermediate:
