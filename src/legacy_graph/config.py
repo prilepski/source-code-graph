@@ -24,6 +24,10 @@ BUILTIN_ADAPTERS = {
                   "--projects-from", "{work_dir}/adapters/project-build/{repo_name}"],
     "xml": ["-I", "-m", "legacy_graph.adapters.xmlfiles", "--repo-name", "{repo_name}", "--repo-path", "{repo_path}",
             "--out", "{out_dir}", "--files-from", "{work_dir}/classify/{repo_name}/nodes.jsonl"],
+    # classic ASP, VBScript, VB6 classes and modules; reads the project-build adapter's output when it ran first (for MEMBER_OF_PROJECT)
+    "vb6-asp": ["-I", "-m", "legacy_graph.adapters.vbasp", "--repo-name", "{repo_name}", "--repo-path", "{repo_path}",
+                "--out", "{out_dir}", "--files-from", "{work_dir}/classify/{repo_name}/nodes.jsonl",
+                "--projects-from", "{work_dir}/adapters/project-build/{repo_name}"],
     "tsql": ["-I", "-m", "legacy_graph.adapters.tsql", "--repo-name", "{repo_name}", "--repo-path", "{repo_path}",
              "--out", "{out_dir}", "--files-from", "{work_dir}/classify/{repo_name}/nodes.jsonl",
              "--cache-dir", "{work_dir}/cache/tsql"],

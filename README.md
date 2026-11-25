@@ -15,6 +15,7 @@ Design and plan: [designs/legacy-code-graph-design-and-plan.md](designs/legacy-c
   [designs/tsql-accuracy.md](designs/tsql-accuracy.md). 
 - Phase 4 (.NET and JavaScript): complete. The built-in `codegraph` adapter maps codegraph 1.6.2 (C#, VB.NET, JavaScript) into types, methods, calls, instantiation, inheritance and type use, checks cross-project edges against the project references, and runs on a staging copy so the repository is untouched. Accuracy: [designs/codegraph-accuracy.md](designs/codegraph-accuracy.md). 
 - Phase 5 (XML, iBATIS, services): built on branch `dev/phase-5`, not tagged yet. The built-in `xml` adapter reads iBATIS/MyBatis maps and configuration, application config (secrets redacted), XSD, XSLT, WSDL and ASMX/SVC; the new link stage connects C# call sites to statements, statements to stored procedures and tables, and endpoints to their classes. Accuracy: [designs/ibatis-accuracy.md](designs/ibatis-accuracy.md).
+- Phase 7 (classic ASP and VB6/COM): built on branch `dev/phase-7`, not tagged yet. The built-in `vb6-asp` adapter reads ASP pages and includes, VBScript and VB6 classes and modules into pages, includes, procedures, classes and COM components, with includes, calls, instantiation by ProgID, page references and SQL found in ADO strings; the new `com` and `adosql` linkers connect a ProgID to the VB6 class that implements it, a method call to the procedure, and SQL names to tables and procedures. Accuracy: [designs/asp-vb6-accuracy.md](designs/asp-vb6-accuracy.md).
 - Phase 6 (MCP v1): built on `dev/phase-6`. `legacy-graph mcp` serves a built graph to MCP clients over stdio through
   a shared query library (`legacy_graph.query`): 17 read-only tools, trust filters, cited evidence on every edge. Agent baseline: 32 questions, all answered
   with cited evidence ([designs/agent-baseline.md](designs/agent-baseline.md)); the iBATIS data in that baseline comes from the Phase 5 `xml` adapter and link stage.
@@ -94,6 +95,8 @@ MPL-2.0 packages, so it is not installed by default; without it the adapter runs
 and the project references. It indexes only first-party, generated and demo `.cs`, `.vb` and `.js` files, in a copy of them under `work/`: the repository is never
 written to, telemetry and every other network feature of codegraph are switched off, and codegraph's own database is read and discarded. Plan for 2.6 to 3.2 GB of
 memory at about 5,000 files (codegraph's own).
+
+`{"builtin": "vb6-asp"}` reads classic ASP (`.asp`, `.asa`, `.inc` and every file a page includes), VBScript (`.vbs`) and VB6 (`.vbp` projects with their `.cls` and `.bas`). It is lexical (nothing is evaluated or executed) and should come after `project-build` (for `MEMBER_OF_PROJECT`) and `tsql` (so the SQL names it finds in strings can be linked). What it cannot settle is listed in `unresolved`: a `CreateObject` with a non-literal argument (`late_bound_createobject`), an include built at run time, an ambiguous `virtual` include or ProgID, a name two scopes define differently. SQL names that the repository does not define stay `sql_object_not_found`.
 
 An adapter is any executable that writes `nodes.jsonl` and `edges.jsonl` (and optionally `errors.jsonl`, `unresolved.jsonl`) into the
 `{out_dir}` it is given; the record format is in section 5 of the design doc. A non-zero exit code fails the build.
