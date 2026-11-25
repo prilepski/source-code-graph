@@ -26,7 +26,7 @@ _TOKEN = re.compile(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*")
 _NOT_TYPES = {"dynamic", "object", "string", "int", "long", "short", "bool", "byte", "char", "decimal", "double", "float", "void", "var",
               "ienumerable", "ilist", "list", "icollection", "ienumerator", "dictionary", "idictionary", "iqueryable", "nullable", "task",
               "keyvaluepair", "tuple", "array", "hashset", "ihtmlstring", "mvchtmlstring", "action", "func", "datetime", "guid", "type"}
-NEUTRAL_VIEW_FOLDERS = {"shared", "displaytemplates", "editortemplates", "web.config"}
+NEUTRAL_VIEW_FOLDERS = {"shared", "displaytemplates", "editortemplates", "definitiontemplates", "web.config"}
 MAX_TYPES_PER_DIRECTIVE = 4
 
 
@@ -40,34 +40,36 @@ def _views_root(path: str) -> tuple[str, str]:
     return "", ""
 
 
-def _view_candidates(path: str, name: str) -> list[str]:
+def _view_candidates(path: str, name: str) -> list[tuple[str, float]]:
+    """Where a view engine looks for `name`, in order, with the confidence of each place: the controller's folder and `Shared` are MVC's own search
+    locations (0.9); the view's own directory (0.8) and the `Views` root (0.7, a convention of modular CMS view engines such as Orchard's) are not."""
     root, folder = _views_root(path)
     here = posixpath.dirname(path)
     stem = name if re.search(r"\.(?:cshtml|vbhtml)$", name, re.I) else None
     exts = [""] if stem else [".cshtml", ".vbhtml"]
-    out: list[str] = []
+    out: list[tuple[str, float]] = []
     for ext in exts:
         n = name + ext
         if root:
             if folder:
-                out.append(f"{root}/{folder}/{n}")
-            out.append(f"{root}/Shared/{n}")
-            out.append(f"{root}/{n}")
-        out.append(posixpath.join(here, n) if here else n)
+                out.append((f"{root}/{folder}/{n}", 0.9))
+            out.append((f"{root}/Shared/{n}", 0.9))
+        out.append((posixpath.join(here, n) if here else n, 0.8))
+        if root:
+            out.append((f"{root}/{n}", 0.7))
     return out
 
 
 def resolve_view(em: Emitter, path: str, name: str) -> Resolution:
-    """A view name by the MVC search order: the controller's folder, `Shared`, then the file's own directory; the first existing file wins
+    """A view name by the MVC search order: the controller's folder, `Shared`, then the file's own directory and the `Views` root; the first existing file wins
     (that is what the view engine does). Explicit paths (`~/Views/x.cshtml`, `../Shared/x`) go through the ordinary resolver."""
     if name.startswith(("~", "/")) or "/" in name and name.startswith("."):
         full = name if re.search(r"\.(?:cshtml|vbhtml)$", name, re.I) else name + ".cshtml"
         return em.rs.resolve(path, full)
-    for cand in _view_candidates(path, name):
+    for cand, conf in _view_candidates(path, name):
         hit = em.rs.exists(posixpath.normpath(cand))
         if hit:
-            return Resolution("found", hit, 0.9, "view search order", clean=name)
-    root, _ = _views_root(path)
+            return Resolution("found", hit, conf, "view search order", clean=name)
     hits = em.rs.suffix(f"Views/Shared/{name}.cshtml") + em.rs.suffix(f"Views/Shared/{name}.vbhtml")
     if len(hits) == 1:
         return Resolution("found", hits[0], CONF_SUFFIX, "unique Shared view elsewhere in the repository", clean=name)

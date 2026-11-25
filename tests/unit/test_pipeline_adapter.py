@@ -61,6 +61,20 @@ def test_secrets_never_survive_extraction():
         assert "S3cretPw" not in json.dumps(refs(line))
 
 
+def test_powershell_strings_are_not_calls():
+    ps = lambda line: [(r.kind, r.token, r.tool) for r in commands.extract(commands.preprocess(line, "tests", "ps"), "ps")]
+    assert ps('"appveyor.common.Tests.ps1",') == [] and ps("'a.ps1'") == []                              # a bare name in a list says nothing about use
+    assert ps('$p = Join-Path $PSScriptRoot "../x/step.ps1"') == [("depends", "@ROOT@/tests/../x/step.ps1", "path")]      # a path that is used, not run
+    assert ps('"$PSScriptRoot\\a.ps1"') == [("depends", "@ROOT@/tests\\a.ps1", "path")]
+    assert ps(". ./c.ps1") == [("import", "./c.ps1", ".")] and ps("./d.ps1 -x 1") == [("call", "./d.ps1", "run")]
+    assert [(r.kind, r.tool) for r in commands.extract('"./e.sh"', "any")] == [("call", "run")]              # in YAML and batch a quoted path still runs
+
+
+@pytest.mark.parametrize("line", ["Cmd = [string]$d.Cmd", "Cmd       = $x", "-ErrorAction Stop).PSObject.Properties", "$r = foo.Cmd"])
+def test_text_that_looks_like_a_file_is_not_one(line):
+    assert refs(line) == []
+
+
 def test_variable_paths_need_a_separator_and_no_call_syntax():
     assert commands.is_variable_path("$root\\x.ps1") and commands.is_variable_path("$(Out)/a.sql") and commands.is_variable_path("%OUT%\\a.sln")
     assert not commands.is_variable_path("$result.Cmd") and not commands.is_variable_path("$wc.DownloadFile($u/x.ps1")
@@ -149,7 +163,10 @@ jobs:
       - run: echo ${{{{ secrets.DEPLOY_KEY }}}} > key.txt && msbuild ${{{{ env.OUT }}}}/x.sln
 ''',
     ".github/actions/setup/action.yml": "runs:\n  using: composite\n  steps:\n    - run: ./build/prep.bat\n      shell: cmd\n",
+    ".github/workflows/dflt.yml": "on: push\ndefaults:\n  run:\n    working-directory: src/App\njobs:\n  j:\n    runs-on: x\n    steps:\n      - run: dotnet build App.csproj\n",
     ".github/workflows/other.yml": "on: workflow_call\njobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo hi\n",
+    "azd/azure.yaml": "name: x\nhooks:\n  postprovision:\n    windows:\n      shell: pwsh\n      run: ./scripts/post.ps1\n",
+    "azd/scripts/post.ps1": "# hook",
     "docker-compose.yml": "services:\n  web:\n    image: x\n    command: run.sh\n",
     ".github/dependabot.yml": "version: 2\nupdates: []\n",
     "broken.yml": "a: [1, 2\nb: {",
@@ -218,6 +235,15 @@ def test_github_workflow_edges(res):
     assert ("CALLS", PL + ".github/actions/setup/action.yml", S + "build/prep.bat") in res.edge_set()
     assert res.stats["uses_external"] == 1
     assert ("unexpanded_variable", "${{ env.OUT }}/x.sln") in res.kinds() and ("CONFIGURED_BY", gh, F + "x") not in res.edge_set()
+
+
+def test_azure_developer_cli_hooks_run_from_the_directory_of_azure_yaml(res):
+    assert res.node(PL + "azd/azure.yaml")["props"]["system"] == "azure-developer-cli"
+    assert ("CALLS", PL + "azd/azure.yaml", S + "azd/scripts/post.ps1") in res.edge_set()
+
+
+def test_github_default_working_directory(res):
+    assert ("DEPENDS_ON", PL + ".github/workflows/dflt.yml", "project:r/src/App/App.csproj") in res.edge_set()
 
 
 def test_every_edge_has_class_confidence_file_and_line(res):

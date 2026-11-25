@@ -59,7 +59,7 @@ class Emitter:
         if kind == "import":
             return "IMPORTS" if src_label == "ScriptFile" else "DEPENDS_ON"
         if kind == "read":
-            return "CONFIGURED_BY"
+            return "CONFIGURED_BY" if posixpath.splitext(target)[1].lower() not in commands.SCRIPT_EXT else "DEPENDS_ON"       # a test that reads a script as text depends on it
         return "DEPENDS_ON"
 
     # ------------------------------------------------------------------ resolution

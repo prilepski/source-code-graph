@@ -72,6 +72,9 @@ def scan_template(b: Builder, rs: Resolver, path: str, text: str, lines: list[st
         def attr(key: str) -> str:
             return attrs[key][0].strip() if key in attrs else ""
 
+        def at(key: str) -> int:                                         # the attribute's own line: a directive may span several
+            return line_of(text, off + attrs[key][1]) if key in attrs else line
+
         if kind in ("template", "codetemplate"):
             if attr("language"):
                 props["language"] = attr("language")
@@ -81,27 +84,27 @@ def scan_template(b: Builder, rs: Resolver, path: str, text: str, lines: list[st
             if attr("description"):
                 props["description"] = attr("description")[:200]
             if attr("src"):
-                _include(b, rs, path, lines, attr("src"), line, base, "codebehind", tid)
+                _include(b, rs, path, lines, attr("src"), at("src"), base, "codebehind", tid)
         elif kind == "output":
             if attr("extension"):
-                out_ext, out_line = attr("extension"), line
+                out_ext, out_line = attr("extension"), at("extension")
                 props["output_extension"] = out_ext
         elif kind == "include" and attr("file"):
-            _include(b, rs, path, lines, attr("file"), line, base, "include", tid, projects)
+            _include(b, rs, path, lines, attr("file"), at("file"), base, "include", tid, projects)
         elif kind == "assembly":
             if attr("name") and len(assemblies) < 30:
                 assemblies.append(attr("name"))
             if attr("src"):
-                _include(b, rs, path, lines, attr("src"), line, base, "source", tid)
+                _include(b, rs, path, lines, attr("src"), at("src"), base, "source", tid)
         elif kind == "import":
             imports += 1
         elif kind == "property" or kind == "parameter":
             if attr("name") and len(prop_names) < 40:
                 prop_names.append(attr("name"))
         elif kind == "register" and attr("template"):
-            _include(b, rs, path, lines, attr("template"), line, base, "register", tid)
+            _include(b, rs, path, lines, attr("template"), at("template"), base, "register", tid)
         elif kind == "map" and attr("src"):
-            _include(b, rs, path, lines, attr("src"), line, base, "map", tid, complete=".csmap")
+            _include(b, rs, path, lines, attr("src"), at("src"), base, "map", tid, complete=".csmap")
     if assemblies:
         props["assemblies"] = assemblies
     if prop_names:

@@ -13,12 +13,13 @@ import posixpath
 import re
 
 from ... import ids
-from ..msbuild import XmlError, parse_msbuild
+from ..msbuild import XmlError, parse_msbuild, parse_xml
 from ..refs import Resolver
 from ..xmlfiles.base import Builder, xml_bytes
 from . import templates
 
 PROJECT_EXTS = {".csproj", ".vbproj", ".fsproj", ".vcxproj", ".sqlproj"}
+MAX_PROPERTY_SETS = 5000
 _SEARCH_LINES = 60
 
 
@@ -50,18 +51,20 @@ def scan_projects(b: Builder, rs: Resolver, paths: list[str], tpls: dict[str, di
         for it in proj.items:
             if not it.include or "$(" in it.include:
                 continue
-            item = rs.resolve(p, it.include, base_dir=pdir, roots=False)
-            if item.status != "found":
+            inc = posixpath.normpath(posixpath.join(pdir, it.include.replace("\\", "/"))) if pdir else posixpath.normpath(it.include.replace("\\", "/"))
+            if inc.startswith(".."):
                 continue
-            idir = posixpath.dirname(item.path)
+            item = rs.resolve(p, it.include, base_dir=pdir, roots=False)         # the item file itself need not be committed (an .edmx or .resx may be missing from a checkout)
+            item_path = item.path if item.status == "found" else inc
+            idir = posixpath.dirname(item_path)
             last = it.get("LastGenOutput")
             if last and "$(" not in last:
                 out = rs.exists(posixpath.join(idir, last.replace("\\", "/")) if idir else last.replace("\\", "/"))
-                if out and out != item.path:
+                if out and out != item_path:
                     line = _line_of_tag(lines, it.line, "LastGenOutput", last)
                     snippet = f"<LastGenOutput>{last}</LastGenOutput>"
-                    if item.path in tpls:
-                        b.edge("GENERATES", tpls[item.path]["id"], ids.file_id(b.repo, out), "config", 0.95, p, line, snippet)
+                    if item_path in tpls:
+                        b.edge("GENERATES", tpls[item_path]["id"], ids.file_id(b.repo, out), "config", 0.95, p, line, snippet)
                         b.count("generates_project_metadata")
                     elif pid in project_ids and it.get("Generator"):
                         b.edge("GENERATES", pid, ids.file_id(b.repo, out), "config", 0.95, p, line, f"{it.get('Generator')}: {snippet}")
@@ -71,9 +74,51 @@ def scan_projects(b: Builder, rs: Resolver, paths: list[str], tpls: dict[str, di
                     if len(stats_out.setdefault("outputs_not_committed_samples", [])) < 20:
                         stats_out["outputs_not_committed_samples"].append(f"{p}:{it.line} {last}")
             parent = it.get("DependentUpon")
-            if parent and "$(" not in parent and item.path not in tpls:
+            if parent and "$(" not in parent and item_path not in tpls and item.status == "found":
                 tpl = rs.exists(posixpath.join(idir, parent.replace("\\", "/")) if idir else parent.replace("\\", "/"))
-                if tpl and tpl in tpls and tpl != item.path:
+                if tpl and tpl in tpls and tpl != item_path:
                     line = _line_of_tag(lines, it.line, "DependentUpon", parent)
-                    b.edge("GENERATES", tpls[tpl]["id"], ids.file_id(b.repo, item.path), "config", 0.9, p, line, f"<DependentUpon>{parent}</DependentUpon>")
+                    b.edge("GENERATES", tpls[tpl]["id"], ids.file_id(b.repo, item_path), "config", 0.9, p, line, f"<DependentUpon>{parent}</DependentUpon>")
                     b.count("generates_dependent_upon")
+
+
+def scan_csp(b: Builder, rs: Resolver, paths: list[str], tpls: dict[str, dict], stats_out: dict) -> None:
+    """CodeSmith project files: `<propertySet output="X.cs" template="X.cst">` says which file the template renders (0.95, `config`). Paths are relative to the
+    project file. An output that is not in the repository is counted, not given a node."""
+    for p in paths:
+        if posixpath.splitext(p)[1].lower() != ".csp":
+            continue
+        if b.origins.get(p) == "vendor":
+            continue
+        text = b.read(p)
+        if text is None:
+            continue
+        try:
+            root = parse_xml(xml_bytes(text))
+        except XmlError as e:
+            b.error(p, f"not parsed: {e}", getattr(e, "line", None))
+            b.count("unparsed_csp")
+            continue
+        b.count("csp_files")
+        base = posixpath.dirname(p)
+        stack, n = [root], 0
+        while stack and n < MAX_PROPERTY_SETS:
+            el = stack.pop()
+            stack.extend(reversed(el.children))
+            if el.tag.lower() != "propertyset":
+                continue
+            n += 1
+            tpl_ref, out_ref = el.attrs.get("template"), el.attrs.get("output")
+            if not tpl_ref or not out_ref or "$(" in tpl_ref + out_ref:
+                continue
+            t = rs.resolve(p, tpl_ref, base_dir=base, roots=False)
+            if t.status != "found" or t.path not in tpls:
+                continue
+            o = rs.exists(posixpath.normpath(posixpath.join(base, out_ref.replace("\\", "/"))))
+            if o and o != t.path:
+                b.edge("GENERATES", tpls[t.path]["id"], ids.file_id(b.repo, o), "config", 0.95, p, el.line, f'propertySet output="{out_ref}" template="{tpl_ref}"'[:200])
+                b.count("generates_csp")
+            elif not o:
+                b.count("outputs_not_committed")
+                if len(stats_out.setdefault("outputs_not_committed_samples", [])) < 20:
+                    stats_out["outputs_not_committed_samples"].append(f"{p}:{el.line} {out_ref}")

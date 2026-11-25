@@ -74,6 +74,8 @@ def system_of(path: str, root: Node) -> str | None:
         return "github-action"
     if isinstance(k.get("jobs"), MappingNode) and ("on" in k or "true" in k):
         return "github-actions"
+    if base in ("azure.yaml", "azure.yml") and ("hooks" in k or "services" in k):          # Azure Developer CLI: hooks that run scripts around provisioning and deployment
+        return "azure-developer-cli"
     if base == "bitbucket-pipelines.yml" and "pipelines" in k:
         return "bitbucket-pipelines"
     if ".circleci/" in low and ("jobs" in k or "workflows" in k):
@@ -112,7 +114,8 @@ class Walker:
         self.dir = posixpath.dirname(path)
 
     def run(self, root: Node) -> None:
-        self.walk(root, [""], 0)
+        # CI systems start in the repository root; the Azure Developer CLI runs its hooks from the directory of `azure.yaml`
+        self.walk(root, [self.dir] if self.system == "azure-developer-cli" else [""], 0)
 
     def walk(self, node: Node, bases: list[str], depth: int) -> None:
         self.budget -= 1
@@ -124,6 +127,12 @@ class Walker:
                 self.walk(item, bases, depth + 1)
         elif isinstance(node, MappingNode):
             keys = _keys(node)
+            run_defaults = keys.get("defaults")                          # GitHub: `defaults: run: working-directory:` for every step below
+            if isinstance(run_defaults, MappingNode) and isinstance(_keys(run_defaults).get("run"), MappingNode):
+                dk = _keys(_keys(run_defaults)["run"])
+                wd = _scalar(dk.get("working-directory"))
+                if wd and not commands._VAR.search(wd) and not wd.startswith(("/", "~")):
+                    bases = [posixpath.normpath(wd.replace("\\", "/")).strip("/.")]
             for wk in WORKDIR_KEYS:
                 wd = _scalar(keys.get(wk))
                 if wd and not commands._VAR.search(wd) and not wd.startswith(("/", "~")):

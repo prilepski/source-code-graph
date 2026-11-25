@@ -20,8 +20,7 @@ import re
 from dataclasses import dataclass
 
 SCRIPT_EXT = {".ps1", ".psm1", ".bat", ".cmd", ".sh", ".py", ".vbs", ".js"}
-CONFIG_EXT = {".config", ".json", ".xml", ".yml", ".yaml", ".psd1", ".runsettings", ".props", ".targets", ".nuspec", ".pubxml", ".publishxml", ".ini", ".settings",
-              ".csv", ".properties"}
+CONFIG_EXT = {".config", ".json", ".xml", ".yml", ".yaml", ".psd1", ".runsettings", ".props", ".targets", ".nuspec", ".pubxml", ".publishxml", ".ini", ".settings"}
 BUILD_EXT = {".sln", ".csproj", ".vbproj", ".fsproj", ".vcxproj", ".sqlproj", ".vbp", ".vbg", ".proj", ".dacpac", ".sql", ".dtsx", ".nupkg"}
 WANTED_EXT = SCRIPT_EXT | CONFIG_EXT | BUILD_EXT
 
@@ -140,7 +139,7 @@ def is_path_word(word: str) -> bool:
         return False
     if word.startswith("/") and not _looks_rooted(word):
         return False
-    if "://" in word or _SECRETISH.search(word) or "=" in word:
+    if "://" in word or _SECRETISH.search(word) or "=" in word or _VAR.search(word) or re.search(r"[()\[\]<>|*]", word) and not re.search(r"[*]", word):
         return False
     if ":" in word and not re.match(r"^[A-Za-z]:[\\/]", word):
         return False
@@ -163,11 +162,13 @@ def is_variable_path(word: str) -> bool:
     """A path with a variable in it (`$root\\x.ps1`, `$(Out)/a.sql`): it needs a separator (`$result.Cmd` is a property) and no call syntax (`$wc.Download($u/x.ps1`)."""
     if not _VAR.search(word) or _SECRETISH.search(word) or len(word) > MAX_TOKEN_LEN or "/" not in word and "\\" not in word:
         return False
-    if re.search(r"\s", word) or re.search(r"\w\(", word) or re.search(r"\$\([^)]*\)\)", word):
+    plain = re.sub(r"\$\{\{.*?\}\}", "X", word)                  # a GitHub expression may hold spaces
+    if re.search(r"\s", plain) or re.search(r"\w\(", plain) or re.search(r"\$\([^)]*\)\)", plain):
         return False
-    return ext_of(re.sub(r"[%$]\{?[^\\/\s]*\}?", "", word)) in WANTED_EXT
+    return ext_of(re.sub(r"[%$]\{?[^\\/\s]*\}?", "", plain)) in WANTED_EXT
 
 
+ASSIGNED = "\x02"          # preprocess() marks a line whose command was the value of an assignment: a path in it is used, not run
 ROOT = "@ROOT@"            # stands for the repository-relative directory of the script itself after preprocess(); the resolver treats it as an anchor
 _JOIN = re.compile(r"""\(?\s*Join-Path\s+(?:-Path\s+)?("[^"]*"|'[^']*'|[^\s)"']+)\s+(?:-ChildPath\s+)?("[^"]*"|'[^']*'|[^\s)"']+)\s*\)?""", re.I)
 
@@ -179,7 +180,9 @@ def preprocess(line: str, script_dir: str, flavor: str) -> str:
     line = re.sub(r"%~dp0\\?", lambda m: here + "/", line)
     line = re.sub(r"\$\{\{.*?\}\}", lambda m: m.group(0).replace(" ", "\x01"), line)       # a GitHub expression is one word
     if flavor == "ps":
-        line = re.sub(r"^\s*(?:\[[\w.]+\]\s*)?\$[\w:.{}]+\s*[+\-*]?=\s*", "", line)           # `$cfg = Get-Content x`: the command is what follows
+        stripped = re.sub(r"^\s*(?:\[[\w.]+\]\s*)?\$[\w:.{}]+\s*[+\-*]?=\s*", "", line)           # `$cfg = Get-Content x`: the command is what follows
+        if stripped != line:
+            line = ASSIGNED + stripped
         line = re.sub(r"(?:(?<=\s)|^)[{}](?=\s|$)", " ; ", line)                         # `if (...) { . x.ps1 }`: the braces end a command
     if "join-path" in line.lower():
         def join(m: re.Match) -> str:
@@ -191,17 +194,28 @@ def preprocess(line: str, script_dir: str, flavor: str) -> str:
 
 def extract(line: str, flavor: str = "any") -> list[CmdRef]:
     """Every reference to a repository-file-like word in one logical command line."""
-    line = strip_comment(line, flavor)
+    assigned = line.startswith(ASSIGNED)
+    line = strip_comment(line[1:] if assigned else line, flavor)
     if not line.strip():
         return []
+    # PowerShell runs a bare script path but not a string: `"x.ps1"` alone, an element of a list, or the value of `$p = Join-Path ...` only names a file
+    weak = flavor == "ps" and (assigned or line.lstrip()[:1] in ("\"", "'"))
     out: list[CmdRef] = []
     for words in _commands(tokenize(line)):
-        out += _read_command([w.replace("\x01", " ") for w in words])
+        for ref in _read_command([w.replace("\x01", " ") for w in words]):
+            if weak and ref.tool == "run":
+                if ref.token.startswith(ROOT) or "/" in ref.token or "\\" in ref.token:
+                    ref = CmdRef("depends", ref.token, "path")
+                else:
+                    continue                                               # a bare file name in a list says nothing about use
+            out.append(ref)
     return out
 
 
 def _read_command(words: list[str]) -> list[CmdRef]:
     first = words[0]
+    if len(words) > 1 and words[1] in ("=", "+=", "-=", "=="):         # `Cmd = $x.Cmd`: an assignment, not a command named Cmd
+        return []
     tool = "." if first == "." else "&" if first == "&" else _tool_name(first)
     rest = words[1:]
     refs: list[CmdRef] = []

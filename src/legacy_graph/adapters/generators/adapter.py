@@ -78,6 +78,7 @@ def run(repo: str, repo_path: Path, out: Path, files_from: Path | None = None, p
     for path, tpl in sorted(tpls.items()):
         templates.generates(b, rs, tpl, texts[path], extra)
     projectmeta.scan_projects(b, rs, paths, tpls, project_ids, extra)
+    projectmeta.scan_csp(b, rs, paths, tpls, extra)
     stats = {"files_read": len(todo), "vendor_files_skipped": vendor_skipped, "include_vendor": include_vendor,
              "templates": len(tpls), **extra}
     return write_outputs(b, out, stats)
