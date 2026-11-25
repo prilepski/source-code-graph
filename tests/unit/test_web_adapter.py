@@ -303,3 +303,36 @@ def test_oversized_file_is_an_error_record_not_a_parse(tmp_path, monkeypatch):
 def test_a_directive_without_a_close_and_empty_files(tmp_path):
     r = run_adapter("web", write_repo(tmp_path / "repo", {"e/a.aspx": "<%@ Page Inherits='X.Y'", "e/b.aspx": "", "e/c.css": "", "e/d.cshtml": ""}), tmp_path / "out")
     assert r.errors == [] and r.edges == []
+
+
+def test_a_parser_failure_is_an_error_record_and_the_run_goes_on(tmp_path, monkeypatch):
+    from legacy_graph.adapters.web import markup
+    real = markup.parse_tags
+
+    def boom(text):
+        if "BOOM" in text:
+            raise AssertionError("simulated tokenizer failure")
+        return real(text)
+
+    monkeypatch.setattr(markup, "parse_tags", boom)
+    files = {"e/bad.html": "<p>BOOM</p>", "e/good.html": '<script src="a.js"></script>', "e/a.js": "1"}
+    r = run_adapter("web", write_repo(tmp_path / "repo", files), tmp_path / "out")
+    assert [e["file"] for e in r.errors] == ["r/e/bad.html"] and r.errors[0]["message"].startswith("not parsed: AssertionError")
+    assert r.stats["unparsed_files"] == 1 and ("IMPORTS", F + "e/good.html", S + "e/a.js") in r.edge_set()
+
+
+@pytest.mark.parametrize("ref,status", [
+    ("https://cdn.example.com/a.js", "external"), ("//cdn.example.com/a.js", "external"), ("mailto:a@b.c", "ignored"), ("javascript:void(0)", "ignored"),
+    ("data:image/png;base64,AAAA", "ignored"), ("#top", "ignored"), ("", "ignored"), ("<%= Url %>/a.js", "dynamic"), ("@Model.Path", "dynamic"),
+    ("$(Out)/a.js", "dynamic"), ("a.js?v=3#x", "found"), ("..\\x\\a.js", "missing"), ("C:\\x\\a.js", "missing"),
+])
+def test_resolver_outcomes(ref, status):
+    rs = refs.Resolver(["p/a.js", "p/b.html"])
+    assert rs.resolve("p/b.html", ref).status == status
+
+
+def test_resolver_unwraps_a_lone_literal_but_not_an_expression():
+    assert refs.unwrap_helper('<%= ResolveUrl("~/a.js") %>') == "~/a.js" and refs.unwrap_helper('@Url.Content("~/a.js")') == "~/a.js"
+    assert refs.unwrap_helper('<%= ResolveUrl("~/" + x) %>') != "~/" and refs.unwrap_helper("~/a.js") == "~/a.js"
+    assert refs.iter_directives("<%@ A x=1 %><%@ B %><%@ C", "<%@", "%>")[0] == [("A", " x=1 ", 5), ("B", " ", 17)]
+    assert refs.iter_directives("<#@ a #>" * 5, "<#@", "#>", limit=2)[1] is True

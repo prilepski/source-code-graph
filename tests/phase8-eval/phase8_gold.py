@@ -37,7 +37,7 @@ SEED = 8
 # technology id -> extra file types added to the shared work tree (the corpus tests of the adapters need the files the pages refer to)
 EXTRA = {
     "aspnet_web_markup": [".js", ".css", ".csproj", ".master", ".ascx", ".htm", ".less", ".config", ".cs"],
-    "web_styling": [".aspx", ".ascx", ".master", ".htm", ".html", ".htc", ".csproj", ".resx"],
+    "web_styling": [".aspx", ".ascx", ".master", ".htm", ".html", ".htc", ".csproj", ".resx", ".cs", ".vb", ".vbproj", ".js", ".sln"],
     "codegen_t4": [".csproj", ".ttinclude", ".cs", ".vb", ".vbproj", ".resx"],
     "codegen_codesmith": [".csp", ".csmap", ".cs", ".csproj", ".vb", ".sql", ".ttinclude", ".tt"],
     "automation_scripts": [".bat", ".cmd", ".psm1", ".psd1", ".sln", ".csproj", ".sql", ".yaml"],
@@ -52,10 +52,15 @@ def load_gold() -> dict:
 
 
 def corpus(name: str) -> Path:
+    """The corpus with the extra file types, in a work tree of its own (`...__phase8`): adding files to the shared tree would change what the other corpus tests see."""
     tech = CORPORA[name]
     c = fetch.fetch_technology(tech)
-    fetch.fetch_repo(c.url, c.ref, c.path, [], EXTRA[tech])          # additive: the same work tree, more file types
-    return c.path
+    cfg = fetch.license_gate.load_config()
+    entry = next(t for t in cfg["technologies"] if t["id"] == tech)
+    dest = c.path.parent / (c.path.name + "__phase8")
+    # the extras are fetched repository-wide; the corpus's own types only inside its subpaths (sql-server-samples is a sparse sample of a huge repository)
+    fetch.fetch_repo(c.url, c.ref, dest, [], sorted(set(EXTRA[tech]) | (set() if entry["repo"].get("subpaths") else set(entry["file_types"]))))
+    return dest
 
 
 def _jsonl(p: Path) -> list[dict]:

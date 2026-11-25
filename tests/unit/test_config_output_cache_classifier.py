@@ -358,6 +358,27 @@ def test_vendor_directories_and_banners_from_orchard_and_dnn(path, head, origin,
     assert classifier.Classifier().classify(path, head) == (origin, reason)
 
 
+def test_the_demo_page_of_a_vendored_library_is_vendor_too(tmp_path):
+    """CodeMirror's `mode/<language>/index.html` sits next to vendor scripts only; an html page next to first-party scripts, or alone, stays first-party."""
+    root = tmp_path / "r"
+    files = {
+        "lib/mode/clike/clike.js": "// CodeMirror, copyright (c) by Marijn Haverbeke and others\nfunction a(){}", "lib/mode/clike/index.html": "<html/>",
+        "lib/mode/clike/test.htm": "<html/>", "lib/mode/clike/notes.txt": "x",
+        "app/Scripts/site.js": "function mine(){}", "app/Scripts/page.html": "<html/>",
+        "app/Scripts2/jquery.min.js": "x", "app/Scripts2/mine.js": "function m(){}", "app/Scripts2/page.html": "<html/>",
+        "docs/index.html": "<html/>",
+    }
+    for rel, text in files.items():
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_bytes(text.encode("utf-8"))
+    got = {f.path: (f.origin, f.reason) for f in classifier.classify_repo(repo_cfg(root)).files}
+    assert got["lib/mode/clike/index.html"] == ("vendor", "page in a directory whose scripts are all vendor")
+    assert got["lib/mode/clike/test.htm"][0] == "vendor"
+    assert got["lib/mode/clike/notes.txt"][0] == "first-party"                     # only html pages
+    assert got["app/Scripts/page.html"][0] == "first-party" and got["app/Scripts2/page.html"][0] == "first-party"          # a first-party script is next to it
+    assert got["docs/index.html"][0] == "first-party"                                # no scripts at all
+
+
 def test_a_file_that_cannot_be_deleted_is_reported_not_a_traceback(tmp_path, monkeypatch):
     """Windows cannot delete a database file that another program has open; the message must say so."""
     import shutil

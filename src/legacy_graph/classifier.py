@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import fnmatch
 import os
+import posixpath
 from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -180,7 +181,24 @@ def classify_repo(repo: RepoCfg, cfg: ClassifyCfg | None = None, exclude: list[P
             continue
         origin, reason = clf.classify(rel, head)
         files.append(FileInfo(repo.name, rel, size, digest, origin, reason))
+    files = _demo_pages_of_vendor_scripts(files)
     return ClassificationResult(files, binary, bad, cache.hits - h0, cache.misses - m0)
+
+
+def _demo_pages_of_vendor_scripts(files: list[FileInfo]) -> list[FileInfo]:
+    """An `.html` page in a directory whose scripts are all vendor (and there is at least one) is the documentation or demo page of a vendored library
+    (CodeMirror's `mode/<language>/index.html`): vendor too. Measured on Dnn.Platform: those pages were 66% of the web edges that survived the file rules."""
+    scripts: dict[str, list[bool]] = {}
+    for f in files:
+        if f.ext == ".js":
+            scripts.setdefault(posixpath.dirname(f.path), []).append(f.origin == "vendor")
+    out = []
+    for f in files:
+        d = posixpath.dirname(f.path)
+        if f.origin == "first-party" and f.ext in (".html", ".htm") and scripts.get(d) and all(scripts[d]):
+            f = FileInfo(f.repo, f.path, f.size, f.sha256, "vendor", "page in a directory whose scripts are all vendor")
+        out.append(f)
+    return out
 
 
 def to_records(repo: RepoCfg, result: ClassificationResult) -> tuple[list[dict], list[dict]]:

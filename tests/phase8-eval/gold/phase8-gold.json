@@ -1613,66 +1613,24 @@
    },
    {
     "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/index.html",
-    "label": "TP",
-    "rel": "CALLS",
-    "to": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/rst/index.html"
-   },
-   {
-    "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/forth/index.html",
+    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/rpm/changes/index.html",
     "label": "TP",
     "rel": "CALLS",
     "to": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/index.html"
    },
    {
     "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/mathematica/index.html",
-    "label": "TP",
-    "rel": "CALLS",
-    "to": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/index.html"
-   },
-   {
-    "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/javascript/json-ld.html",
-    "label": "TP",
-    "rel": "CALLS",
-    "to": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/javascript/index.html"
-   },
-   {
-    "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/soy/index.html",
-    "label": "TP",
-    "rel": "CALLS",
-    "to": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/index.html"
-   },
-   {
-    "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/slim/index.html",
-    "label": "TP",
-    "rel": "CALLS",
-    "to": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/index.html"
-   },
-   {
-    "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/shell/index.html",
-    "label": "TP",
-    "rel": "CALLS",
-    "to": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/index.html"
-   },
-   {
-    "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Admin Modules/Dnn.Modules.Console/Settings.ascx",
+    "from": "file:dnn/DNN Platform/Admin Modules/Dnn.Modules.Console/ViewConsole.ascx",
     "label": "TP",
     "rel": "IMPORTS",
-    "to": "file:dnn/DNN Platform/Admin Modules/Dnn.Modules.Console/Settings.ascx.cs"
+    "to": "file:dnn/DNN Platform/Admin Modules/Dnn.Modules.Console/ViewConsole.ascx.cs"
    },
    {
     "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Modules/CoreMessaging/View.ascx",
+    "from": "file:dnn/DNN Platform/Modules/CoreMessaging/Subscriptions.ascx",
     "label": "TP",
     "rel": "IMPORTS",
-    "to": "file:dnn/DNN Platform/Modules/CoreMessaging/View.ascx.cs"
+    "to": "file:dnn/DNN Platform/Modules/CoreMessaging/Subscriptions.ascx.cs"
    },
    {
     "corpus": "dnn",
@@ -1683,17 +1641,17 @@
    },
    {
     "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Modules/Groups/List.ascx",
+    "from": "file:dnn/DNN Platform/Modules/Groups/Setup.ascx",
     "label": "TP",
     "rel": "IMPORTS",
-    "to": "file:dnn/DNN Platform/Modules/Groups/List.ascx.cs"
+    "to": "file:dnn/DNN Platform/Modules/Groups/Setup.ascx.cs"
    },
    {
     "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Modules/HTML/EditHtml.ascx",
+    "from": "file:dnn/DNN Platform/Modules/HTML/MyWork.ascx",
     "label": "TP",
     "rel": "IMPORTS",
-    "to": "file:dnn/DNN Platform/Modules/HTML/EditHtml.ascx.cs"
+    "to": "file:dnn/DNN Platform/Modules/HTML/MyWork.ascx.cs"
    },
    {
     "corpus": "dnn",
@@ -1718,10 +1676,10 @@
    },
    {
     "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Modules/RazorHost/Settings.ascx",
+    "from": "file:dnn/DNN Platform/Modules/RazorHost/EditScript.ascx",
     "label": "TP",
     "rel": "IMPORTS",
-    "to": "file:dnn/DNN Platform/Modules/RazorHost/Settings.ascx.cs"
+    "to": "file:dnn/DNN Platform/Modules/RazorHost/EditScript.ascx.cs"
    },
    {
     "corpus": "dnn",
@@ -1739,10 +1697,17 @@
    },
    {
     "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Providers/AuthenticationProviders/DotNetNuke.Authentication.Facebook/Login.ascx",
+    "from": "file:dnn/DNN Platform/Providers/AuthenticationProviders/DotNetNuke.Authentication.LiveConnect/Settings.ascx",
     "label": "TP",
     "rel": "IMPORTS",
-    "to": "file:dnn/DNN Platform/Providers/AuthenticationProviders/DotNetNuke.Authentication.Facebook/Login.ascx.cs"
+    "to": "file:dnn/DNN Platform/Providers/AuthenticationProviders/DotNetNuke.Authentication.LiveConnect/Settings.ascx.cs"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Providers/AuthenticationProviders/DotNetNuke.Authentication.Facebook/Settings.ascx",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Providers/AuthenticationProviders/DotNetNuke.Authentication.Facebook/Settings.ascx.cs"
    },
    {
     "corpus": "dnn",
@@ -1753,10 +1718,24 @@
    },
    {
     "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Providers/HtmlEditorProviders/DNNConnect.CKE/CKEditorOptions.ascx",
+    "from": "file:dnn/DNN Platform/Providers/HtmlEditorProviders/DNNConnect.CKE/Module/EditorConfigManager.ascx",
     "label": "TP",
     "rel": "IMPORTS",
-    "to": "file:dnn/DNN Platform/Providers/HtmlEditorProviders/DNNConnect.CKE/CKEditorOptions.ascx.cs"
+    "to": "file:dnn/DNN Platform/Providers/HtmlEditorProviders/DNNConnect.CKE/Module/EditorConfigManager.ascx.cs"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/DesktopModules/Admin/Security/ProfileDefinitions.ascx",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Website/DesktopModules/Admin/Security/ProfileDefinitions.ascx.cs"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/DesktopModules/Admin/SearchResults/ResultsSettings.ascx",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Website/DesktopModules/Admin/SearchResults/ResultsSettings.ascx.cs"
    },
    {
     "corpus": "dnn",
@@ -1767,13 +1746,6 @@
    },
    {
     "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Website/DesktopModules/Admin/Security/MemberServices.ascx",
-    "label": "TP",
-    "rel": "IMPORTS",
-    "to": "file:dnn/DNN Platform/Website/DesktopModules/Admin/Security/MemberServices.ascx.cs"
-   },
-   {
-    "corpus": "dnn",
     "from": "file:dnn/DNN Platform/Website/Install/WizardUser.ascx",
     "label": "TP",
     "rel": "IMPORTS",
@@ -1781,24 +1753,38 @@
    },
    {
     "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Website/admin/Skins/logo.ascx",
+    "from": "file:dnn/DNN Platform/Website/admin/Skins/login.ascx",
     "label": "TP",
     "rel": "IMPORTS",
-    "to": "file:dnn/DNN Platform/Website/admin/Skins/Logo.ascx.cs"
+    "to": "file:dnn/DNN Platform/Website/admin/Skins/Login.ascx.cs"
    },
    {
     "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Website/admin/Sales/purchase.ascx",
+    "from": "file:dnn/DNN Platform/Website/admin/Portal/privacy.ascx",
     "label": "TP",
     "rel": "IMPORTS",
-    "to": "file:dnn/DNN Platform/Website/admin/Sales/Purchase.ascx.cs"
+    "to": "file:dnn/DNN Platform/Website/admin/Portal/Privacy.ascx.cs"
    },
    {
     "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Website/admin/Security/accessdenied.ascx",
+    "from": "file:dnn/DNN Platform/Website/admin/Containers/dropdownactions.ascx",
     "label": "TP",
     "rel": "IMPORTS",
-    "to": "file:dnn/DNN Platform/Website/admin/Security/AccessDenied.ascx.cs"
+    "to": "file:dnn/DNN Platform/Website/admin/Containers/DropDownActions.ascx.cs"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/admin/Tabs/export.ascx",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Website/admin/Tabs/Export.ascx.cs"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/admin/Modules/import.ascx",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Website/admin/Modules/Import.ascx.cs"
    },
    {
     "corpus": "dnn",
@@ -1812,21 +1798,21 @@
     "from": "file:dnn/DNN Platform/Website/Install/InstallWizard.aspx",
     "label": "TP",
     "rel": "IMPORTS",
-    "to": "file:dnn/DNN Platform/Website/Portals/_default/Skins/_default/WebControlSkin/Default/ComboBox.Default.css"
+    "to": "file:dnn/DNN Platform/Website/Resources/Shared/stylesheets/dnn.PasswordStrength.css"
    },
    {
     "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Providers/HtmlEditorProviders/DNNConnect.CKE/Browser/Browser.aspx",
+    "from": "file:dnn/DNN Platform/Providers/HtmlEditorProviders/DNNConnect.CKE/Options.aspx",
     "label": "TP",
     "rel": "IMPORTS",
-    "to": "file:dnn/DNN Platform/Providers/HtmlEditorProviders/DNNConnect.CKE/Browser/Browser.aspx.cs"
+    "to": "file:dnn/DNN Platform/Providers/HtmlEditorProviders/DNNConnect.CKE/Options.aspx.cs"
    },
    {
     "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Providers/SmtpOAuthProviders/GoogleMailAuthProvider/Authorize.aspx",
+    "from": "file:dnn/DNN Platform/Providers/SmtpOAuthProviders/ExchangeOnlineAuthProvider/Authorize.aspx",
     "label": "TP",
     "rel": "IMPORTS",
-    "to": "file:dnn/DNN Platform/Providers/SmtpOAuthProviders/GoogleMailAuthProvider/Authorize.aspx.cs"
+    "to": "file:dnn/DNN Platform/Providers/SmtpOAuthProviders/ExchangeOnlineAuthProvider/Authorize.aspx.cs"
    },
    {
     "corpus": "dnn",
@@ -1872,59 +1858,10 @@
    },
    {
     "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/asterisk/index.html",
+    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/rpm/changes/index.html",
     "label": "TP",
     "rel": "IMPORTS",
     "to": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/lib/codemirror.css"
-   },
-   {
-    "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/livescript/index.html",
-    "label": "TP",
-    "rel": "IMPORTS",
-    "to": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/theme/solarized.css"
-   },
-   {
-    "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/pig/index.html",
-    "label": "TP",
-    "rel": "IMPORTS",
-    "to": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/lib/codemirror.css"
-   },
-   {
-    "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/forth/index.html",
-    "label": "TP",
-    "rel": "IMPORTS",
-    "to": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/lib/codemirror.css"
-   },
-   {
-    "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/rst/index.html",
-    "label": "TP",
-    "rel": "IMPORTS",
-    "to": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/lib/codemirror.css"
-   },
-   {
-    "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/gfm/index.html",
-    "label": "TP",
-    "rel": "IMPORTS",
-    "to": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/lib/codemirror.css"
-   },
-   {
-    "corpus": "dnn",
-    "from": "file:dnn/Dnn.AdminExperience/ClientSide/Dnn.React.Common/src/IconButton/style.less",
-    "label": "TP",
-    "rel": "IMPORTS",
-    "to": "file:dnn/Dnn.AdminExperience/ClientSide/Dnn.React.Common/styles/index.less"
-   },
-   {
-    "corpus": "dnn",
-    "from": "file:dnn/Dnn.AdminExperience/ClientSide/Dnn.React.Common/src/PermissionGrid/style.less",
-    "label": "TP",
-    "rel": "IMPORTS",
-    "to": "file:dnn/Dnn.AdminExperience/ClientSide/Dnn.React.Common/styles/index.less"
    },
    {
     "corpus": "dnn",
@@ -1935,7 +1872,28 @@
    },
    {
     "corpus": "dnn",
-    "from": "file:dnn/Dnn.AdminExperience/ClientSide/Pages.Web/src/components/PageDetails/PageIcons/styles.module.less",
+    "from": "file:dnn/Dnn.AdminExperience/ClientSide/Dnn.React.Common/src/DnnTabs/style.less",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/Dnn.AdminExperience/ClientSide/Dnn.React.Common/styles/index.less"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/Dnn.AdminExperience/ClientSide/Dnn.React.Common/src/Modal/style.less",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/Dnn.AdminExperience/ClientSide/Dnn.React.Common/styles/index.less"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/Dnn.AdminExperience/ClientSide/Dnn.React.Common/src/FileUpload/style.less",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/Dnn.AdminExperience/ClientSide/Dnn.React.Common/styles/index.less"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/Dnn.AdminExperience/ClientSide/Pages.Web/src/components/PageDetails/PageUrl/PageExisting/style.module.less",
     "label": "TP",
     "rel": "IMPORTS",
     "to": "file:dnn/Dnn.AdminExperience/ClientSide/Pages.Web/src/less/globals.less"
@@ -1956,10 +1914,10 @@
    },
    {
     "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Dnn.ClientSide/src/styles/default-css/10.0.0/ui/ui.scss",
+    "from": "file:dnn/DNN Platform/Dnn.ClientSide/src/styles/default-css/10.0.0/default.scss",
     "label": "TP",
     "rel": "IMPORTS",
-    "to": "file:dnn/DNN Platform/Dnn.ClientSide/src/styles/default-css/10.0.0/ui/jquery-ui/jquery-ui.scss"
+    "to": "file:dnn/DNN Platform/Dnn.ClientSide/src/styles/default-css/10.0.0/base/base.scss"
    },
    {
     "corpus": "dnn",
@@ -1970,94 +1928,59 @@
    },
    {
     "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Skins/Aperture/src/scss/utilities/_backgrounds.scss",
+    "from": "file:dnn/DNN Platform/Dnn.ClientSide/src/styles/default-css/10.0.0/ui/ui.scss",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Dnn.ClientSide/src/styles/default-css/10.0.0/ui/dnn-jquery/dnn-jquery.scss"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Skins/Aperture/src/scss/sections/_header.scss",
     "label": "TP",
     "rel": "IMPORTS",
     "to": "file:dnn/DNN Platform/Skins/Aperture/src/scss/variables/_colors.scss"
    },
    {
     "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Skins/Aperture/src/scss/style.scss",
+    "from": "file:dnn/DNN Platform/Skins/Aperture/src/scss/utilities/_utilities.scss",
     "label": "TP",
     "rel": "IMPORTS",
-    "to": "file:dnn/DNN Platform/Skins/Aperture/src/scss/variables/_variables.scss"
+    "to": "file:dnn/DNN Platform/Skins/Aperture/src/scss/utilities/_overflow.scss"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Skins/Aperture/src/scss/_base.scss",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Skins/Aperture/src/scss/variables/_type.scss"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Skins/Aperture/src/scss/components/_components.scss",
+    "label": "TP",
+    "rel": "IMPORTS",
+    "to": "file:dnn/DNN Platform/Skins/Aperture/src/scss/components/_search.scss"
    },
    {
     "corpus": "dnn",
     "from": "file:dnn/DNN Platform/Skins/Aperture/src/scss/variables/_variables.scss",
     "label": "TP",
     "rel": "IMPORTS",
-    "to": "file:dnn/DNN Platform/Skins/Aperture/src/scss/variables/_controls.scss"
+    "to": "file:dnn/DNN Platform/Skins/Aperture/src/scss/variables/_colors.scss"
    },
    {
     "corpus": "dnn",
     "from": "file:dnn/DNN Platform/Website/Install/InstallWizard.aspx",
     "label": "TP",
     "rel": "IMPORTS",
-    "to": "script:dnn/DNN Platform/Website/Resources/Shared/scripts/dnn.jquery.extensions.js"
+    "to": "script:dnn/DNN Platform/Website/DesktopModules/Admin/Security/Scripts/dnn.PasswordComparer.js"
    },
    {
     "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/sass/index.html",
-    "label": "TP",
-    "rel": "IMPORTS",
-    "to": "script:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/addon/edit/matchbrackets.js"
-   },
-   {
-    "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/gherkin/index.html",
+    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/rpm/changes/index.html",
     "label": "TP",
     "rel": "IMPORTS",
     "to": "script:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/lib/codemirror.js"
-   },
-   {
-    "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/clike/index.html",
-    "label": "TP",
-    "rel": "IMPORTS",
-    "to": "script:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/clike/clike.js"
-   },
-   {
-    "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/javascript/json-ld.html",
-    "label": "TP",
-    "rel": "IMPORTS",
-    "to": "script:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/addon/comment/comment.js"
-   },
-   {
-    "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/gas/index.html",
-    "label": "TP",
-    "rel": "IMPORTS",
-    "to": "script:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/lib/codemirror.js"
-   },
-   {
-    "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/spreadsheet/index.html",
-    "label": "TP",
-    "rel": "IMPORTS",
-    "to": "script:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/spreadsheet/spreadsheet.js"
-   },
-   {
-    "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/vb/index.html",
-    "label": "TP",
-    "rel": "IMPORTS",
-    "to": "script:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/addon/runmode/runmode.js"
-   },
-   {
-    "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/handlebars/index.html",
-    "label": "TP",
-    "rel": "IMPORTS",
-    "to": "script:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/xml/xml.js"
-   },
-   {
-    "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/mode/htmlmixed/index.html",
-    "label": "TP",
-    "rel": "IMPORTS",
-    "to": "script:dnn/DNN Platform/Website/Resources/Shared/components/CodeEditor/addon/selection/selection-pointer.js"
    },
    {
     "corpus": "dnn",
@@ -2068,10 +1991,10 @@
    },
    {
     "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Modules/CoreMessaging/View.ascx",
+    "from": "file:dnn/DNN Platform/Modules/CoreMessaging/Subscriptions.ascx",
     "label": "TP",
     "rel": "INCLUDES",
-    "to": "file:dnn/DNN Platform/Modules/CoreMessaging/Subscriptions.ascx"
+    "to": "file:dnn/DNN Platform/Website/controls/labelcontrol.ascx"
    },
    {
     "corpus": "dnn",
@@ -2110,7 +2033,7 @@
    },
    {
     "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Modules/ResourceManager/Settings.ascx",
+    "from": "file:dnn/DNN Platform/Modules/ResourceManager/EditFolderMapping.ascx",
     "label": "TP",
     "rel": "INCLUDES",
     "to": "file:dnn/DNN Platform/Website/controls/labelcontrol.ascx"
@@ -2127,21 +2050,7 @@
     "from": "file:dnn/DNN Platform/Providers/HtmlEditorProviders/DNNConnect.CKE/CKEditorOptions.ascx",
     "label": "TP",
     "rel": "INCLUDES",
-    "to": "file:dnn/DNN Platform/Website/controls/labelcontrol.ascx"
-   },
-   {
-    "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Skins/Aperture/partials/_registers.ascx",
-    "label": "TP",
-    "rel": "INCLUDES",
-    "to": "file:dnn/DNN Platform/Website/admin/Skins/privacy.ascx"
-   },
-   {
-    "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Skins/Aperture/popUpSkin.ascx",
-    "label": "TP",
-    "rel": "INCLUDES",
-    "to": "file:dnn/DNN Platform/Skins/Aperture/partials/_registers-popUpSkin.ascx"
+    "to": "file:dnn/DNN Platform/Providers/HtmlEditorProviders/DNNConnect.CKE/UrlControl.ascx"
    },
    {
     "corpus": "dnn",
@@ -2152,35 +2061,56 @@
    },
    {
     "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Website/DesktopModules/Admin/Security/Register.ascx",
+    "from": "file:dnn/DNN Platform/Skins/Aperture/partials/_registers.ascx",
     "label": "TP",
     "rel": "INCLUDES",
-    "to": "file:dnn/DNN Platform/Website/controls/labelcontrol.ascx"
+    "to": "file:dnn/DNN Platform/Website/admin/Skins/Meta.ascx"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Skins/Aperture/default.ascx",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:dnn/DNN Platform/Skins/Aperture/partials/_includes.ascx"
    },
    {
     "corpus": "dnn",
     "from": "file:dnn/DNN Platform/Website/DesktopModules/Admin/Authentication/Login.ascx",
     "label": "TP",
     "rel": "INCLUDES",
-    "to": "file:dnn/DNN Platform/Website/DesktopModules/Admin/Security/Password.ascx"
+    "to": "file:dnn/DNN Platform/Website/controls/labelcontrol.ascx"
    },
    {
     "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Website/admin/Tabs/export.ascx",
+    "from": "file:dnn/DNN Platform/Website/DesktopModules/Admin/EditExtension/EditExtension.ascx",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:dnn/DNN Platform/Website/controls/sectionheadcontrol.ascx"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/DesktopModules/Admin/Security/manageusers.ascx",
+    "label": "TP",
+    "rel": "INCLUDES",
+    "to": "file:dnn/DNN Platform/Website/DesktopModules/Admin/Security/MemberServices.ascx"
+   },
+   {
+    "corpus": "dnn",
+    "from": "file:dnn/DNN Platform/Website/admin/Modules/import.ascx",
     "label": "TP",
     "rel": "INCLUDES",
     "to": "file:dnn/DNN Platform/Website/controls/labelcontrol.ascx"
    },
    {
     "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Website/admin/Security/PasswordReset.ascx",
+    "from": "file:dnn/DNN Platform/Website/admin/Tabs/import.ascx",
     "label": "TP",
     "rel": "INCLUDES",
     "to": "file:dnn/DNN Platform/Website/controls/labelcontrol.ascx"
    },
    {
     "corpus": "dnn",
-    "from": "file:dnn/DNN Platform/Website/controls/address.ascx",
+    "from": "file:dnn/DNN Platform/Website/controls/texteditor.ascx",
     "label": "TP",
     "rel": "INCLUDES",
     "to": "file:dnn/DNN Platform/Website/controls/labelcontrol.ascx"
@@ -2209,7 +2139,7 @@
    "sqlsamples": 9
   },
   "web": {
-   "dnn": 1101,
+   "dnn": 375,
    "orchard": 16
   }
  },

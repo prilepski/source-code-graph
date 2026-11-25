@@ -15,6 +15,7 @@ Design and plan: [designs/legacy-code-graph-design-and-plan.md](designs/legacy-c
   [designs/tsql-accuracy.md](designs/tsql-accuracy.md). 
 - Phase 4 (.NET and JavaScript): complete. The built-in `codegraph` adapter maps codegraph 1.6.2 (C#, VB.NET, JavaScript) into types, methods, calls, instantiation, inheritance and type use, checks cross-project edges against the project references, and runs on a staging copy so the repository is untouched. Accuracy: [designs/codegraph-accuracy.md](designs/codegraph-accuracy.md). 
 - Phase 5 (XML, iBATIS, services): built on branch `dev/phase-5`, not tagged yet. The built-in `xml` adapter reads iBATIS/MyBatis maps and configuration, application config (secrets redacted), XSD, XSLT, WSDL and ASMX/SVC; the new link stage connects C# call sites to statements, statements to stored procedures and tables, and endpoints to their classes. Accuracy: [designs/ibatis-accuracy.md](designs/ibatis-accuracy.md).
+- Phase 8 (web markup, generators, pipelines): built on branch `dev/phase-8`. The built-in `web` adapter reads Web Forms pages and controls, Razor views, HTML, style sheets and HTML components (page to code-behind, master page, user controls, partial views, scripts, style sheets), the `web` linker ties pages and views to their .NET types, handlers and controllers, the `generators` adapter reads T4 and CodeSmith templates and what they generate, and the `pipeline` adapter reads PowerShell, batch and CI YAML for build and deployment dependencies. Vendor noise is controlled in the classifier. Accuracy: [designs/web-generators-pipelines-accuracy.md](designs/web-generators-pipelines-accuracy.md).
 
 ## Install
 
@@ -91,6 +92,13 @@ MPL-2.0 packages, so it is not installed by default; without it the adapter runs
 and the project references. It indexes only first-party, generated and demo `.cs`, `.vb` and `.js` files, in a copy of them under `work/`: the repository is never
 written to, telemetry and every other network feature of codegraph are switched off, and codegraph's own database is read and discarded. Plan for 2.6 to 3.2 GB of
 memory at about 5,000 files (codegraph's own).
+
+`{"builtin": "web"}`, `{"builtin": "generators"}` and `{"builtin": "pipeline"}` (Phase 8) read `.aspx`, `.ascx`, `.master`, `.cshtml`, `.htm`, `.html`, `.xhtml`, `.htc`, `.css`, `.less`, `.scss`;
+`.tt`, `.ttinclude`, `.cst` and the generator metadata of project files (`LastGenOutput`, `DependentUpon`, CodeSmith `.csp`); `.ps1`, `.psm1`, `.bat`, `.cmd`, `.yml`, `.yaml`. List `project-build` first:
+`web` and `generators` use its file membership (the application root of `~/x` is the project directory) and `pipeline` its Solution and Project nodes. The web linker needs the `.NET`
+types, so `codegraph` should come before the link stage (it always does). Nothing is evaluated or executed: expressions and variable-built paths are listed in `unresolved`
+(`unexpanded_variable`), external URLs are counted by host, templates are not run, YAML is read with a safe loader, and no command line, variable value or secret is stored.
+Vendor files (as the classifier decides) are not read; a first-party page that references a vendor script keeps its edge, and the target node is marked `vendor`.
 
 An adapter is any executable that writes `nodes.jsonl` and `edges.jsonl` (and optionally `errors.jsonl`, `unresolved.jsonl`) into the
 `{out_dir}` it is given; the record format is in section 5 of the design doc. A non-zero exit code fails the build.

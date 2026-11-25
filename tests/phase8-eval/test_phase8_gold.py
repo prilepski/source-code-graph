@@ -40,24 +40,25 @@ def check_sample(gold: dict, adapter: str, corpus: str, edges: list[dict]) -> No
     have = {(e["from"], e["rel"], e["to"]): e["confidence"] for e in edges}
     items = sample(gold, adapter, corpus)
     lost = [(i["from"], i["rel"], i["to"]) for i in items if i["label"] == "TP" and have.get((i["from"], i["rel"], i["to"]), 0) < 0.5]
-    assert lost == [] and items, lost
+    wrong = [(i["from"], i["rel"], i["to"]) for i in items if i["label"] == "FP" and have.get((i["from"], i["rel"], i["to"]), 0) >= 0.5]
+    assert lost == [] and wrong == [] and items, (lost, wrong)
 
 
 def test_the_gold_file_is_well_formed():
     gold = g.load_gold()
     a = gold["adapters"]
-    assert {k: len(v) for k, v in a.items()} == {"web": 99, "generators": 72, "pipeline": 53, "linker": 77}
+    assert {k: len(v) for k, v in a.items()} == {"web": 89, "generators": 72, "pipeline": 53, "linker": 77}
     for k, items in a.items():
         keys = [(i["corpus"], i["from"], i["rel"], i["to"]) for i in items]
         assert len(set(keys)) == len(keys), k
     assert all(i["label"] == "TP" for k in ("web", "generators", "pipeline") for i in a[k])
     assert [i["label"] for i in a["linker"]].count("FP") == 1                      # the cross-project controller convention, removed
-    assert gold["populations"]["web"] == {"orchard": 16, "dnn": 1101} and gold["populations"]["linker"] == {"orchard": 527, "dnn": 302}
+    assert gold["populations"]["web"] == {"orchard": 16, "dnn": 375} and gold["populations"]["linker"] == {"orchard": 527, "dnn": 302}
 
 
 def test_wilson_lower_bounds_of_the_adjudicated_samples():
     a = g.load_gold()["adapters"]
-    for k in ("web", "generators", "pipeline"):
+    for k in ("web", "generators", "pipeline", "linker"):
         tp = sum(1 for i in a[k] if i["label"] == "TP")
         assert g.wilson(tp, len(a[k]))[0] >= PRECISION_LOWER_BOUND, k
 
@@ -76,12 +77,12 @@ def test_web_audit_sample_recall_and_vendor_noise(tech, corpus_verdict, work):
     cited = {e["evidence"]["file"].split("/", 1)[1] for e in g.real_edges(res["edges"])}
     assert not [p for p in cited if res["origins"].get(p) == "vendor"]
     _, _, with_vendor = result(tech, "web", work, include_vendor=True)
-    assert len(with_vendor["edges"]) > len(res["edges"])                                  # the vendor files would have added edges (Orchard 34, Dnn 4)
+    assert len(with_vendor["edges"]) > len(res["edges"])                                  # the vendor files would have added edges (Orchard 34, Dnn 4 from files, 1,100 from the library demo pages)
     if name == "orchard":
         assert a["edges"] == 16 and rc["import"] == [10, 10] and rc["razor_partial_literals"] == [5, 5] and rc["razor_layout_literals"] == [0, 0]
     else:
-        assert a["edges"] >= 1100
-        assert rc["script"] == [345, 345] and rc["stylesheet"] == [149, 149] and rc["import"] == [47, 47]
+        assert a["edges"] == 375                                                           # 1,101 before the demo pages of vendored libraries became vendor
+        assert rc["script"] == [10, 10] and rc["stylesheet"] == [1, 1] and rc["import"] == [47, 47]
         assert rc["codebehind"] == [136, 136] and rc["usercontrol"] == [3, 3]
         assert rc["inherits_directives"] == rc["inherits_records"] == 166                 # every Inherits directive became a record (or a framework base)
         assert rc["handler_attributes"][0] == rc["handler_attributes"][1]
@@ -183,8 +184,9 @@ def test_web_linker_on_orchard_and_dnn(tech, corpus_verdict, work):
     assert a["wrong"] == [], a["wrong"][:5]                                               # sources the linker did not read agree with every edge
     gold = g.load_gold()
     have = {(e["from"], e["rel"], e["to"]): e["confidence"] for e in edges}
-    items = [i for i in sample(gold, "linker", name) if i["label"] == "TP"]
-    assert [i for i in items if have.get((i["from"], i["rel"], i["to"]), 0) < 0.5] == []
+    items = sample(gold, "linker", name)
+    assert [i for i in items if i["label"] == "TP" and have.get((i["from"], i["rel"], i["to"]), 0) < 0.5] == []
+    assert [i for i in items if i["label"] == "FP" and have.get((i["from"], i["rel"], i["to"]), 0) >= 0.5] == []        # a wrong edge must stay gone
     st = built.coverage["linkers"]["web"]
     if name == "orchard":
         assert st["models_resolved"] >= 321 and st["models_not_found"] == 1                # @model types, 321 of 322

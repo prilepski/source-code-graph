@@ -40,7 +40,8 @@ def test_scale_and_nothing_rejected(tech, dnn, corpus_verdict):
     assert res.assembled.rejections == [] and res.assembled.prop_conflicts == 0
     assert st["staged"] >= 4000 and st["files_indexed"] == st["staged"] and st["files_not_indexed"] == 0       # incl. first-party code in `Build/`
     assert st["nodes"] >= 40000 and st["edges"] >= 100000
-    assert st["vendor_left_out"] > 100 and st["minified_js_left_out"] >= 50                                      # vendor and minified code stay out
+    # vendor and minified code stay out; Phase 8's library directories and banners classify most of what was only "minified" before (100 -> 16) as vendor (540 -> 634)
+    assert st["vendor_left_out"] > 500 and st["vendor_left_out"] + st["minified_js_left_out"] >= 640
     assert st["codegraph_version"] == st["pinned_version"]
 
 
@@ -72,7 +73,7 @@ def test_project_references_catch_name_resolution_mistakes(tech, dnn, corpus_ver
 @pytest.mark.parametrize("tech", ["csharp_dotnet"])
 def test_all_three_languages_and_the_relationship_kinds(tech, dnn, corpus_verdict):
     m = dnn["stats"]["mapped"]
-    assert m["nodes"]["DotnetType"] > 3000 and m["nodes"]["DotnetMethod"] > 20000 and m["nodes"]["JsFunction"] > 3000 and m["nodes"]["JsClass"] > 20
+    assert m["nodes"]["DotnetType"] > 3000 and m["nodes"]["DotnetMethod"] > 20000 and m["nodes"]["JsFunction"] > 2000 and m["nodes"]["JsClass"] > 20
     for rel in ("CALLS", "INSTANTIATES", "INHERITS", "IMPLEMENTS", "USES_TYPE", "IMPORTS"):
         assert m["edges"][rel] > 100, rel
     langs = set()
