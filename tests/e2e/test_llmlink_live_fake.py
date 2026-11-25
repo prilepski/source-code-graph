@@ -195,6 +195,15 @@ def test_choose_model_shows_a_recorded_choice_without_the_gate(work, srv, monkey
     assert json.loads(capsys.readouterr().out)["source"] == "replayed" and srv.connections == 0
 
 
+def test_a_cap_used_up_by_the_model_choice_is_exit_3_with_nothing_adjudicated(work, srv, capsys):
+    srv.models_reply = Reply(200, {"data": [{"id": "sel-model"}, {"id": "task-a"}], "has_more": False})
+    prepare(work, srv, model_selection="auto", max_calls=1)                                   # the listing is the one call
+    capsys.readouterr()
+    assert main(work, "adjudicate") == 3
+    assert "Nothing was adjudicated" in capsys.readouterr().err and len(srv.chats()) == 0
+    assert not modelsel.choice_path(work.out).exists()
+
+
 def test_auto_with_no_selector_is_a_configuration_error_exit_2(work, srv, capsys):
     write_models(work.root, srv.provider, selector=None)
     work.set_llm(live_llm(srv, srv.provider, model_selection="auto"))

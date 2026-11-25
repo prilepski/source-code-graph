@@ -371,7 +371,7 @@ class Session:
                 return None                                   # a custom base_url for 'copilot': the catalog route is not known to be served there
             else:
                 entries = self._get_list(self.base() + "/models")
-        except FatalProviderError:
+        except (FatalProviderError, BudgetExhausted):
             raise
         except AdjudicatorError:
             return None

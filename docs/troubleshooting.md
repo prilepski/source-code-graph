@@ -149,6 +149,7 @@ A real call needs `llm.live: true`, both spending caps and the key in the enviro
 | `provider '...' is not a real provider` | The live gate was asked about `none`, `mock` or `replay`: those need no gate. |
 | `provider '...' needs the llm configuration and the output directory` | A programming error when calling `get_adjudicator` from your own code with a real provider. |
 | `stopped: ... request(s) are not done; finished ones are cached, so rerunning the same command (after raising the cap) continues from there` | Exit 3. A spending cap stopped the run cleanly. The reason before it is `budget cap reached: llm.max_calls (N) calls are used` or `budget cap reached: llm.max_output_tokens_total (N) has no room for another call of up to M output tokens`. Raise the cap and run the same command again. |
+| `stopped: ... Nothing was adjudicated; raise the cap and run the same command again` | Exit 3. The cap was used up before the first request (by listing the models and choosing one). Raise it. |
 | `llm ... failed: ... authentication failed (HTTP ...); check the key in the environment variable ...` | The provider refused the key (also HTTP 403). Check the variable named in the message. The run stopped; finished requests are cached. |
 | `not found (HTTP 404): check llm.base_url and the model id` | The address or the model id does not exist at the provider. The run stopped. |
 | `rate limited (HTTP 429) after ...` | The provider kept answering 429 (or asked to wait more than 120 s). The run stopped; rerun later, it continues from the cache. |

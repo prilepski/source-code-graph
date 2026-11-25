@@ -21,7 +21,7 @@ from ..config import ConfigError, load_config
 from ..schema_def import load_schema
 from . import calibrate as calib
 from . import loading, pipeline, queue
-from .adjudicate import AdjudicatorError, ProviderNotConfigured
+from .adjudicate import AdjudicatorError, BudgetExhausted, ProviderNotConfigured
 from .modelsel import ModelSelectionError
 from .model import atomic_write_bytes, read_jsonl_list
 from .settings import llm_dir
@@ -94,6 +94,9 @@ def run_llm(args) -> int:
     except ProviderNotConfigured as e:
         print(f"cannot adjudicate: {e}", file=sys.stderr)
         return EXIT_FAILED
+    except BudgetExhausted as e:                       # the cap was reached before the first request (the model choice used it up)
+        print(f"stopped: {e}. Nothing was adjudicated; raise the cap and run the same command again", file=sys.stderr)
+        return EXIT_INCOMPLETE
     except ModelSelectionError as e:
         print(f"llm {args.llm_cmd} failed: {e}", file=sys.stderr)
         return EXIT_CONFIG
