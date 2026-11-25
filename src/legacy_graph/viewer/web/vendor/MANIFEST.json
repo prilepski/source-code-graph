@@ -1,0 +1,158 @@
+{
+  "manifest_version": 1,
+  "policy": "MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0 or ISC only; npm releases at least two weeks old; no CDN at run time; ELK (EPL-2.0) is deliberately not used. Checked by tests/unit/test_viewer_vendor.py.",
+  "files": [
+    {
+      "path": "cytoscape.min.js",
+      "name": "cytoscape",
+      "version": "3.34.4",
+      "license": "MIT",
+      "upstream": "https://github.com/cytoscape/cytoscape.js",
+      "source": "https://registry.npmjs.org/cytoscape/-/cytoscape-3.34.4.tgz",
+      "source_file": "package/dist/cytoscape.min.js",
+      "source_integrity": "sha512-msY99tMY8iWTg+sIPGfSqDcPNOt4xcj+v/K/7qUFaCUxxlqnMkUYLBjRUzn9W5CU/R2hrmtJa5+UtovrEM2ctg==",
+      "published": "2026-10-15",
+      "sha256": "081591ab735b2b6a3b31a3c60f8f3a3e2fee8c92939e0c7820ad1208571b6cd8",
+      "license_file": "licenses/cytoscape-3.34.4.LICENSE.txt",
+      "note": "Core graph library."
+    },
+    {
+      "path": "dagre.min.js",
+      "name": "dagre",
+      "version": "0.8.5",
+      "license": "MIT",
+      "upstream": "https://github.com/dagrejs/dagre",
+      "source": "https://registry.npmjs.org/dagre/-/dagre-0.8.5.tgz",
+      "source_file": "package/dist/dagre.min.js",
+      "source_integrity": "sha512-/aTqmnRta7x7MCCpExk7HQL2O4owCT2h8NT//9I1OQ9vt29Pa0BzSAkR5lwFUcQ7491yVi/3CXU9jQ5o0Mn2Sw==",
+      "published": "2019-12-03",
+      "sha256": "62eb9787ccfdbdf4148d4d99d31dbf9ee4770eafee81e637d759b52aac22cd51",
+      "license_file": "licenses/dagre-0.8.5.LICENSE.txt",
+      "note": "Layered layout engine used by cytoscape-dagre (lineage). This browserify bundle includes lodash and graphlib."
+    },
+    {
+      "path": "cytoscape-dagre.js",
+      "name": "cytoscape-dagre",
+      "version": "2.5.0",
+      "license": "MIT",
+      "upstream": "https://github.com/cytoscape/cytoscape.js-dagre",
+      "source": "https://registry.npmjs.org/cytoscape-dagre/-/cytoscape-dagre-2.5.0.tgz",
+      "source_file": "package/cytoscape-dagre.js",
+      "source_integrity": "sha512-VG2Knemmshop4kh5fpLO27rYcyUaaDkRw+6PiX4bstpB+QFt0p2oauMrsjVbUamGWQ6YNavh7x2em2uZlzV44g==",
+      "published": "2022-10-31",
+      "sha256": "bf70fe402991dcbff33e05a7e4a5271c78020bb75e85d1c80ab7538e4157112e",
+      "license_file": "licenses/cytoscape-dagre-2.5.0.LICENSE.txt",
+      "note": "Cytoscape layout `dagre` (left-to-right layered graphs)."
+    },
+    {
+      "path": "layout-base.js",
+      "name": "layout-base",
+      "version": "2.0.1",
+      "license": "MIT",
+      "upstream": "https://github.com/iVis-at-Bilkent/layout-base",
+      "source": "https://registry.npmjs.org/layout-base/-/layout-base-2.0.1.tgz",
+      "source_file": "package/layout-base.js",
+      "source_integrity": "sha512-dp3s92+uNI1hWIpPGH3jK2kxE2lMjdXdr+DH8ynZHpd6PUlH6x6cbuXnoMmiNumznqaNO31xu9e79F0uuZ0JFg==",
+      "published": "2021-06-25",
+      "sha256": "ec15ab5df9af3f20708f4faab994accf91cda71848cd5bb10a23432cc50b6745",
+      "license_file": "licenses/layout-base-2.0.1.LICENSE.txt",
+      "note": "Dependency of cose-base."
+    },
+    {
+      "path": "cose-base.js",
+      "name": "cose-base",
+      "version": "2.2.0",
+      "license": "MIT",
+      "upstream": "https://github.com/iVis-at-Bilkent/cose-base",
+      "source": "https://registry.npmjs.org/cose-base/-/cose-base-2.2.0.tgz",
+      "source_file": "package/cose-base.js",
+      "source_integrity": "sha512-AzlgcsCbUMymkADOJtQm3wO9S3ltPfYOFD5033keQn9NJzIbtnZj+UdBJe7DYml/8TdbtHJW3j58SOnKhWY/5g==",
+      "published": "2023-01-17",
+      "sha256": "7cae9509bd36235a63a85e71c8d9fa2cd0bc1d0c1ecc5b5a737976f39d040ddf",
+      "license_file": "licenses/cose-base-2.2.0.LICENSE.txt",
+      "note": "Dependency of cytoscape-fcose."
+    },
+    {
+      "path": "cytoscape-fcose.js",
+      "name": "cytoscape-fcose",
+      "version": "2.2.0",
+      "license": "MIT",
+      "upstream": "https://github.com/iVis-at-Bilkent/cytoscape.js-fcose",
+      "source": "https://registry.npmjs.org/cytoscape-fcose/-/cytoscape-fcose-2.2.0.tgz",
+      "source_file": "package/cytoscape-fcose.js",
+      "source_integrity": "sha512-ki1/VuRIHFCzxWNrsshHYPs6L7TvLu3DL+TyIGEsRcvVERmxokbf5Gdk7mFxZnTdiGtnA4cfSmjZJMviqSuZrQ==",
+      "published": "2023-01-17",
+      "sha256": "4b1cab218d74996aa59cd8473f9239cc6398b8c1774d84d7e59ad9a68959cb57",
+      "license_file": "licenses/cytoscape-fcose-2.2.0.LICENSE.txt",
+      "note": "Cytoscape layout `fcose` (neighbourhoods)."
+    },
+    {
+      "path": "cytoscape-expand-collapse.js",
+      "name": "cytoscape-expand-collapse",
+      "version": "4.1.1",
+      "license": "MIT",
+      "upstream": "https://github.com/iVis-at-Bilkent/cytoscape.js-expand-collapse",
+      "source": "https://registry.npmjs.org/cytoscape-expand-collapse/-/cytoscape-expand-collapse-4.1.1.tgz",
+      "source_file": "package/cytoscape-expand-collapse.js",
+      "source_integrity": "sha512-MI4/GsA6Rf6RRzNR1aCitBLSnxiIKLxvZyCzF+oti/zn/ui1jmf769VcEFAEbjjsAtwteGsTmczI+niCMWJNvA==",
+      "published": "2024-08-28",
+      "sha256": "0f2ad3c36a62c61071076044f70f7db844a816d199de3619373efd9d1ab864e6",
+      "license_file": "licenses/cytoscape-expand-collapse-4.1.1.LICENSE.txt",
+      "note": "Collapse and expand compound nodes."
+    }
+  ],
+  "bundled_in_dagre_min_js": [
+    {
+      "name": "lodash",
+      "version_of_license_text": "4.17.21",
+      "license": "MIT",
+      "license_file": "licenses/lodash-4.17.21.LICENSE.txt",
+      "note": "dagre@0.8.5 depends on lodash (range in its package.json); the license text is taken from that release line"
+    },
+    {
+      "name": "graphlib",
+      "version_of_license_text": "2.1.8",
+      "license": "MIT",
+      "license_file": "licenses/graphlib-2.1.8.LICENSE.txt",
+      "note": "dagre@0.8.5 depends on graphlib (range in its package.json); the license text is taken from that release line"
+    }
+  ],
+  "license_texts": [
+    {
+      "path": "licenses/cose-base-2.2.0.LICENSE.txt",
+      "sha256": "5fb3cf4a14c3c5af6e473a192df8bca10c77754e3a0c6492c79fb92a76a5478a"
+    },
+    {
+      "path": "licenses/cytoscape-3.34.4.LICENSE.txt",
+      "sha256": "eb319c6e6f233607f71e8e2f450391751883cfc0eeb3ca7ef574c13d1d9c2203"
+    },
+    {
+      "path": "licenses/cytoscape-dagre-2.5.0.LICENSE.txt",
+      "sha256": "fccef1f60ab551f032291912d77bb9e8cd98b99bd1cffe185062ac7216a36d5e"
+    },
+    {
+      "path": "licenses/cytoscape-expand-collapse-4.1.1.LICENSE.txt",
+      "sha256": "7653ed3cdf53bc1b49f15666b964de4b24eae3bbffcb1fba6fe4817bc9be9926"
+    },
+    {
+      "path": "licenses/cytoscape-fcose-2.2.0.LICENSE.txt",
+      "sha256": "2837634f403949215760fcdd2fa1ed0c64875d02099ecc8318c704b852f1421d"
+    },
+    {
+      "path": "licenses/dagre-0.8.5.LICENSE.txt",
+      "sha256": "6a349742a6cb219d5a2fc8d0844f6d89a6efc62e20c664450d884fc7ff2d6015"
+    },
+    {
+      "path": "licenses/graphlib-2.1.8.LICENSE.txt",
+      "sha256": "6a349742a6cb219d5a2fc8d0844f6d89a6efc62e20c664450d884fc7ff2d6015"
+    },
+    {
+      "path": "licenses/layout-base-2.0.1.LICENSE.txt",
+      "sha256": "eabb762d8a95109a39c9be3247325529a5239a7aca327d909c3ccdc41f3a06bf"
+    },
+    {
+      "path": "licenses/lodash-4.17.21.LICENSE.txt",
+      "sha256": "f71e8ed126b46346494aad5486874cd8f0aafe95092ed67d2e3cb6110f939abc"
+    }
+  ]
+}
