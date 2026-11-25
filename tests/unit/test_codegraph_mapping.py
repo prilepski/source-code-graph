@@ -345,3 +345,44 @@ def test_the_output_is_valid_against_the_schema(tmp_path):
         assert records.validate_node(n, schema, {"w"}) == [], n
     for e in res.edges.values():
         assert records.validate_edge(e, schema, {"w"}) == [], e
+
+
+# ---------------- facts read from source text ----------------
+SVC_SRC = ("using IBatisNet.DataMapper;\nnamespace Acme.Svc\n{\n    public class AccountService\n    {\n"
+           "        [WebMethod]\n        public Account Get(int id)\n        {\n            return mapper.QueryForObject(\"Account.GetAccount\", id);\n        }\n"
+           "        public void Plain() { mapper.Update(\"Account.Save\", null); }\n"
+           "        [OperationContract]\n        public int Add(int a) { return a; }\n    }\n}\n")
+
+
+def svc_world(tmp_path: Path):
+    p = tmp_path / "stage" / "src/Svc/AccountService.cs"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(SVC_SRC)
+    d = Db()
+    f = d.n("f1", "file", "src/Svc/AccountService.cs", "src/Svc/AccountService.cs", 1)
+    ns = d.n("ns", "namespace", "Acme.Svc", "src/Svc/AccountService.cs", 2)
+    t = d.n("c1", "class", "Acme.Svc::AccountService", "src/Svc/AccountService.cs", 4, end=14)
+    get = d.n("m1", "method", "Acme.Svc::AccountService::Get", "src/Svc/AccountService.cs", 7, end=10)
+    plain = d.n("m2", "method", "Acme.Svc::AccountService::Plain", "src/Svc/AccountService.cs", 11, end=11)
+    add = d.n("m3", "method", "Acme.Svc::AccountService::Add", "src/Svc/AccountService.cs", 13, end=13)
+    for child, parent in ((ns, f), (t, ns), (get, t), (plain, t), (add, t)):
+        d.e(parent, child, "contains")
+    return d
+
+
+def test_ibatis_call_sites_are_attributed_to_the_enclosing_method(tmp_path):
+    res = run(svc_world(tmp_path), tmp_path)
+    calls = sorted((u["from"], u["text"], u["line"], u["api"]) for u in res.unresolved.values() if u["kind"] == "ibatis_call")
+    assert calls == [("dotnet:_:Acme.Svc.AccountService.Get(int)", "Account.GetAccount", 9, "QueryForObject"),
+                     ("dotnet:_:Acme.Svc.AccountService.Plain()", "Account.Save", 11, "Update")]
+    assert res.stats["ibatis_call_sites"] == 2
+
+
+def test_web_methods_and_operation_contracts_become_service_operations(tmp_path):
+    res = run(svc_world(tmp_path), tmp_path)
+    ops = {k: v["props"] for k, v in res.nodes.items() if v["label"] == "ServiceOperation"}
+    assert ops == {"svc:Acme.Svc.AccountService:Get": {"name": "Get", "contract": "Acme.Svc.AccountService", "kind": "asmx", "language": "csharp"},
+                   "svc:Acme.Svc.AccountService:Add": {"name": "Add", "contract": "Acme.Svc.AccountService", "kind": "wcf", "language": "csharp"}}
+    rows = {(e["from"], e["to"]) for e in res.edges.values() if e["rel"] == "EXPOSES"}
+    assert rows == {("dotnet:_:Acme.Svc.AccountService.Get(int)", "svc:Acme.Svc.AccountService:Get"),
+                    ("dotnet:_:Acme.Svc.AccountService.Add(int)", "svc:Acme.Svc.AccountService:Add")}

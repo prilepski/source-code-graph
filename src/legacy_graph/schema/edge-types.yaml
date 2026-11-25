@@ -30,7 +30,7 @@ rels:
   IMPORTS:              {from: [File, DotnetType, ScriptFile, Project], to: [File, DotnetType, Assembly, ScriptFile, XmlSchema]}
   INCLUDES:             {from: [AspPage, AspInclude, File, ScriptFile], to: [AspPage, AspInclude, File, ScriptFile]}
   INSTANTIATES:         {from: [code_unit], to: [ComComponent, DotnetType, JsClass, Vb6Class]}
-  USES_TYPE:            {from: [DotnetType, DotnetMethod, JsFunction, JsClass], to: [DotnetType, JsClass]}
+  USES_TYPE:            {from: [DotnetType, DotnetMethod, JsFunction, JsClass, IbatisStatement], to: [DotnetType, JsClass]}
   # Data
   READS:                {from: [code_unit, View], to: [data_object]}
   WRITES:               {from: [code_unit], to: [data_object]}
@@ -40,7 +40,7 @@ rels:
   # Mapping
   MAPS_TO:              {from: [IbatisStatement], to: [sql_object]}
   CONFIGURED_BY:        {from: ["*"], to: [ConfigSetting, File]}
-  EXPOSES:              {from: [Project, DotnetType, Service, Assembly, Vb6Class, ComComponent], to: [Service, ServiceOperation, ComComponent]}
+  EXPOSES:              {from: [Project, DotnetType, DotnetMethod, Service, Assembly, Vb6Class, ComComponent], to: [Service, ServiceOperation, ComComponent]}
   CONSUMES:             {from: [code_unit, Project], to: [Service, ServiceOperation, ComComponent, Assembly]}
   # Cross-solution, LLM-derived or low-confidence only
   LIKELY_CALLS:         {from: [code_unit], to: [code_unit, endpoint, sql_object], llm_only: true}

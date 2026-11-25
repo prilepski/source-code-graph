@@ -8,6 +8,8 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import time
+import uuid
 from pathlib import Path
 
 
@@ -79,6 +81,21 @@ class ContentCache:
     def put(self, key: str, data: bytes) -> None:
         p = self._path(key)
         p.parent.mkdir(parents=True, exist_ok=True)
-        tmp = p.with_name(p.name + ".tmp")
-        tmp.write_bytes(data)
-        os.replace(tmp, p)
+        tmp = p.with_name(f"{p.name}.{os.getpid()}.{uuid.uuid4().hex[:8]}.tmp")     # unique: workers may store the same key at once
+        try:
+            tmp.write_bytes(data)
+            for attempt in range(8):
+                try:
+                    os.replace(tmp, p)
+                    break
+                except PermissionError:
+                    # Windows refuses to replace a file another writer is replacing at this moment. The key is a content hash, so
+                    # an existing entry holds the same bytes: that writer won, which is as good as writing it.
+                    if p.exists() or attempt == 7:
+                        if not p.exists():
+                            raise
+                        break
+                    time.sleep(0.01 * (attempt + 1))
+        finally:
+            if tmp.exists():
+                tmp.unlink()

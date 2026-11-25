@@ -24,6 +24,7 @@ class CgNode:
     file_path: str
     language: str
     start_line: int
+    end_line: int
     signature: str | None
     visibility: str | None
     is_static: bool
@@ -106,10 +107,10 @@ def read_db(path: Path) -> CgData:
         try:
             for r in con.execute("SELECT key, value FROM project_metadata"):
                 d.meta[r[0]] = r[1]
-            for r in con.execute("SELECT id, kind, name, qualified_name, file_path, language, start_line, signature, visibility, "
+            for r in con.execute("SELECT id, kind, name, qualified_name, file_path, language, start_line, end_line, signature, visibility, "
                                  "is_static, is_abstract, is_async, return_type, type_parameters FROM nodes"):
-                d.nodes[r[0]] = CgNode(r[0], r[1], r[2], r[3], r[4], r[5], r[6] or 1, r[7], r[8], bool(r[9]), bool(r[10]), bool(r[11]),
-                                       r[12], _count_params(r[13]))
+                d.nodes[r[0]] = CgNode(r[0], r[1], r[2], r[3], r[4], r[5], r[6] or 1, r[7] or r[6] or 1, r[8], r[9], bool(r[10]), bool(r[11]),
+                                       bool(r[12]), r[13], _count_params(r[14]))
             for r in con.execute("SELECT source, target, kind, line, metadata FROM edges"):
                 if r[2] == "contains":
                     d.contains[r[1]] = r[0]

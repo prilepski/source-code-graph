@@ -152,3 +152,36 @@ def assemble(files: Iterable[Path], schema: Schema, repos: Collection[str], incl
     out.errors.sort(key=lambda r: (str(r.get("producer", "")), str(r.get("file", "")), r.get("line") or 0, str(r.get("message", ""))))
     out.unresolved.sort(key=lambda r: (str(r.get("from", "")), str(r.get("text", "")), str(r.get("file", "")), r.get("line") or 0))
     return out
+
+
+def add_edges(data: Assembled, raw_edges: Iterable[dict], schema: Schema, repos: Collection[str], include_snippets: bool = True,
+              where: str = "linker") -> int:
+    """Validate and add edges produced after assembly (by linkers) with exactly the rules the assembler applies: schema validation,
+    no dangling endpoints, allowed endpoint labels, no duplicates. Returns the number added; the rest are recorded as rejections."""
+    by_id = {n["id"]: n for n in data.nodes}
+    seen = {tuple(sorted(e.items(), key=lambda kv: kv[0])) for e in data.edges}
+    added = 0
+    for i, rec in enumerate(raw_edges, 1):
+        label = f"{rec.get('from')} -{rec.get('rel')}-> {rec.get('to')}"
+        errs = records.validate_edge(rec, schema, repos)
+        if errs:
+            data.rejections.append(Rejection("edge", f"{where}:{i}", "invalid edge: " + "; ".join(errs), label))
+            continue
+        e = _canonical_edge(rec, include_snippets)
+        missing = [x for x in (e["from"], e["to"]) if x not in by_id]
+        if missing:
+            data.rejections.append(Rejection("edge", f"{where}:{i}", f"dangling endpoint: {', '.join(missing)} is not a node", label))
+            continue
+        fl, tl = by_id[e["from"]]["label"], by_id[e["to"]]["label"]
+        if not schema.endpoints_allowed(e["rel"], fl, tl):
+            data.rejections.append(Rejection("edge", f"{where}:{i}", f"endpoint labels not allowed for {e['rel']}: {fl} -> {tl}", label))
+            continue
+        key = tuple(sorted(e.items(), key=lambda kv: kv[0]))
+        if key in seen:
+            data.duplicate_edges += 1
+            continue
+        seen.add(key)
+        data.edges.append(e)
+        added += 1
+    data.edges.sort(key=_edge_sort_key)
+    return added

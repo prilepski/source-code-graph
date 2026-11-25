@@ -143,6 +143,28 @@ def typelib_id(guid: str) -> str:
     return f"com:typelib:{g}"
 
 
+def xsd_id(repo: str, path: str) -> str:
+    return f"xsd:{_check_repo(repo)}/{norm_path(path)}"
+
+
+def xslt_id(repo: str, path: str) -> str:
+    return f"xslt:{_check_repo(repo)}/{norm_path(path)}"
+
+
+def config_id(repo: str, path: str, key: str) -> str:
+    """A setting of a configuration file: `config:<repo>/<path>#<section>/<key>`."""
+    if not key:
+        raise IdError("empty setting key")
+    return f"config:{_check_repo(repo)}/{norm_path(path)}#{key}"
+
+
+def service_id(name: str) -> str:
+    """A service by its logical name (WSDL: `<targetNamespace>#<service>`; a file-hosted endpoint: `<repo>/<path>`)."""
+    if not name:
+        raise IdError("empty service name")
+    return f"service:{name}"
+
+
 def ibatis_id(namespace: str, statement: str) -> str:
     return f"ibatis:{namespace}.{statement}" if namespace else f"ibatis:{statement}"
 

@@ -19,6 +19,7 @@ from .assemble import Assembled, assemble, find_inputs
 from .cache import HashCache
 from .config import AdapterCfg, Config, RepoCfg
 from .jsonl import write_jsonl
+from .linkers import run_linkers
 from .loader import LoadStats, build_database
 from .report import write_reports
 from .review import write_review
@@ -130,6 +131,10 @@ def run_build(cfg: Config) -> BuildResult:
     data = assemble(find_inputs(layout.work), schema, repo_names, cfg.output.include_snippets, base=layout.work)
     t = stage("assemble", t)
 
+    # ---- link (deterministic linkers resolve what adapters could only name: statement ids, SQL names, class names)
+    link_stats = run_linkers(data, schema, repo_names, cfg.output.include_snippets)
+    t = stage("link", t)
+
     # ---- load and verify
     meta = {"include_snippets": str(cfg.output.include_snippets).lower()}
     stats = build_database(layout.db, data, schema, repo_names, meta)
@@ -142,7 +147,7 @@ def run_build(cfg: Config) -> BuildResult:
 
     # ---- reports and manifest
     timings["total"] = time.perf_counter() - t_start
-    cov = write_reports(layout.reports, data, classification, timings, adapter_stats)
+    cov = write_reports(layout.reports, data, classification, timings, adapter_stats, link_stats)
     review_pages = [write_review(layout.reports, r.name, classified[r.name], r.path, classifier.default_rules(),
                                  cfg.classification.rules).relative_to(layout.root).as_posix() for r in cfg.repositories]
     manifest = {
