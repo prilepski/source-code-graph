@@ -1,7 +1,7 @@
 """File classification: first-party / vendor / generated / demo (design doc sections 1.2 and 7, first-pass stage).
 
 Misclassified vendor or generated code distorts both the graph and agent retrieval, so every file gets an origin and a reason.
-Binary files (a NUL byte in the first 4 KB) are counted but get no node.
+Binary files (a NUL byte in the first 4 KB, unless the file is UTF-16 or UTF-32 text) are counted but get no node.
 """
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ from pathlib import Path, PurePosixPath
 import yaml
 
 from . import ids
+from .adapters.textfile import head_as_utf8
 from .cache import HashCache
 from .config import ClassifyCfg, RepoCfg
 
@@ -172,8 +173,11 @@ def classify_repo(repo: RepoCfg, cfg: ClassifyCfg | None = None, exclude: list[P
             with open(ap, "rb") as f:
                 head = f.read(SNIFF_BYTES)
             if b"\0" in head:
-                binary += 1
-                continue
+                as_utf8 = head_as_utf8(head)                 # UTF-16 and UTF-32 text is full of NUL bytes and is not binary
+                if as_utf8 is None:
+                    binary += 1
+                    continue
+                head = as_utf8
             digest = cache.sha256(f"{repo.name}/{rel}", ap)
             size = ap.stat().st_size
         except OSError as e:
