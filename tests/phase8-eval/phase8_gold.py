@@ -157,6 +157,74 @@ def audit_pipeline(root: Path, edges: list[dict]) -> dict:
     return {"edges": n, "wrong": bad}
 
 
+# ----------------------------------------------------------------------------------------------------------------------------------- linker
+def build_full(name: str, root: Path, work: Path):
+    """The whole pipeline with the real codegraph (project-build, codegraph, web): the web linker needs the .NET types."""
+    from legacy_graph import config, orchestrator
+    out = work / f"full-{name}"
+    out.mkdir(parents=True, exist_ok=True)
+    cfg = out / "config.json"
+    cfg.write_text(json.dumps({"version": 1, "output": {"dir": str(out / "out"), "keep_intermediate": False},
+                               "repositories": [{"name": name, "path": str(root)}],
+                               "adapters": [{"builtin": "project-build"}, {"builtin": "codegraph"}, {"builtin": "web"}]}), encoding="utf-8")
+    return orchestrator.run_build(config.load_config(cfg))
+
+
+def linked_edges(res) -> list[dict]:
+    from legacy_graph import loader
+    con = loader.open_readonly(res.layout.db)
+    try:
+        rows = con.execute("SELECT e.src_key, e.rel, e.dst_key, e.confidence, e.evidence_class, e.file, e.line, e.snippet, n.file FROM v_edges_named e "
+                           "JOIN v_nodes n ON n.key = e.dst_key WHERE e.producer LIKE 'linker-web%' ORDER BY e.src_key, e.rel, e.dst_key").fetchall()
+    finally:
+        con.close()
+    return [{"from": a, "rel": b, "to": c, "confidence": d, "evidence_class": ec, "file": f, "line": ln, "snippet": sn, "target_file": tf} for a, b, c, d, ec, f, ln, sn, tf in rows]
+
+
+def audit_linker(root: Path, edges: list[dict]) -> dict:
+    """Every linked edge checked against sources the linker did not read: the cited line names what the edge claims, and the type it points at is declared (as
+    `class|struct|interface <Name>`) in the file the graph says declares it. Convention edges are checked by module: the controller lives under the view's module."""
+    bad, n = [], 0
+    kinds: dict[str, int] = {}
+    from legacy_graph.adapters.textfile import decode
+    for e in edges:
+        n += 1
+        line = cited_line(root, {"evidence": {"file": e["file"], "line": e["line"]}}).lower() if e["line"] else ""
+        sn = e["snippet"] or ""
+        tname = e["to"].split(":", 2)[2].split("(")[0].split(".")[-1]
+        decl = e["target_file"]
+        text = decode((root / decl.split("/", 1)[1]).read_bytes()) if decl else ""
+        kind = "model" if sn.startswith("@model") else "convention" if sn.startswith("MVC convention") else "action" if sn.startswith("Html.Action") else \
+               "inherits" if sn.startswith("Inherits") else "handler" if "=" in sn and e["rel"] == "CALLS" else "control" if sn.startswith("server control") else "other"
+        kinds[kind] = kinds.get(kind, 0) + 1
+        ok = True
+        if kind == "model":
+            ok = "@model" in line or "@inherits" in line
+            ok = ok and tname.lower() in line and re.search(r"\b(class|struct|interface|enum)\s+" + re.escape(tname) + r"\b", text) is not None
+        elif kind == "convention":
+            folder = re.search(r"/Views/([^/]+)/", e["from"].split(":", 1)[1])
+            ok = bool(folder) and tname.lower() == folder.group(1).lower() + "controller" and re.search(r"\bclass\s+" + re.escape(tname) + r"\b", text) is not None
+            if ok and e["confidence"] >= 0.7:                                    # the same-project rule: the controller is declared inside the view's module
+                ok = decl.startswith(e["from"].split(":", 1)[1].split("/Views/")[0] + "/")
+        elif kind == "action":
+            ok = "action" in line and re.search(r"\b" + re.escape(tname) + r"\b", text) is not None
+        elif kind == "inherits":
+            ok = "inherits" in line and tname.lower() in line and re.search(r"\b(class|struct|interface)\s+" + re.escape(tname) + r"\b", text) is not None
+            page_text = decode((root / e["from"].split(":", 1)[1].split("/", 1)[1]).read_bytes())
+            cb = re.search(r"""(?:code-?behind|codefile)\s*=\s*["']([^"']+)["']""", page_text, re.I)
+            if cb:
+                kinds["inherits_with_code_behind"] = kinds.get("inherits_with_code_behind", 0) + 1
+                if posixpath.basename(decl).lower() == posixpath.basename(cb.group(1).replace("\\", "/")).lower():
+                    kinds["inherits_declared_in_the_code_behind_file"] = kinds.get("inherits_declared_in_the_code_behind_file", 0) + 1
+        elif kind == "handler":
+            ok = tname.lower() in line and re.search(r"\b" + re.escape(tname) + r"\s*\(", text) is not None
+        elif kind == "control":
+            ok = tname.lower() in line or re.search(r"\b(class|struct|interface)\s+" + re.escape(tname) + r"\b", text) is not None
+        if not ok:
+            bad.append((e["from"], e["rel"], e["to"], e["confidence"], e["file"], e["line"], line.strip()[:100]))
+    return {"edges": n, "by_kind": kinds, "wrong": bad}
+
+
 # ----------------------------------------------------------------------------------------------------------------------------------- recall
 _SCRIPT = re.compile(r"""<script\b[^>]*?\bsrc\s*=\s*["']([^"'<>@%]+)["']""", re.I | re.S)
 _LINK = re.compile(r"""<link\b[^>]*?\bhref\s*=\s*["']([^"'<>@%]+\.(?:css|less|scss))["']""", re.I | re.S)

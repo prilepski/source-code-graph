@@ -23,10 +23,13 @@ FILES = {
     "Web/Site.master.cs": "namespace Acme.Web { public partial class SiteMaster {} }",
     "Web/Default.aspx": '''<%@ Page Language="C#" MasterPageFile="~/Site.master" AutoEventWireup="true" CodeBehind="Default.aspx.cs" Inherits="Acme.Web.DefaultPage" %>
 <%@ Register Src="~/Controls/Menu.ascx" TagPrefix="uc" TagName="Menu" %>
+<%@ Register Src="~/Controls/Menu.ascx" TagPrefix="cc" TagName="Menu" %>
 <%@ Register TagPrefix="cc" Namespace="Acme.Controls" Assembly="Acme.Controls" %>
+<%@ Register TagPrefix="cc" Namespace="Acme.Controls.More" Assembly="Acme.Controls" %>
 <%-- <script src="commented.js"></script> --%>
 <asp:Content ContentPlaceHolderID="main" runat="server">
   <uc:Menu ID="m" runat="server" />
+  <cc:Menu ID="m2" runat="server" /><cc:menu ID="m3" runat="server" />
   <cc:Fancy ID="f" runat="server" />
   <asp:Button ID="b" runat="server" OnClick="Save_Click" OnClientClick="return confirm('x');" Text="Go" />
   <asp:Button ID="c" runat="server" OnClick="Inline_Click" />
@@ -117,9 +120,12 @@ def test_server_controls_and_handlers(res):
     recs = {(u["kind"], u["text"]) for u in res.unresolved if u["from"] == F + "Web/Default.aspx"}
     assert ("page_handler", "Save_Click") in recs                       # OnClick; OnClientClick is JavaScript
     assert ("page_control", "Acme.Controls.Fancy") in recs               # custom control through <%@ Register Namespace %>
+    rec = next(u for u in res.unresolved if u["kind"] == "page_control")
+    assert rec["name"] == "Fancy" and rec["namespaces"] == ["Acme.Controls", "Acme.Controls.More"]      # a prefix may be registered for several namespaces
     assert not any(t == "Inline_Click" for _, t in recs)                 # defined in the page's own <script runat="server">
     assert res.stats["handlers_inline"] == 1 and res.stats["handlers_not_a_name"] == 1
     assert not any(k == "page_control" and t.startswith("uc") for k, t in recs)
+    assert not any(k == "page_control" and t.endswith(".Menu") for k, t in recs)         # `<cc:Menu>` is the user control registered with Src, although `cc` also names namespaces
 
 
 def test_scripts_stylesheets_and_links(res):

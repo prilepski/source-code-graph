@@ -102,6 +102,15 @@ def test_a_type_defined_in_two_assemblies_is_narrowed_by_project_or_left_ambiguo
     assert not edges(d) and [u["kind"] for u in d.unresolved] == ["type_ambiguous"] and st["inherits_ambiguous"] == 1
 
 
+def test_a_tag_prefix_registered_for_two_namespaces_finds_the_control_in_either():
+    d = graph()
+    d.unresolved = [unres(PAGE, "Acme.Nope.Fancy", "page_control", name="Fancy", namespaces=["Acme.Nope", "Acme.Controls"]),
+                    unres(PAGE, "Acme.Nope.Other", "page_control", name="Other", namespaces=["Acme.Nope", "Acme.Controls"])]
+    link(d)
+    assert ("IMPORTS", PAGE, "dotnet:web:Acme.Controls.Fancy") in edges(d)
+    assert [(u["kind"], u["text"]) for u in d.unresolved] == [("type_not_found", "Acme.Nope.Other")]
+
+
 def test_missing_type_is_relabelled():
     d = graph()
     d.unresolved = [unres(PAGE, "Not.There", "page_inherits")]

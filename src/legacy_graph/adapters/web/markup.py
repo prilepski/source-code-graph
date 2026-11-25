@@ -107,9 +107,10 @@ def directive_attrs(body: str) -> dict[str, tuple[str, int]]:
 
 
 # --------------------------------------------------------------------------------------------------------------------------------------
-def scan_tags(em: Emitter, path: str, text: str, lines: list[str], controls: dict | None = None, inline_code: str = "") -> dict:
+def scan_tags(em: Emitter, path: str, text: str, lines: list[str], controls: dict | None = None, inline_code: str = "",
+              user_controls: set | None = None) -> dict:
     """References in the tags of one page: scripts, style sheets, links, server-side includes, server-control event handlers and custom controls.
-    `controls`: tag prefix -> namespace, from the page's `<%@ Register %>` directives. Returns counts for the page."""
+    `controls`: tag prefix -> namespaces, from the page's `<%@ Register %>` directives. Returns counts for the page."""
     b = em.b
     src_id = ids.file_id(b.repo, path)
     parsed = parse_tags(text)
@@ -149,13 +150,14 @@ def scan_tags(em: Emitter, path: str, text: str, lines: list[str], controls: dic
                     b.count("handlers_inline")
                     continue
                 b.unres(src_id, handler, "page_handler", path, attr_line(raw, name, line), event=name)
-            if prefix and prefix != "asp" and controls and prefix in controls:
+            if prefix and prefix != "asp" and controls and prefix in controls and (prefix, tag.split(":", 1)[1]) not in (user_controls or ()):
                 spelled = raw[1:1 + len(tag)] if raw[1:1 + len(tag)].lower() == tag else tag          # the parser lower-cases tag names; type names have a case
-                fqn = f"{controls[prefix]}.{spelled.split(':', 1)[1]}"
-                if fqn.lower() not in seen_types:
-                    seen_types.add(fqn.lower())
+                cname = spelled.split(":", 1)[1]
+                if (prefix, cname.lower()) not in seen_types:
+                    seen_types.add((prefix, cname.lower()))
                     b.count("custom_controls")
-                    b.unres(src_id, fqn, "page_control", path, line)
+                    # several `<%@ Register TagPrefix="dnn" Namespace=...%>` may share a prefix: the control is in whichever of the namespaces has that type
+                    b.unres(src_id, f"{controls[prefix][0]}.{cname}", "page_control", path, line, name=cname, namespaces=controls[prefix])
             elif prefix == "asp":
                 b.count("framework_controls")
     for line, data in parsed.comments:
@@ -188,7 +190,8 @@ def scan_webforms(em: Emitter, path: str, text: str, lines: list[str]) -> None:
     b = em.b
     src_id = ids.file_id(b.repo, path)
     text = literalize(blank(_SERVER_COMMENT, text))
-    controls: dict[str, str] = {}
+    controls: dict[str, list[str]] = {}
+    user_controls: set[tuple[str, str]] = set()
     found, truncated = iter_directives(text, limit=MAX_DIRECTIVES)
     if truncated:
         b.error(path, f"more than {MAX_DIRECTIVES} directives, the rest were not read")
@@ -223,8 +226,11 @@ def scan_webforms(em: Emitter, path: str, text: str, lines: list[str]) -> None:
             prefix = attrs.get("tagprefix", ("", 0))[0].lower()
             if src and src[0].strip():
                 em.ref(path, lines, src[0], at("src"), "INCLUDES", "usercontrol", "regex")
+                if prefix and attrs.get("tagname"):
+                    user_controls.add((prefix, attrs["tagname"][0].strip().lower()))           # `<dnn:Label>` is this .ascx, whatever namespaces `dnn` also names
             elif prefix and attrs.get("namespace"):
-                controls[prefix] = attrs["namespace"][0].strip()
+                if attrs["namespace"][0].strip() not in controls.setdefault(prefix, []):
+                    controls[prefix].append(attrs["namespace"][0].strip())
                 b.count("registered_namespaces")
         elif kind in ("reference", "mastertype", "previouspagetype"):
             for key in ("virtualpath", "page", "control"):
@@ -232,4 +238,4 @@ def scan_webforms(em: Emitter, path: str, text: str, lines: list[str]) -> None:
                     em.ref(path, lines, attrs[key][0], at(key), "INCLUDES", "reference", "regex")
         elif kind == "import":
             b.count("imports")
-    scan_tags(em, path, text, lines, controls)
+    scan_tags(em, path, text, lines, controls, user_controls=user_controls)

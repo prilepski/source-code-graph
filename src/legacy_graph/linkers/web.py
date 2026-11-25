@@ -3,7 +3,8 @@
 Consumes these `unresolved` kinds (written by the web adapter; `from` is the page's File id):
 
   page_inherits   text = the `Inherits` type of a `<%@ Page|Control|Master %>`; extra `codebehind` = the code-behind file, when it resolved
-  page_control    text = the type a custom server control (`<uc:Name runat="server">` from `<%@ Register TagPrefix Namespace %>`) stands for
+  page_control    text = the type a custom server control (`<dnn:Name runat="server">` from `<%@ Register TagPrefix Namespace %>`) stands for; extras `name` and
+                  `namespaces` (every namespace registered under that prefix: the type is in whichever one has it)
   page_handler    text = the method named by an event attribute (`OnClick="Save_Click"`); resolved on the page's `Inherits` type and its base types
   view_model      text = a type named by `@model` or `@inherits` (several for a generic); extra `usings` = the view's `@using` namespaces
   mvc_controller  text = `<Folder>Controller` for a view under `Views/<Folder>/`: the convention, only linked when such a controller exists
@@ -143,7 +144,12 @@ def link(ctx: Context) -> Linked:
         page, text = rec["from"], (rec.get("text") or "").strip()
         file, line = rec.get("file"), rec.get("line")
         if kind == "page_control":
-            cands = list(ix.by_fqn.get(text.casefold(), ()))
+            fqns = [f"{ns}.{rec['name']}" for ns in rec.get("namespaces") or ()] if rec.get("name") else [text]
+            seen_c: dict[str, dict] = {}
+            for fq in fqns:
+                for n in ix.by_fqn.get(fq.casefold(), ()):
+                    seen_c[n["id"]] = n
+            cands = list(seen_c.values())
             pick, how = ix.narrow(cands, page)
             if len(pick) == 1:
                 keep(edge("IMPORTS", page, pick[0]["id"], "config", 0.9 if how == "unique" else 0.85, PRODUCER, file, line, f"server control {text}"))
