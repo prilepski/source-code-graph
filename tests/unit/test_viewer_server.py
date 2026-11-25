@@ -286,7 +286,7 @@ def test_path_traversal_is_not_possible(served, graph_db):
                 "/../db/codegraph.sqlite", "/vendor/../../db/codegraph.sqlite", "/%2e%2e%2f%2e%2e%2fdb%2fcodegraph.sqlite", "/..%5c..%5cdb%5ccodegraph.sqlite",
                 "/vendor%2f..%2f..%2fdb%2fcodegraph.sqlite", "/%252e%252e/db/codegraph.sqlite", "/db/codegraph.sqlite", "/index.html%00.png", "/%00", "/./index.html",
                 "/vendor/./cytoscape.min.js", "//etc/passwd", "/\\..\\x", "/.codegraph-output", "/vendor/", "/js", "/js/", "/vendor", "/..", "/%2e%2e", "/C:/Windows/win.ini",
-                "/vendor/cytoscape.min.js::$DATA", "/index.html/", "/index.html%2f..%2f..%2fdb%2fcodegraph.sqlite"]
+                "/vendor/cytoscape.min.js::$DATA", "/vendor/cytoscape.min.js:x", "/index.html.", "/index.html%20", "/index.html/", "/index.html%2f..%2f..%2fdb%2fcodegraph.sqlite"]
     for p in attempts:
         status, h, body = served.get(p)
         assert status in (400, 404), (p, status)
@@ -487,3 +487,11 @@ def test_a_database_replaced_by_an_incompatible_one_while_serving_is_reported_by
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def test_unsafe_segment_refuses_windows_spellings_on_every_platform():
+    from legacy_graph.viewer.server import unsafe_segment
+    for bad in ("", ".", "..", ".hidden", "cytoscape.min.js::$DATA", "a.js:stream", "index.html.", "index.html ", "C:"):
+        assert unsafe_segment(bad), bad
+    for good in ("index.html", "cytoscape.min.js", "app.mjs", "theme.json", "a-b_c.css"):
+        assert not unsafe_segment(good), good

@@ -3,8 +3,8 @@
 Threat model: the repository that was read is untrusted, and so is any web page open in the same browser. The server therefore
 * binds to 127.0.0.1 unless told otherwise (and `--host` prints a warning), answers GET and HEAD only, writes nothing and serves no database file;
 * refuses a request whose `Host` header is not the address it is bound to (DNS rebinding) and one whose `Origin` is somebody else's; sends no CORS headers;
-* serves static files only from `<output.dir>/viewer/` after decoding the path and checking the resolved file lies inside it (no `..`, no backslash, no NUL, no
-  dot files, no directory listings, only known file types);
+* serves static files only from `<output.dir>/viewer/` after decoding the path and checking the resolved file lies inside it (no `..`, no backslash, no NUL, no colon (NTFS streams), no
+  trailing dot or space, no dot files, no directory listings, only known file types);
 * sends a strict Content-Security-Policy (scripts, styles and fetches from itself only; no inline script), `nosniff`, `no-referrer` and `no-store` on API answers;
 * limits the request line, the number of parameters and values, concurrent requests and idle time on a connection.
 """
@@ -43,6 +43,15 @@ SECURITY_HEADERS = {
 MIME = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
         ".mjs": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8", ".txt": "text/plain; charset=utf-8",
         ".png": "image/png", ".ico": "image/x-icon"}
+
+
+def unsafe_segment(part: str) -> bool:
+    """A path segment that is never served: empty, `.`, `..`, a dot file, or one that Windows would read as something else.
+
+    `:` is the NTFS alternate data stream marker (`name::$DATA` is the file itself, `name:stream` another stream) and a trailing dot or
+    space is dropped by Windows (`index.html.` is `index.html`). No file of the bundle has either, so they are refused on every platform.
+    """
+    return part in ("", ".", "..") or part.startswith(".") or ":" in part or part.endswith((".", " "))
 
 
 def is_loopback(host: str) -> bool:
@@ -214,7 +223,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_error(404, "not found")                    # no directory listings
         if parts == [""]:
             parts = ["index.html"]
-        if any(p in ("", ".", "..") or p.startswith(".") for p in parts):
+        if any(unsafe_segment(p) for p in parts):
             return self.send_error(404, "not found")
         root = self.server.app.viewer_root
         try:
