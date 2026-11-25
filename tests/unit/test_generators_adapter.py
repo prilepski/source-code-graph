@@ -116,7 +116,7 @@ def test_includes_register_map_and_code_behind(res):
 def test_generates_from_project_metadata(res):
     e = res.edge("GENERATES", T + "Data/Model.tt", F + "Data/Model.cs")
     assert e["confidence"] == 0.95 and e["evidence_class"] == "config" and e["evidence"]["file"] == "r/Data/Data.csproj"
-    assert e["evidence"]["line"] == 12 and e["evidence"]["snippet"] == "<LastGenOutput>Model.cs</LastGenOutput>"
+    assert e["evidence"]["line"] == 13 and e["evidence"]["snippet"] == "<LastGenOutput>Model.cs</LastGenOutput>"
     e = res.edge("GENERATES", T + "Data/Model.tt", F + "Data/Customer.cs")               # DependentUpon: the entity files of one template
     assert e["confidence"] == 0.9 and e["evidence"]["line"] == 7
     assert ("GENERATES", T + "Data/Model.tt", F + "Data/Gone.cs") not in res.edge_set()              # not in the repository: nothing to point at
