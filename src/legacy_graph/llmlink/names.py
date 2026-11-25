@@ -78,20 +78,39 @@ class Parsed:
         return ".".join((*self.qualifiers, self.name)) if self.qualifiers else self.name
 
 
+def _split_keep_case(text: str) -> list[str]:
+    """Split a dotted SQL name on dots outside [brackets] and "quotes", keeping the case (the words of `OrderArchive` are needed)."""
+    parts, cur, depth, quote = [], "", 0, False
+    for ch in text:
+        if ch == '"':
+            quote = not quote
+        elif ch == "[" and not quote:
+            depth += 1
+        elif ch == "]" and not quote:
+            depth = max(0, depth - 1)
+        if ch == "." and depth == 0 and not quote:
+            parts.append(cur)
+            cur = ""
+        else:
+            cur += ch
+    parts.append(cur)
+    return [strip_brackets(p) for p in parts]
+
+
 def parse_sql(text: str) -> Parsed:
-    parts = [p for p in ids.split_sql_name(text) if p != ""]
+    parts = [p for p in _split_keep_case(text) if p != ""]
     if not parts:
         return Parsed(text, "")
     extra = {}
     if len(parts) >= 3:
-        extra["database"] = parts[-3]
+        extra["database"] = parts[-3].casefold()
     if len(parts) >= 2:
-        extra["schema"] = parts[-2]
-    return Parsed(text, parts[-1], tuple(parts[:-1]), extra=extra)
+        extra["schema"] = parts[-2].casefold()
+    return Parsed(text, parts[-1], tuple(p.casefold() for p in parts[:-1]), extra=extra)
 
 
 def parse_dotted(text: str) -> Parsed:
-    t = _GENERICS.sub("", strip_brackets(text))
+    t = strip_brackets(_GENERICS.sub("", text))
     parts = [p.strip() for p in t.split(".") if p.strip()]
     if not parts:
         return Parsed(text, "")

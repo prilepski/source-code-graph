@@ -35,6 +35,7 @@ FAMILY_CATEGORIES = {"sql": ("tables", "procedures"), "com": ("com_progids",), "
 QUALIFIER_SENSITIVE = {"com", "type", "include"}
 MAX_TOKEN_FANOUT = 300             # a word shared by more entries than this does not narrow anything down: it is not used to find candidates
 MAX_POOL = 400
+MAX_PREFIX_SCAN = 2000           # normalised names examined per reference in the typo and plural scan
 SCORES = {"exact_name": 1.0, "normalized_name": 0.9, "token_set": 0.88}
 
 
@@ -163,7 +164,7 @@ def _name_source(ref: dict, p: Parsed, ix: Index, cfg: LlmCfg) -> dict[int, tupl
             add(i, f"fuzzy_name:{r:.2f}", min(r, 0.89) * 0.99)
     # similar names that share no word (a plural, a typo) are not in the token pool: look at same-length-ish names starting alike
     if len(nn) >= 5:
-        for en in ix.by_prefix.get(nn[:3], ()):
+        for en in ix.by_prefix.get(nn[:3], ())[:MAX_PREFIX_SCAN]:
             if abs(len(en) - len(nn)) > max(2, len(nn) // 4):
                 continue
             for i in ix.by_norm[en][:50]:

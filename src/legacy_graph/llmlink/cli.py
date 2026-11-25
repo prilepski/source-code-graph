@@ -134,6 +134,8 @@ def _review(args, cfg) -> int:
     res = queue.decide(out, cfg.llm, args.review_cmd, sel, reviewer=args.reviewer, date=args.date, candidate=args.candidate, note=args.note)
     res["selected"] = len(sel)
     res["ids"] = res["ids"][:200]
+    if args.ids:                                     # an id that was not selected is unknown, already decided, or auto-accepted (see --include-accepted)
+        res["ids_not_selected"] = sorted(set(args.ids) - {v["id"] for v in sel})
     res["review_queue"] = queue.write_queue(out, cfg.llm)
     _print(res)
     print("decisions are stored in llm/decisions.jsonl; run `legacy-graph llm apply` (or the next build with llm.enabled) to load them")
