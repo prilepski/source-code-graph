@@ -22,6 +22,8 @@ BUILTIN_ADAPTERS = {
     "codegraph": ["-I", "-m", "legacy_graph.adapters.codegraph", "--repo-name", "{repo_name}", "--repo-path", "{repo_path}",
                   "--out", "{out_dir}", "--files-from", "{work_dir}/classify/{repo_name}/nodes.jsonl",
                   "--projects-from", "{work_dir}/adapters/project-build/{repo_name}"],
+    "xml": ["-I", "-m", "legacy_graph.adapters.xmlfiles", "--repo-name", "{repo_name}", "--repo-path", "{repo_path}",
+            "--out", "{out_dir}", "--files-from", "{work_dir}/classify/{repo_name}/nodes.jsonl"],
     "tsql": ["-I", "-m", "legacy_graph.adapters.tsql", "--repo-name", "{repo_name}", "--repo-path", "{repo_path}",
              "--out", "{out_dir}", "--files-from", "{work_dir}/classify/{repo_name}/nodes.jsonl",
              "--cache-dir", "{work_dir}/cache/tsql"],

@@ -79,10 +79,12 @@ def link(ctx: Context) -> Linked:
         by_id[p["name"].casefold()].append(n)
     by_sn, by_n = _index_sql(ctx)
     types: dict[str, list[dict]] = defaultdict(list)
+    simple: dict[str, list[dict]] = defaultdict(list)
     for n in ctx.by_label.get("DotnetType", ()):
         if n["props"].get("fqn"):
             types[n["props"]["fqn"]].append(n)
             types[n["props"]["fqn"].casefold()].append(n)
+            simple[n["props"]["name"].casefold()].append(n)
 
     targets: dict[str, dict[str, tuple[str, float, str, str | None, int | None]]] = defaultdict(dict)    # statement -> target id -> (rel, conf, cls, file, line)
 
@@ -113,9 +115,12 @@ def link(ctx: Context) -> Linked:
                 out.stats["calls_not_found"] += 1
         elif kind == "ibatis_type_ref":
             cands = types.get(text) or types.get(text.casefold()) or []
+            conf = 0.9
+            if not cands and "." not in text:                                   # a bare class name that is no alias: only if one type has it
+                cands, conf = simple.get(text.casefold(), []), 0.7
             ids = {c["id"] for c in cands}
             if len(ids) == 1:
-                _keep(best, edge("USES_TYPE", src, next(iter(ids)), "config", 0.9, PRODUCER, file, line, text))
+                _keep(best, edge("USES_TYPE", src, next(iter(ids)), "config", conf, PRODUCER, file, line, text))
                 out.consumed.add(i)
                 out.stats["types_resolved"] += 1
             elif ids:

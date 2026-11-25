@@ -23,6 +23,7 @@ from pathlib import Path
 from ... import ids
 from .projects import ProjectData
 from .reader import CgData, CgEdge, CgNode
+from . import sourcefacts
 from .signatures import parameter_types, signature_text
 
 PRODUCER = "codegraph@1"
@@ -76,7 +77,8 @@ class Mapper:
         self.ours: dict[str, Mapped] = {}
         self.stats: dict = {"nodes": Counter(), "edges": Counter(), "skipped_nodes": Counter(), "skipped_edges": Counter(),
                             "id_collisions": 0, "signatures": Counter(), "cross_assembly": Counter(), "js_name_only_capped": 0,
-                            "failed_refs": {"total": Counter(), "unique_candidate": Counter(), "type_level_listed": 0}}
+                            "failed_refs": {"total": Counter(), "unique_candidate": Counter(), "type_level_listed": 0},
+                            "ibatis_call_sites": 0, "service_operations": 0}
         self._ids: dict[str, str] = {}                  # our id -> codegraph node id that owns it
         self._lines: dict[str, list[str]] = {}
 
@@ -351,16 +353,62 @@ class Mapper:
                 if kind.startswith("unresolved_"):
                     self.stats["failed_refs"]["type_level_listed"] += 1
 
+    # ---------------------------------------------------------------- facts read from the source text (not in codegraph's database)
+    def map_source_facts(self) -> None:
+        """iBATIS call sites (a statement id as a string literal) and service operations (`[WebMethod]`, `[OperationContract]`)."""
+        by_file: dict[str, list[CgNode]] = defaultdict(list)
+        for n in self.d.nodes.values():
+            if n.language in DOTNET and n.id in self.ours and n.kind in MEMBER_KINDS | TYPE_KINDS:
+                by_file[n.file_path].append(n)
+        for path in sorted(by_file):
+            lines = self._source_lines(path)
+            if not lines:
+                continue
+            language = by_file[path][0].language
+            members = sorted((n for n in by_file[path] if n.kind in MEMBER_KINDS), key=lambda n: (n.start_line, -n.end_line))
+            for line, api, literal in sourcefacts.ibatis_calls("\n".join(lines), language):
+                owner = self._enclosing(by_file[path], members, line)
+                if owner is None:
+                    continue
+                self.res.unresolved[(owner.id, literal, "ibatis_call", line)] = {
+                    "from": owner.id, "text": literal, "kind": "ibatis_call", "api": api, "file": self._qpath(path), "line": line,
+                    "producer": PRODUCER}
+                self.stats["ibatis_call_sites"] += 1
+            for n in members:
+                if n.kind != "method":
+                    continue
+                attrs = sourcefacts.attributes_of(lines, n.start_line, language)
+                kind = "asmx" if "WebMethod" in attrs else "wcf" if "OperationContract" in attrs else None
+                if kind is None:
+                    continue
+                contract = _fqn(n.qualified_name).rsplit(".", 1)[0]
+                op = ids.svc_id(contract, n.name)
+                self._node(op, "ServiceOperation", n.name, {"contract": contract, "kind": kind, "language": _lang(language)}, path, n.start_line)
+                self._edge("EXPOSES", self.ours[n.id].id, op, "regex", 0.9, path, n.start_line, f"[{'WebMethod' if kind == 'asmx' else 'OperationContract'}]")
+                self.stats["service_operations"] += 1
+
+    def _enclosing(self, nodes: list[CgNode], members: list[CgNode], line: int) -> Mapped | None:
+        best = None
+        for n in members:
+            if n.start_line <= line <= n.end_line and (best is None or n.end_line - n.start_line <= best.end_line - best.start_line):
+                best = n
+        if best is None:
+            types = [n for n in nodes if n.kind in TYPE_KINDS and n.start_line <= line <= n.end_line]
+            best = min(types, key=lambda n: n.end_line - n.start_line, default=None)
+        return self.ours.get(best.id) if best is not None else None
+
     def run(self) -> Result:
         self.map_nodes()
         self.map_structure()
         self.map_edges()
         self.map_unresolved()
+        self.map_source_facts()
         s = self.stats
         self.res.stats = {"nodes": dict(s["nodes"]), "edges": dict(s["edges"]), "skipped_nodes": dict(s["skipped_nodes"]),
                           "skipped_edges": dict(s["skipped_edges"]), "id_collisions": s["id_collisions"],
                           "signatures": dict(s["signatures"]), "cross_assembly": dict(s["cross_assembly"]),
-                          "js_name_only_capped": s["js_name_only_capped"],
+                          "js_name_only_capped": s["js_name_only_capped"], "ibatis_call_sites": s["ibatis_call_sites"],
+                          "service_operations": s["service_operations"],
                           "failed_refs": {"total": dict(s["failed_refs"]["total"]), "unique_candidate": dict(s["failed_refs"]["unique_candidate"]),
                                           "type_level_listed": s["failed_refs"]["type_level_listed"]}}
         return self.res

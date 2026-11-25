@@ -165,3 +165,48 @@ def test_linking_twice_changes_nothing_and_output_is_sorted():
     link(d)
     assert (d.edges, d.unresolved) == snapshot
     assert d.edges == sorted(d.edges, key=lambda e: (e["rel"], e["from"], e["to"], e["evidence_class"], e["producer"], e["file"] or "", e["line"] or 0, e["snippet"] or "", e["confidence"]))
+
+
+# ---- services
+def services_graph():
+    d = Assembled()
+    d.nodes = [
+        node("service:r/Svc/A.asmx", "Service", "A.asmx", kind="asmx"),
+        node("service:r/Svc/B.svc", "Service", "B.svc", kind="svc"),
+        node("service:r/Svc/C.svc", "Service", "C.svc", kind="svc"),
+        node("dotnet:svc:Acme.Svc.AccountService", "DotnetType", "AccountService", fqn="Acme.Svc.AccountService"),
+        node("dotnet:x:Acme.Dup.Thing", "DotnetType", "Thing", fqn="Acme.Dup.Thing"),
+        node("dotnet:y:Acme.Dup.Thing", "DotnetType", "Thing", fqn="Acme.Dup.Thing"),
+        node("svc:Acme.Svc.AccountService:Get", "ServiceOperation", "Get", contract="Acme.Svc.AccountService"),
+        node("svc:Other:Get", "ServiceOperation", "Get", contract="Other"),
+    ]
+    d.unresolved = [unres("service:r/Svc/A.asmx", "acme.svc.accountservice", "service_implementation"),
+                    unres("service:r/Svc/B.svc", "Acme.Dup.Thing", "service_implementation"),
+                    unres("service:r/Svc/C.svc", "Acme.Nope", "service_implementation")]
+    return d
+
+
+def test_service_endpoint_is_linked_to_its_class_and_the_class_operations():
+    from legacy_graph.linkers import services
+    d = services_graph()
+    stats = run_linkers(d, load_schema(), {"r"}, True, linkers=[("services", services.link)])
+    rows = {(e["rel"], e["from"], e["to"]) for e in d.edges}
+    assert ("EXPOSES", "dotnet:svc:Acme.Svc.AccountService", "service:r/Svc/A.asmx") in rows
+    assert ("EXPOSES", "service:r/Svc/A.asmx", "svc:Acme.Svc.AccountService:Get") in rows
+    assert ("EXPOSES", "service:r/Svc/A.asmx", "svc:Other:Get") not in rows
+    assert stats["services"]["implementations_resolved"] == 1
+
+
+def test_an_ambiguous_or_missing_implementation_is_not_guessed():
+    from legacy_graph.linkers import services
+    d = services_graph()
+    run_linkers(d, load_schema(), {"r"}, True, linkers=[("services", services.link)])
+    assert sorted((u["from"], u["kind"]) for u in d.unresolved) == [("service:r/Svc/B.svc", "type_ambiguous"), ("service:r/Svc/C.svc", "type_not_found")]
+
+
+def test_a_bare_class_name_that_is_no_alias_links_only_when_one_type_has_it():
+    d = graph()
+    d.unresolved = [unres("ibatis:Account.GetAccount", "Account", "ibatis_type_ref")]
+    run_linkers(d, load_schema(), {"r"}, True, linkers=[("ibatis", ibatis.link)])
+    e = [x for x in d.edges if x["rel"] == "USES_TYPE"]
+    assert len(e) == 1 and e[0]["to"] == "dotnet:a:Acme.Dom.Account" and e[0]["confidence"] == 0.7
