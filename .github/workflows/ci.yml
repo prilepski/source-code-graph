@@ -4,6 +4,14 @@ on:
   push:
     branches: [main]
   pull_request:
+  # macOS is manual only (its minutes count ten times). Run it with:  gh workflow run CI -f platforms=macos
+  workflow_dispatch:
+    inputs:
+      platforms:
+        description: "Which runners to use on a manual run"
+        type: choice
+        options: [macos, all]
+        default: macos
 
 permissions:
   contents: read
@@ -16,7 +24,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # push and pull_request: ubuntu and windows. Manual run: macos only, or all three.
+        os: ${{ fromJSON(github.event_name != 'workflow_dispatch' && '["ubuntu-latest","windows-latest"]' || (inputs.platforms == 'all' && '["ubuntu-latest","macos-latest","windows-latest"]' || '["macos-latest"]')) }}
         python: ["3.10", "3.12"]
     steps:
       - uses: actions/checkout@v4
