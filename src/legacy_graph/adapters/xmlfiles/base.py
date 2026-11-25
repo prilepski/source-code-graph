@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import posixpath
+import re
 from pathlib import Path
 
 from ... import ids
@@ -104,3 +105,8 @@ class Builder:
         if not ref:
             return []
         return sorted(p for low, p in self.lower.items() if low == ref or low.endswith("/" + ref))
+
+
+def xml_bytes(text: str) -> bytes:
+    """Decoded text back to UTF-8 bytes for the parser; an XML declaration naming another encoding is dropped (the text is already decoded)."""
+    return re.sub(r'^(\s*<\?xml[^>]*?)\s+encoding\s*=\s*(?:"[^"]*"|\'[^\']*\')', r"\1", text.lstrip("\ufeff"), count=1).encode("utf-8")

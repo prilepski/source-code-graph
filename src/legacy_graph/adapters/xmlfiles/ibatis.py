@@ -14,9 +14,9 @@ import posixpath
 import re
 
 from ... import ids
-from ..msbuild import El
+from ..msbuild import El, XmlError, parse_xml
 from . import redact, sqltext
-from .base import Builder
+from .base import Builder, xml_bytes
 
 STATEMENT_TAGS = {"statement": None, "select": "select", "insert": "insert", "update": "update", "delete": "delete", "procedure": "procedure"}
 BUILTIN_TYPES = {"string", "int", "integer", "long", "short", "byte", "bool", "boolean", "float", "double", "decimal", "char", "date",
@@ -138,10 +138,48 @@ def process_map(b: Builder, path: str, root: El, aliases: dict[str, str], db_hin
             b.unres(nid, name, kind_, path, el.line + rel_line - 1, **({"db": db_hint} if db_hint else {}))
 
 
+def _locate(b: Builder, base: str, ref: str) -> str | None:
+    target = b.find(base, ref)
+    if target is None:
+        hits = b.find_suffix(re.sub(r"^(?:\.{1,2}/)+", "", ref.replace("\\", "/")))
+        target = hits[0] if len(hits) == 1 else None
+    return target
+
+
+def _properties(b: Builder, base: str, root: El) -> dict[str, str]:
+    """Values for `${name}` from the `<properties resource="...">` files of a configuration (`<add key= value=>` entries) and from
+    `<settings><add key= value=>`. Used in memory only, to find the database named by a connection string; never stored."""
+    props: dict[str, str] = {}
+    files = [el.attrs["resource"] for el in root.children if el.tag == "properties" and el.attrs.get("resource")]
+    for ref in files:
+        target = _locate(b, base, ref)
+        text = b.read(target) if target else None
+        if text is None:
+            continue
+        try:
+            doc = parse_xml(xml_bytes(text))
+        except XmlError:
+            continue
+        stack = [doc]
+        while stack:
+            el = stack.pop()
+            if el.tag == "add" and el.attrs.get("key"):
+                props.setdefault(el.attrs["key"].casefold(), el.attrs.get("value", ""))
+            elif el.tag == "property" and el.attrs.get("name") and "value" in el.attrs:
+                props.setdefault(el.attrs["name"].casefold(), el.attrs["value"])
+            stack.extend(el.children)
+    return props
+
+
+def _substitute(raw: str, props: dict[str, str]) -> str:
+    return re.sub(r"\$\{([^}]+)\}", lambda m: props.get(m.group(1).casefold(), m.group(0)), raw)
+
+
 def process_config(b: Builder, path: str, root: El, aliases: dict[str, str]) -> dict[str, str]:
     """Returns {map file path: database hint} for the maps this configuration lists."""
     b.count("config_files")
     base = posixpath.dirname(path)
+    props = _properties(b, base, root)
     db_hint = None
     stack = [root]
     while stack:
@@ -149,6 +187,8 @@ def process_config(b: Builder, path: str, root: El, aliases: dict[str, str]) -> 
         raw = el.attrs.get("connectionString") or el.attrs.get("connectionstring") or el.attrs.get("url") if el.tag in ("dataSource", "property") else None
         if el.tag == "property" and el.attrs.get("name", "").lower() in ("connectionstring", "connection_string"):
             raw = el.attrs.get("value")
+        if raw:
+            raw = _substitute(raw, props)
         if raw and redact.is_connection_string(raw):
             db_hint = db_hint or redact.connection_facts(raw).get("database")
         stack.extend(el.children)

@@ -12,7 +12,6 @@ import argparse
 import json
 import os
 import posixpath
-import re
 import sys
 from pathlib import Path
 
@@ -20,7 +19,7 @@ from ...jsonl import write_jsonl
 from ... import ids
 from ..msbuild import XmlError, parse_xml
 from . import appconfig, contracts, ibatis
-from .base import Builder
+from .base import Builder, xml_bytes
 
 EXTS = {".xml", ".config", ".xsd", ".xsl", ".xslt", ".wsdl", ".asmx", ".svc"}
 SKIP_DIRS = {".git", ".svn", ".hg", ".vs", "node_modules", "bin", "obj"}
@@ -66,8 +65,7 @@ def run(repo: str, repo_path: Path, out: Path, files_from: Path | None = None) -
             b.error(path, "file is larger than 20 MB, skipped")
             continue
         try:
-            root = parse_xml(text.lstrip("﻿").encode("utf-8") if text.lstrip().startswith("<?xml") is False else
-                             _as_utf8(text))
+            root = parse_xml(xml_bytes(text))
         except XmlError as e:
             b.error(path, f"not parsed: {e}", getattr(e, "line", None))
             b.count("unparsed_files")
@@ -108,11 +106,6 @@ def run(repo: str, repo_path: Path, out: Path, files_from: Path | None = None) -
              "unresolved": len(b.unresolved), "files_read": len(todo)}
     (out / "stats.json").write_text(json.dumps(stats, indent=2, sort_keys=True), encoding="utf-8", newline="\n")
     return stats
-
-
-def _as_utf8(text: str) -> bytes:
-    """The XML declaration may name an encoding other than UTF-8; the text is already decoded, so drop the declaration's claim."""
-    return re.sub(r'^(\s*<\?xml[^>]*?)\s+encoding\s*=\s*(?:"[^"]*"|\'[^\']*\')', r"\1", text.lstrip("﻿"), count=1).encode("utf-8")
 
 
 def main(argv: list[str] | None = None) -> int:

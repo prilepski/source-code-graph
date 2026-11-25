@@ -1,0 +1,766 @@
+{
+ "adjudicator": "Claude (AI assistant), 2026-11-25. Not reviewed by a human yet: see tests/ibatis-eval/gold/README.md",
+ "calls_sample": [
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.MSSQL.StatementTest.TestInsertIdentityViaInsertQuery()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:Category.InsertCategory"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.PostgreSQL.StatementTest.TestInsertAutonumberViaInsertQuery()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:Category.InsertCategory"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.DynamicPrependTest.TestDynamicWithPrepend2()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:Account.DynamicWithPrepend"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.StatementTest.TestInsertEnumViaParameterMap()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:Enumeration.GetEnumeration"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.MSSQL.StatementTest.TestInsertAccountViaStoreProcedure()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:Account.GetAccountViaColumnName"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.DynamicTest.TestIsLessEqualFalse()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:Account.DynamicIsLessEqual"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.Generics.StatementTest.TestQueryDynamicSqlElement()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:Account.GetDynamicOrderedEmailAddressesViaResultMap"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.Generics.NullableTest.TestNullableSingle()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:Nullable.InsertNullable"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.ResultClassTest.TestDateTimeWithoutResultClass()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:ResultClass.GetDateWithoutResultClass"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.StatementTest.TestInsertInlineCustomTypeHandlerV2()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:Other.InsertInlineCustomTypeHandlerV2"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.MSSQL.StatementTest.TestGuidColumnParameterClass()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:Category.InsertCategoryGuidParameterClass"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.ResultClassTest.TestInt32()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:ResultClass.GetInt32"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.Generics.NullableTest.TestNullableDouble()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:Nullable.GetNullable"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.ConstructorTest.TestJIRA176()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:ConstructorInjection.GetImmutableCategoryInContainer"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.MSSQL.Generics.StatementTest.GenericTestUpdateCategoryWithExtendParameterMap()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:Category.InsertCategoryViaParameterMap"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.ResultMapTest.TestLazyWithStronglyTypedCollectionMapping()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:Order.GetOrderWithLineItemCollection"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.MySql.StatementGenerate.TestUpdate()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:Category.UpdateCategoryGenerate"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.GroupByTest.TestJira241()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:GroupByMapping.GetFishGeneric"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.ResultClassTest.TestTimeSpan()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:ResultClass.GetGuid"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.Generics.StatementTest.TestQueryForListWithHashtableResultClass()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:Account.GetAllAccountsAsHashtableViaResultClass"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.Generics.NullableTest.TestNotNullableByte()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:Nullable.InsertNullable"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.Generics.StatementTest.TestExecuteQueryForDictionary()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:Account.GetAllAccountsViaResultClass"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.StatementTest.TestExecuteQueryForObjectViaHashtable()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:LineItem.GetSpecificLineItem"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.Generics.ResultClassTest.TestInt16()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:ResultClass.GetInt16"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.Generics.ResultMapTest.TestGenericCollectionOnIList()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:Order.GetOrderWithGenericLineItemCollection"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.ConfigureTest.AsyncLocalSessionStoreTest()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:Account.SelectWithProperty"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.ConstructorTest.TestArgumentSelectGenericCollection()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:Order.GetOrderConstructor7"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.MSSQL.Generics.StatementTest.GenericTestGuidColumnParameterClassJIRA20()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:Category.InsertCategoryGuidParameterClassJIRA20"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.MSSQL.Generics.StatementTest.GenericTestUpdateCategoryWithExtendParameterMap()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:Category.GetCategory"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.Generics.StatementTest.TestQueryForListWithSimpleResultClass()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:Account.GetAllEmailAddressesViaResultClass"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.Generics.StatementTest.TestQueryForListWithSimpleResultMap()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:Account.GetAllEmailAddressesViaResultMap"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.Oracle.ProcedureTest.QueryForListWithRefCursor()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:Account.GetAllAccountsViaStoredProcRefCursor"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.ParameterClass.TestDBNullValue()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:ParameterClass.GetCountOfAccountsWithNullEmail"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.MSSQL.EmbedParameterTest.TestQueryByDistributedWithIndex()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:EmbededParameter.GetManyRecordsByDistributedWithIndex"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.MSSQL.Generics.StatementTest.GenericTestGuidColumn()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:Category.GetCategory"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.MSSQL.EmbedParameterTest.TestQueryByDates()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:EmbededParameter.GetManyRecordsByDates"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.ResultClassTest.TestInt64WithoutResultClass()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:ResultClass.GetInt64WithoutResultClass"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.Oracle.StatementGenerate.TestInsert()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:Category.InsertCategoryGenerate"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.DynamicPrependTest.TestComplexDynamic()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:Account.ComplexDynamicStatement"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.PostgreSQL.StatementTest.TestInsertViaInsertStatement()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:Category.InsertCategoryViaInsertStatement"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.ResultMapTest.TestNullValueReplacementOnDecimal()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:Account.InsertAccountViaParameterMap"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.Generics.StatementTest.TestExecuteQueryForObjectViaColumnName()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:Account.GetAccountViaColumnName"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.MultipleResultTest.TestMultipleResultClass()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:Account.GetMultipleResultClass"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.DynamicTest.TestIterate2()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:Account.DynamicIterate2"
+  },
+  {
+   "from": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.ParameterMapTest.TestNullValueReplacementForDateTimeMinValue()",
+   "label": "TP",
+   "rel": "CALLS",
+   "to": "ibatis:Order.InsertOrderViaParameterMap"
+  }
+ ],
+ "chains": [
+  {
+   "caller": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.MSSQL.Dynamic.StatementTest.DynamicTestInsertAccountViaStoreProcedure()",
+   "procedure": "sqlproc:_.dbo.ps_insertaccount",
+   "provider_variant_caveat": false,
+   "statement": "ibatis:Account.InsertAccountViaStoreProcedureUsingDynamic"
+  },
+  {
+   "caller": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.MSSQL.Generics.StatementTest.GenericTestInsertAccountViaStoreProcedure()",
+   "procedure": "sqlproc:_.dbo.ps_insertaccount",
+   "provider_variant_caveat": false,
+   "statement": "ibatis:Account.InsertAccountViaStoreProcedure"
+  },
+  {
+   "caller": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.MSSQL.ProcedureTest.GetAccountViaProcedure0()",
+   "procedure": "sqlproc:_.dbo.ps_selectaccount",
+   "provider_variant_caveat": false,
+   "statement": "ibatis:Account.GetAccountViaSP0"
+  },
+  {
+   "caller": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.MSSQL.ProcedureTest.GetAccountViaProcedure1()",
+   "procedure": "sqlproc:_.dbo.ps_selectaccount",
+   "provider_variant_caveat": false,
+   "statement": "ibatis:Account.GetAccountViaSP1"
+  },
+  {
+   "caller": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.MSSQL.ProcedureTest.GetAccountViaProcedure2()",
+   "procedure": "sqlproc:_.dbo.ps_selectaccount",
+   "provider_variant_caveat": false,
+   "statement": "ibatis:Account.GetAccountViaSP2"
+  },
+  {
+   "caller": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.MSSQL.ProcedureTest.GetAllAccountViaProcedure()",
+   "procedure": "sqlproc:_.dbo.ps_selectallaccount",
+   "provider_variant_caveat": false,
+   "statement": "ibatis:Account.SelectAllAccountViaSP"
+  },
+  {
+   "caller": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.MSSQL.ProcedureTest.InsertTestIdentityViaProcedure()",
+   "procedure": "sqlproc:_.dbo.ps_insertcategorie",
+   "provider_variant_caveat": false,
+   "statement": "ibatis:Category.InsertCategoryViaStoreProcedure"
+  },
+  {
+   "caller": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.MSSQL.ProcedureTest.InsertTestIdentityViaProcedureWithReturn()",
+   "procedure": "sqlproc:_.dbo.ps_insertcategoriewithreturnvalue",
+   "provider_variant_caveat": false,
+   "statement": "ibatis:Category.InsertCategoryViaStoreProcedureWithReturn"
+  },
+  {
+   "caller": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.MSSQL.ProcedureTest.TestDBHelperParameterCache()",
+   "procedure": "sqlproc:_.dbo.ps_insertaccount",
+   "provider_variant_caveat": false,
+   "statement": "ibatis:Account.InsertAccountViaStoreProcedure"
+  },
+  {
+   "caller": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.MSSQL.ProcedureTest.TestDBHelperParameterCache()",
+   "procedure": "sqlproc:_.dbo.ps_insertcategorie",
+   "provider_variant_caveat": false,
+   "statement": "ibatis:Category.InsertCategoryViaStoreProcedureWithMap"
+  },
+  {
+   "caller": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.MSSQL.ProcedureTest.TestInsertAccountViaStoreProcedure()",
+   "procedure": "sqlproc:_.dbo.ps_insertaccount",
+   "provider_variant_caveat": false,
+   "statement": "ibatis:Account.InsertAccountViaStoreProcedure"
+  },
+  {
+   "caller": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.MSSQL.ProcedureTest.TestProcedureWithInputParametersViaHashtable()",
+   "procedure": "sqlproc:_.dbo.ps_insertcategorie",
+   "provider_variant_caveat": false,
+   "statement": "ibatis:Category.InsertCategoryViaStoreProcedureWithMap"
+  },
+  {
+   "caller": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.MSSQL.ProcedureTest.TestProcedureWithOutputParameters()",
+   "procedure": "sqlproc:_.dbo.ps_swap_email_address",
+   "provider_variant_caveat": false,
+   "statement": "ibatis:Account.SwapEmailAddresses"
+  },
+  {
+   "caller": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.MSSQL.ProcedureTest.TestXMLParameter()",
+   "procedure": "sqlproc:_.dbo.ps_selectbyidlist",
+   "provider_variant_caveat": false,
+   "statement": "ibatis:Account.SelectAccountViaXML"
+  },
+  {
+   "caller": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.MSSQL.StatementTest.TestInsertAccountViaStoreProcedure()",
+   "procedure": "sqlproc:_.dbo.ps_insertaccount",
+   "provider_variant_caveat": false,
+   "statement": "ibatis:Account.InsertAccountViaStoreProcedure"
+  },
+  {
+   "caller": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.Oracle.ProcedureTest.InsertTestSequenceViaProcedure()",
+   "procedure": "sqlproc:_.dbo.ps_insertcategorie",
+   "provider_variant_caveat": true,
+   "statement": "ibatis:Category.InsertCategoryViaStoreProcedure"
+  },
+  {
+   "caller": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.Oracle.ProcedureTest.TestInsertAccountViaStoreProcedure()",
+   "procedure": "sqlproc:_.dbo.ps_insertaccount",
+   "provider_variant_caveat": true,
+   "statement": "ibatis:Account.InsertAccountViaStoreProcedure"
+  },
+  {
+   "caller": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.Oracle.ProcedureTest.TestProcedureWithInputParametersViaHashtable()",
+   "procedure": "sqlproc:_.dbo.ps_insertcategorie",
+   "provider_variant_caveat": true,
+   "statement": "ibatis:Category.InsertCategoryViaStoreProcedure"
+  },
+  {
+   "caller": "dotnet:_:SqlBatis.DataMapper.Test.NUnit.SqlMapTests.Oracle.ProcedureTest.TestProcedureWithOutputParameters()",
+   "procedure": "sqlproc:_.dbo.ps_swap_email_address",
+   "provider_variant_caveat": true,
+   "statement": "ibatis:Account.SwapEmailAddresses"
+  }
+ ],
+ "configuration": "project-build + tsql + xml + codegraph adapters, default settings",
+ "corpus": "xml_ibatis (rasitha1/SqlBatis, Apache-2.0)",
+ "links_sample": [
+  {
+   "from": "ibatis:Account.GetAccountViaSP",
+   "label": "TP",
+   "rel": "EXECUTES",
+   "to": "sqlproc:_.dbo.ps_selectaccount"
+  },
+  {
+   "from": "ibatis:Account.GetAccountViaSP0",
+   "label": "TP",
+   "rel": "EXECUTES",
+   "to": "sqlproc:_.dbo.ps_selectaccount"
+  },
+  {
+   "from": "ibatis:Account.GetAccountViaSP1",
+   "label": "TP",
+   "rel": "EXECUTES",
+   "to": "sqlproc:_.dbo.ps_selectaccount"
+  },
+  {
+   "from": "ibatis:Account.GetAccountViaSP2",
+   "label": "TP",
+   "rel": "EXECUTES",
+   "to": "sqlproc:_.dbo.ps_selectaccount"
+  },
+  {
+   "from": "ibatis:Account.InsertAccountViaStoreProcedure",
+   "label": "TP",
+   "rel": "EXECUTES",
+   "to": "sqlproc:_.dbo.ps_insertaccount"
+  },
+  {
+   "from": "ibatis:Account.InsertAccountViaStoreProcedureUsingDynamic",
+   "label": "TP",
+   "rel": "EXECUTES",
+   "to": "sqlproc:_.dbo.ps_insertaccount"
+  },
+  {
+   "from": "ibatis:Account.SelectAccountViaXML",
+   "label": "TP",
+   "rel": "EXECUTES",
+   "to": "sqlproc:_.dbo.ps_selectbyidlist"
+  },
+  {
+   "from": "ibatis:Account.SelectAllAccountViaSP",
+   "label": "TP",
+   "rel": "EXECUTES",
+   "to": "sqlproc:_.dbo.ps_selectallaccount"
+  },
+  {
+   "from": "ibatis:Account.SwapEmailAddresses",
+   "label": "TP",
+   "rel": "EXECUTES",
+   "to": "sqlproc:_.dbo.ps_swap_email_address"
+  },
+  {
+   "from": "ibatis:Category.InsertCategoryViaStoreProcedure",
+   "label": "TP",
+   "rel": "EXECUTES",
+   "to": "sqlproc:_.dbo.ps_insertcategorie"
+  },
+  {
+   "from": "ibatis:Category.InsertCategoryViaStoreProcedureWithMap",
+   "label": "TP",
+   "rel": "EXECUTES",
+   "to": "sqlproc:_.dbo.ps_insertcategorie"
+  },
+  {
+   "from": "ibatis:Category.InsertCategoryViaStoreProcedureWithReturn",
+   "label": "TP",
+   "rel": "EXECUTES",
+   "to": "sqlproc:_.dbo.ps_insertcategoriewithreturnvalue"
+  },
+  {
+   "from": "ibatis:LineItem.SelectLineItemForOrder",
+   "label": "TP",
+   "rel": "EXECUTES",
+   "to": "sqlproc:_.dbo.ps_selectlineitem"
+  },
+  {
+   "from": "ibatis:GroupByMapping.GetAllCategoriesExtended",
+   "label": "TP",
+   "rel": "READS",
+   "to": "sqltable:ibatisnet.dbo.inventories"
+  },
+  {
+   "from": "ibatis:Order.GetOrderWithGenericTypedLineItemCollection",
+   "label": "TP",
+   "rel": "READS",
+   "to": "sqltable:ibatisnet.dbo.orders"
+  },
+  {
+   "from": "ibatis:Order.GetOrderWithGenericLineItemCollection",
+   "label": "TP",
+   "rel": "READS",
+   "to": "sqltable:ibatisnet.dbo.orders"
+  },
+  {
+   "from": "ibatis:Account.DynamicAll",
+   "label": "TP",
+   "rel": "READS",
+   "to": "sqltable:ibatisnet.dbo.accounts"
+  },
+  {
+   "from": "ibatis:Order.GetOrderWithGenericLineItemsLazy",
+   "label": "TP",
+   "rel": "READS",
+   "to": "sqltable:ibatisnet.dbo.orders"
+  },
+  {
+   "from": "ibatis:Other.SelectComplexJoined",
+   "label": "TP",
+   "rel": "READS",
+   "to": "sqltable:ibatisnet.dbo.a"
+  },
+  {
+   "from": "ibatis:ParentChild1.GetAllParentsNPlus1",
+   "label": "TP",
+   "rel": "READS",
+   "to": "sqltable:ibatisnet.dbo.parent"
+  },
+  {
+   "from": "ibatis:GroupByMapping.GetFish",
+   "label": "TP",
+   "rel": "READS",
+   "to": "sqltable:ibatisnet.dbo.inventories"
+  },
+  {
+   "from": "ibatis:Account.DynamicQueryByExample",
+   "label": "TP",
+   "rel": "READS",
+   "to": "sqltable:ibatisnet.dbo.accounts"
+  },
+  {
+   "from": "ibatis:GroupByMapping.GetAllCategoriesExtended",
+   "label": "TP",
+   "rel": "READS",
+   "to": "sqltable:ibatisnet.dbo.products"
+  },
+  {
+   "from": "ibatis:GroupByMapping.GetFishGeneric",
+   "label": "TP",
+   "rel": "READS",
+   "to": "sqltable:ibatisnet.dbo.inventories"
+  },
+  {
+   "from": "ibatis:GroupByMapping.GetAllCategoriesExtended",
+   "label": "TP",
+   "rel": "READS",
+   "to": "sqltable:ibatisnet.dbo.items"
+  },
+  {
+   "from": "ibatis:Order.GetOrderConstructor1",
+   "label": "TP",
+   "rel": "READS",
+   "to": "sqltable:ibatisnet.dbo.orders"
+  },
+  {
+   "from": "ibatis:Other.SelectComplexJoined",
+   "label": "TP",
+   "rel": "READS",
+   "to": "sqltable:ibatisnet.dbo.f"
+  },
+  {
+   "from": "ibatis:GroupByMapping.GetAllProductCategoriesJIRA250",
+   "label": "TP",
+   "rel": "READS",
+   "to": "sqltable:ibatisnet.dbo.categories"
+  },
+  {
+   "from": "ibatis:Account.GetFewAccountsViaResultMap",
+   "label": "TP",
+   "rel": "READS",
+   "to": "sqltable:ibatisnet.dbo.accounts"
+  },
+  {
+   "from": "ibatis:ParentChild2.GetAllParentsNPlus2",
+   "label": "TP",
+   "rel": "READS",
+   "to": "sqltable:ibatisnet.dbo.parent"
+  },
+  {
+   "from": "ibatis:Order.GetOrderByHashTable",
+   "label": "TP",
+   "rel": "READS",
+   "to": "sqltable:ibatisnet.dbo.orders"
+  },
+  {
+   "from": "ibatis:Account.GetEmailAddressViaResultClass",
+   "label": "TP",
+   "rel": "READS",
+   "to": "sqltable:ibatisnet.dbo.accounts"
+  },
+  {
+   "from": "ibatis:Account.DynamicIterateWithPrepend3",
+   "label": "TP",
+   "rel": "READS",
+   "to": "sqltable:ibatisnet.dbo.accounts"
+  },
+  {
+   "from": "ibatis:Coupon.GetCoupons",
+   "label": "TP",
+   "rel": "READS",
+   "to": "sqltable:ibatisnet.dbo.coupons"
+  },
+  {
+   "from": "ibatis:Account.DynamicIsLessEqual",
+   "label": "TP",
+   "rel": "READS",
+   "to": "sqltable:ibatisnet.dbo.accounts"
+  },
+  {
+   "from": "ibatis:GroupByMapping.GetFishGeneric",
+   "label": "TP",
+   "rel": "READS",
+   "to": "sqltable:ibatisnet.dbo.items"
+  },
+  {
+   "from": "ibatis:LineItem.GetLineItemsForOrder",
+   "label": "TP",
+   "rel": "READS",
+   "to": "sqltable:ibatisnet.dbo.lineitems"
+  },
+  {
+   "from": "ibatis:Account.DynamicIsLess",
+   "label": "TP",
+   "rel": "READS",
+   "to": "sqltable:ibatisnet.dbo.accounts"
+  },
+  {
+   "from": "ibatis:Other.InsertInlineCustomTypeHandlerV2",
+   "label": "TP",
+   "rel": "WRITES",
+   "to": "sqltable:ibatisnet.dbo.others"
+  },
+  {
+   "from": "ibatis:LineItem.InsertLineItemPreKey",
+   "label": "TP",
+   "rel": "WRITES",
+   "to": "sqltable:ibatisnet.dbo.lineitems"
+  },
+  {
+   "from": "ibatis:LineItem.InsertLineItem",
+   "label": "TP",
+   "rel": "WRITES",
+   "to": "sqltable:ibatisnet.dbo.lineitems"
+  },
+  {
+   "from": "ibatis:LineItem.InsertLineItemNoKey",
+   "label": "TP",
+   "rel": "WRITES",
+   "to": "sqltable:ibatisnet.dbo.lineitems"
+  },
+  {
+   "from": "ibatis:Account.DeleteAccount",
+   "label": "TP",
+   "rel": "WRITES",
+   "to": "sqltable:ibatisnet.dbo.accounts"
+  },
+  {
+   "from": "ibatis:Nullable.InsertNullable",
+   "label": "TP",
+   "rel": "WRITES",
+   "to": "sqltable:ibatisnet.dbo.nullable"
+  },
+  {
+   "from": "ibatis:Account.InsertAccountDynamic",
+   "label": "TP",
+   "rel": "WRITES",
+   "to": "sqltable:ibatisnet.dbo.accounts"
+  },
+  {
+   "from": "ibatis:Category.InsertCategory",
+   "label": "TP",
+   "rel": "WRITES",
+   "to": "sqltable:ibatisnet.dbo.categories"
+  },
+  {
+   "from": "ibatis:Category.InsertCategoryGuidParameterClass",
+   "label": "TP",
+   "rel": "WRITES",
+   "to": "sqltable:ibatisnet.dbo.categories"
+  },
+  {
+   "from": "ibatis:Account.InsertAccountViaPublicFields",
+   "label": "TP",
+   "rel": "WRITES",
+   "to": "sqltable:ibatisnet.dbo.accounts"
+  },
+  {
+   "from": "ibatis:ParameterClass.UpdateNullEmailToDBNull",
+   "label": "TP",
+   "rel": "WRITES",
+   "to": "sqltable:ibatisnet.dbo.accounts"
+  },
+  {
+   "from": "ibatis:Order.InsertOrderViaPublicFields",
+   "label": "TP",
+   "rel": "WRITES",
+   "to": "sqltable:ibatisnet.dbo.orders"
+  },
+  {
+   "from": "ibatis:Simple.InsertSimple",
+   "label": "TP",
+   "rel": "WRITES",
+   "to": "sqltable:ibatisnet.dbo.simples"
+  },
+  {
+   "from": "ibatis:Category.InsertCategoryNull",
+   "label": "TP",
+   "rel": "WRITES",
+   "to": "sqltable:ibatisnet.dbo.categories"
+  },
+  {
+   "from": "ibatis:Other.InsertCustomTypeHandler",
+   "label": "TP",
+   "rel": "WRITES",
+   "to": "sqltable:ibatisnet.dbo.others"
+  },
+  {
+   "from": "ibatis:Category.InsertCategoryViaInsertStatement",
+   "label": "TP",
+   "rel": "WRITES",
+   "to": "sqltable:ibatisnet.dbo.categories"
+  },
+  {
+   "from": "ibatis:Simple.UpdateSimple",
+   "label": "TP",
+   "rel": "WRITES",
+   "to": "sqltable:ibatisnet.dbo.simples"
+  },
+  {
+   "from": "ibatis:LineItem.InsertLineItemPostKey",
+   "label": "TP",
+   "rel": "WRITES",
+   "to": "sqltable:ibatisnet.dbo.lineitems"
+  },
+  {
+   "from": "ibatis:Account.UpdateAccountViaInlineParameters",
+   "label": "TP",
+   "rel": "WRITES",
+   "to": "sqltable:ibatisnet.dbo.accounts"
+  },
+  {
+   "from": "ibatis:LineItem.InsertLineItemWithPicture",
+   "label": "TP",
+   "rel": "WRITES",
+   "to": "sqltable:ibatisnet.dbo.lineitems"
+  }
+ ],
+ "population": {
+  "CALLS": 538,
+  "EXECUTES": 13,
+  "READS": 196,
+  "WRITES": 41
+ },
+ "recall": {
+  "call_site_pairs": 354,
+  "call_site_pairs_linked": 351,
+  "procedure_statements": 15,
+  "procedure_statements_with_defined_procedure": 13,
+  "procedures_not_defined_in_repository": [
+   "Account.GetAccountViaStoredProcRefCursor",
+   "Account.GetAllAccountsViaStoredProcRefCursor"
+  ],
+  "unlinked_pairs_expected": [
+   "ComplexMap",
+   "GetAccountJIRA45",
+   "InsertComplexAccountViaInlineDefaultNull"
+  ]
+ },
+ "ref": "edadcc4036ac6bd8ecd5330eb4abadcbf4aef72a",
+ "version": 1
+}

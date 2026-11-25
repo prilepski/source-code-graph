@@ -243,3 +243,17 @@ def test_ibatis_net_wrappers_variables_and_parent_relative_resources(tmp_path):
 def test_sql_server_catalog_names_are_not_reported():
     names, _ = sqltext.scan_names("m.xml", "SELECT * FROM dbo.sysobjects o JOIN sys.tables t ON 1=1 JOIN dbo.Real r ON 1=1")
     assert [n for _, n, _ in names] == ["dbo.Real"]
+
+
+def test_a_connection_string_with_variables_gets_its_database_from_the_properties_file(tmp_path):
+    repo = tmp_path / "r"
+    (repo / "Maps").mkdir(parents=True)
+    (repo / "database.config").write_text('<settings><add key="database" value="IBatisNet"/><add key="password" value="topsecret"/></settings>', encoding="utf-8")
+    (repo / "SqlMap.config").write_text('<sqlMapConfig><properties resource="database.config"/><database><dataSource name="n" '
+                                        'connectionString="Data Source=x;Database=${database};Password=${password}"/></database>'
+                                        '<sqlMaps><sqlMap resource="Maps/A.xml"/></sqlMaps></sqlMapConfig>', encoding="utf-8")
+    (repo / "Maps/A.xml").write_text('<sqlMap namespace="A"><select id="G">SELECT 1 FROM dbo.T</select></sqlMap>', encoding="utf-8")
+    adapter.run("r", repo, tmp_path / "o")
+    out = {n["id"]: n for n in map(json.loads, (tmp_path / "o/nodes.jsonl").read_text(encoding="utf-8").splitlines())}
+    assert out["ibatis:A.G"]["props"]["database"] == "IBatisNet"
+    assert "topsecret" not in "".join(p.read_text(encoding="utf-8") for p in (tmp_path / "o").iterdir())
