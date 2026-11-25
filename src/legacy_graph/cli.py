@@ -29,10 +29,14 @@ def main(argv: list[str] | None = None) -> int:
     src.add_argument("--config", help="the build configuration; the database is read from its output.dir")
     src.add_argument("--out", help="a built output directory (the output.dir of a build)")
     m.add_argument("--immutable", action="store_true", help="open the database with immutable=1 (for a read-only share; the file must not change while serving)")
+    from .llmlink.cli import add_llm_parser, run_llm            # Phase 9 stage 1: the `llm` command group (no model is called)
+    add_llm_parser(sub)
     args = ap.parse_args(argv)
 
     if args.cmd == "mcp":
         return _serve_mcp(args)
+    if args.cmd == "llm":
+        return run_llm(args)
     try:
         cfg = load_config(args.config)
     except ConfigError as e:

@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .ids import REPO_NAME_RE
+from .llmlink.settings import LlmCfg, parse_llm
 
 CONFIG_VERSION = 1
 ORIGINS = ("first-party", "vendor", "generated", "demo")
@@ -48,7 +49,7 @@ def builtin_command(name: str) -> list[str]:
     return [sys.executable.replace("{", "{{").replace("}", "}}"), *BUILTIN_ADAPTERS[name]]
 
 
-_TOP_KEYS = {"version", "comment", "output", "repositories", "adapters", "classification"}
+_TOP_KEYS = {"version", "comment", "output", "repositories", "adapters", "classification", "llm"}
 
 
 class ConfigError(ValueError):
@@ -95,6 +96,7 @@ class Config:
     output: OutputCfg
     adapters: tuple[AdapterCfg, ...] = ()
     classification: ClassifyCfg = field(default_factory=ClassifyCfg)
+    llm: LlmCfg = field(default_factory=LlmCfg)                  # optional section, off by default (Phase 9, stage 1: no model is ever called)
 
     def repo(self, name: str) -> RepoCfg:
         return next(r for r in self.repositories if r.name == name)
@@ -278,10 +280,12 @@ def parse_config(data: object, path: Path) -> Config:
         else:
             ignore = list(ig)
 
+    llm = parse_llm(data.get("llm"), errs)
+
     if errs:
         raise ConfigError(errs)
     assert output is not None
-    return Config(path, tuple(repos), output, tuple(adapters), ClassifyCfg(tuple(rules), tuple(ignore)))
+    return Config(path, tuple(repos), output, tuple(adapters), ClassifyCfg(tuple(rules), tuple(ignore)), llm)
 
 
 def load_config(path: Path | str) -> Config:
