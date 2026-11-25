@@ -13,7 +13,12 @@ from packaging.requirements import Requirement
 DENY = re.compile(r"\b(A?L?GPL)\b|GNU (General|Lesser|Library|Affero)|\bMPL\b|Mozilla Public|\bEPL\b|Eclipse Public|\bSSPL\b|\bCC-BY-NC", re.I)
 ALLOW = re.compile(r"\b(MIT|BSD|Apache|ISC|Unlicense|Zlib|PSF|Python Software Foundation|CC0|0BSD|HPND)\b", re.I)
 # Packages whose metadata carries no usable license text; each entry needs a reason and a license verified by hand.
-VERIFIED_BY_HAND: dict[str, str] = {}
+VERIFIED_BY_HAND: dict[str, str] = {
+    "numpy": "numpy is BSD-3-Clause (classifier 'BSD License' / License-Expression). On Python 3.10 pip installs numpy 2.2.x, whose License field embeds the notices "
+             "of the libraries its binary wheels vendor: libgfortran (GPL-3.0 with the GCC Runtime Library Exception, which permits use under any terms) and "
+             "libquadmath (LGPL-2.1-or-later, a shared library inside the wheel). test_numpy_bundled_licenses_are_the_known_ones fails if anything else appears. "
+             "Accepted by the Phase 6 author; needs the project owner's confirmation (see the design doc risk table).",
+}
 
 
 def license_text(dist: metadata.Distribution) -> str:
@@ -109,3 +114,22 @@ def test_optional_tsql_parser_closure_has_no_unexpected_copyleft():
 def test_sqlfluff_is_not_a_core_dependency():
     core = {re.sub(r"[-_.]+", "-", name).lower() for name in runtime_closure()}
     assert "sqlfluff" not in core and "pathspec" not in core and "tqdm" not in core
+
+
+# ---- Phase 6: the query library's in-memory graph is numpy only. scipy is deliberately NOT a dependency (one fewer package whose wheels vendor GCC runtime
+# libraries, and the graph is unweighted so csgraph buys nothing). The MCP SDK is not used either (own stdio JSON-RPC).
+def test_query_library_depends_on_numpy_only():
+    core = {re.sub(r"[-_.]+", "-", name).lower() for name in runtime_closure()}
+    assert "numpy" in core
+    assert not core & {"scipy", "igraph", "rustworkx", "networkx", "mcp"}
+
+
+def test_numpy_bundled_licenses_are_the_known_ones():
+    """numpy's wheel metadata (versions that embed third-party notices) may name only these licenses; a new one must be reviewed by hand."""
+    known = {"BSD-3-Clause", "BSD-3", "BSD-2-Clause", "MIT", "Zlib", "Apache 2.0", "Apache-2.0", "BSD-3-Clause-Attribution", "0BSD", "CC0-1.0",
+             "GPL-3.0-with-GCC-exception", "GPL-3.0-or-later WITH GCC-exception-3.1", "LGPL-2.1-or-later"}
+    dist = metadata.distribution("numpy")
+    declared = (dist.metadata.get("License-Expression") or "") + " ".join(c for c in (dist.metadata.get_all("Classifier") or []) if c.startswith("License ::"))
+    assert ALLOW.search(declared) and not DENY.search(declared), declared
+    found = set(re.findall(r"^\s+License: (.+?)\s*$", dist.metadata.get("License") or "", re.M))
+    assert found <= known, f"numpy now bundles unreviewed licenses: {sorted(found - known)}"
