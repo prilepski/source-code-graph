@@ -7,7 +7,9 @@ name = "legacy-graph"
 version = "0.1.0"
 description = "Portable SQLite code graph, MCP server and viewer for a legacy Microsoft-stack mono-repo"
 requires-python = ">=3.10"
-dependencies = ["pyyaml>=6"]
+# numpy (BSD-3-Clause) is the in-memory graph of the query library: CSR adjacency and shortest paths (design doc 4.3).
+# scipy is deliberately not used: its binary wheels bundle LGPL/GPL-with-exception runtime libraries (see the decision log).
+dependencies = ["pyyaml>=6", "numpy>=1.24"]
 
 [project.optional-dependencies]
 # Optional second opinion for the T-SQL adapter. sqlfluff is MIT-licensed but depends on pathspec and tqdm (MPL-2.0), so it is an

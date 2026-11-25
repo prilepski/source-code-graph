@@ -109,3 +109,11 @@ def test_optional_tsql_parser_closure_has_no_unexpected_copyleft():
 def test_sqlfluff_is_not_a_core_dependency():
     core = {re.sub(r"[-_.]+", "-", name).lower() for name in runtime_closure()}
     assert "sqlfluff" not in core and "pathspec" not in core and "tqdm" not in core
+
+
+# ---- Phase 6: the query library's in-memory graph is numpy only. scipy is deliberately NOT a dependency: its binary wheels bundle libgfortran
+# (GPL-3.0-or-later WITH GCC-exception-3.1) and libquadmath (LGPL-2.1-or-later). The MCP SDK is not used either (own stdio JSON-RPC).
+def test_query_library_depends_on_numpy_only():
+    core = {re.sub(r"[-_.]+", "-", name).lower() for name in runtime_closure()}
+    assert "numpy" in core
+    assert not core & {"scipy", "igraph", "rustworkx", "networkx", "mcp"}
