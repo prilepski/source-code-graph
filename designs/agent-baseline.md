@@ -75,3 +75,18 @@ Observations from writing the baseline (facts about the adapters, not about the 
 - The link stage (`linker-ibatis`) cites a line with a descriptor (`iBATIS statement "Orders.SaveOrder"`, `procedure statement`) rather than its text; the file and line are exact, and the baseline checks those.
 - The link stage gives a statement's `MAPS_TO` edge confidence 0.7 when it is found by pattern (`select * from dbo.OrderSummary`, regex evidence) and a `READS` edge 0.8, while a stored-procedure statement gets 0.95 from the configuration. With the default threshold of 0.8 the `MAPS_TO` link to the view is therefore hidden and the `READS` link shows; the questions IBATIS-02 and IBATIS-05 pin this.
 - `trace_path` shows one edge between two consecutive nodes when several relationships join them (a procedure that both reads and writes a table appears with its best edge); `explain_edge` and `neighbors` show them all.
+
+## Running the same tasks against Claude Code, GitHub Copilot and another MCP client
+
+The baseline above scores the tools, not an agent. To compare how different agents choose among the tools, run the same questions by hand against each client, with `legacy-graph mcp` as the server. There is no automation, and the runner (`tests/baseline/runner.py`) is not changed.
+
+1. Build the fixture graph once: `python tests/baseline/runner.py --out DIR` leaves a built output directory; the questions are in `tests/baseline/questions.py` (their expected answers are in the table above and in `--markdown`).
+2. Point each client at the same graph through its own MCP configuration (the build writes `mcp/mcp.json` in the standard `mcpServers` shape: `legacy-graph mcp --out <abs dir> --require-version <version>`):
+   - **Claude Code**: add the server with `claude mcp add` (or a project `.mcp.json`) using that command.
+   - **GitHub Copilot** (VS Code agent mode, or Copilot CLI). This is the only way Copilot is supported: there is no `copilot` provider in `llm.provider` (GitHub Models was retired on 2026-07-30) and no Copilot SDK adapter (considered and deliberately not built, owner decision 2026-11-25: the SDK is an agent runtime billed per premium request and needs a subscription; revisit only if scripted Copilot runs are needed). Add the same command as an MCP server in the client's MCP settings (VS Code: `.vscode/mcp.json`; the CLI: its MCP configuration). Check the client's own documentation for the current file name and key; this was not verified here.
+   - **Another MCP client**: any client that can launch a stdio MCP server with that command.
+3. Ask each question verbatim, in a fresh session, with no other tools that can read the repository, and record per run: the client and its version, **the model name the client used** (set it explicitly where the client lets you; note it where it does not), the tools called in order with their arguments, the final answer, whether every expected fact is present and cited (file, line, producer, evidence class, confidence), and the number of turns.
+4. Keep the model name with every result: results are comparable only between runs of the same model, and a client that switches models by itself (auto mode) must be pinned or its run discarded.
+5. Score with the baseline's own rule (expected facts present and every one cited, citation real), by hand; put the results in a table by client and model next to the tool-only baseline.
+
+Nothing in this section was run; no client was tried.

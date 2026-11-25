@@ -57,5 +57,5 @@
     "ignore_globs": ["*.bak"]
   }
 
-  // Optional "llm" section: off by default and not needed to build. See docs/llm.md (stage 1 only: no model is ever called).
+  // Optional "llm" section: off by default and not needed to build. See docs/llm.md (a model is called only with a real provider, "live": true, both spending caps and the key in the environment).
 }

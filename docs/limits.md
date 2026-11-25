@@ -10,7 +10,7 @@ find it in a table. It is not marketing: if something is not on this page it is 
 - **All gold labels are AI-made.** Five gold sets exist (T-SQL, .NET, iBATIS, ASP/VB6, web/generators/pipelines). Every label was made by an AI assistant and **no human has reviewed any of them**. Each corpus was
   also used while its adapter was developed, so the accuracy figures are optimistic: held-out T-SQL corpora found four defects the tuning corpus never showed, and in Phases 5, 7 and 8 the first sample drawn found real defects
   in every adapter. Some chain evidence is synthetic (12 of 22 ASP chains). Pass thresholds were proposals.
-- **No model has been called.** The LLM linker is stage 1 only; the calibration set was labelled by an AI assistant ([llm.md](llm.md)).
+- **No real model has been called.** The provider layer was tested only against a fake server; the calibration set was labelled by an AI assistant ([llm.md](llm.md)). GitHub Models was retired on 2026-07-30, so there is no `copilot` provider; GitHub Copilot is supported only as an MCP client of `legacy-graph mcp` (manual runs, [../designs/agent-baseline.md](../designs/agent-baseline.md)); a Copilot SDK adapter was deliberately not built.
 - **MCP tool tuning needs a model run** and has not been done: how well an agent chooses among the 17 tools is unmeasured ([mcp.md](mcp.md)).
 
 ## What the graph does not know
@@ -24,7 +24,7 @@ Everything below is listed in the `unresolved` table or counted, never guessed (
 | Classic ASP, VBScript, VB6 | Lexical and name-based: nothing is evaluated. Late-bound `CreateObject`/`GetObject` are listed or counted, not followed. Calls through untyped receivers are found with a recall lower bound of only 0.55 and 0.38 on the two corpora. A ProgID that names more than one VB6 class (two builds of a project) is `progid_ambiguous` and nothing is picked; third-party components are `progid_not_found`. |
 | iBATIS | Provider variants (one map per database) collapse into one statement, so a statement shows the union of the objects its variants touch: right for "may use", wrong for "does use in provider X" (4 of 19 chains in the measured sample ran through another provider's variant). Statement ids built at run time (constants, concatenation) are not followed. |
 | Web, templates, scripts | References built at run time (`<%= x %>`, `@Model.Path`, `Join-Path $root $name`, `$(Var)`) are `unexpanded_variable`. One edge type carries several meanings (`IMPORTS` from a file to a type: backed by, model, served by) because edges have no properties; the snippet says which. Razor bundles and Orchard resource manifests are counted, not followed. |
-| Cross-repository links | No deterministic linker resolves references **between** repositories; that is the job of the LLM linker, which has no model behind it yet. Cross-repository identity was tested on few repositories. |
+| Cross-repository links | No deterministic linker resolves references **between** repositories; that is the job of the LLM linker, which has not yet been run with a real model. Cross-repository identity was tested on few repositories. |
 | Pipelines and secrets | Command lines, variable values and secrets are never stored. A secret stored under a harmless key with a harmless-looking value in a config file is **not** detected. |
 | Runtime artefacts | IIS configuration, SQL Agent jobs and deployment manifests are not graph inputs (open question 4 in the design document). |
 | File encodings | UTF-16 and UTF-32 text files are read; UTF-32 is not tuned. The `codegraph` adapter hands files to codegraph as they are, so UTF-16 `.cs`, `.vb` and `.js` files are indexed only if codegraph reads them (not measured). Check `binary_skipped` in the coverage report. |
@@ -64,7 +64,7 @@ The vendor, generated and demo rules are generic and **unvalidated on the real r
 |---|---|
 | MCP tool tuning | Needs a model in the loop and real questions (30 to 50, section 10 of the design document); the baseline has 32 questions over a fixture and scores the tools, not an agent. |
 | Incremental indexing | Not justified by the measurements so far; see [../designs/rebuild-performance.md](../designs/rebuild-performance.md). Revisit when the real repository has been built once. |
-| LLM linker, stage 2 | Gated on the project owner's decisions (provider, snippet policy, redaction, budget, who labels). |
+| LLM linker, stage 2 | Gated on the project owner's decisions (provider, data egress, redaction, budget, who labels). The code can call a model only behind `llm.live`, both caps and the key. |
 | Human review of the gold labels, a run on the real repository | Needs people and access. |
 | `trace_request` MCP tool | Not built (17 tools, not 18). |
 | Per-variant iBATIS statements, a per-meaning relationship for `IMPORTS` | Schema changes that wait for the real repository to show whether they matter. |

@@ -17,6 +17,10 @@ labels that are not all `human` says so in its first lines: such labels are prop
     cannot be found by any model);
   * a PROPOSED threshold for a target precision: the lowest t whose precision is at least the target (point estimate) and the lowest whose Wilson
     lower bound is (conservative). A proposal only. The project owner chooses the threshold.
+
+A calibration belongs to ONE model: the verdicts must all come from the same model (otherwise it is refused), the report says which model every number
+belongs to, and when the configuration binds its threshold to a model (`llm.threshold_model`) that is another one, the report says that this threshold
+is not applied to these verdicts (they are queued as `uncalibrated`; see queue.bucket_of).
 """
 from __future__ import annotations
 
@@ -80,8 +84,17 @@ def _predicted(v: dict | None, t: float) -> str | None:
     return None
 
 
+def verdict_models(verdicts: list[dict]) -> list[str]:
+    return sorted({v["model"] for v in verdicts if isinstance(v.get("model"), str) and v["model"]})
+
+
 def score(labels: dict[str, dict], verdicts: list[dict], candidate_items: list[dict] | None = None, no_candidates: list[dict] | None = None,
-          target_precision: float = 0.95) -> dict:
+          target_precision: float = 0.95, configured_threshold: float | None = None, threshold_model: str | None = None) -> dict:
+    models = verdict_models(verdicts)
+    if len(models) > 1:
+        raise LabelError(f"the verdicts come from more than one model ({', '.join(models)}); a calibration belongs to one model: "
+                         "run `llm adjudicate` for one model and calibrate that")
+    model = models[0] if models else None
     by_ref = {v["id"]: v for v in verdicts}
     cands = {i["reference"]["id"]: {c["id"] for c in i["candidates"]} for i in (candidate_items or [])}
     nocand = {r["id"] for r in (no_candidates or [])}
@@ -120,6 +133,9 @@ def score(labels: dict[str, dict], verdicts: list[dict], candidate_items: list[d
     crlo, crhi = wilson(have, len(positives))
     types = Counter(l["labeller_type"] for l in labels.values())
     return {
+        "model": model,
+        "configured": {"threshold": configured_threshold, "threshold_model": threshold_model,
+                       "applies_to_these_verdicts": threshold_model is None or threshold_model == model},
         "labels": {"total": len(labels), "true_links": len(positives), "none": len(negatives), "by_labeller_type": dict(sorted(types.items())),
                    "labellers": sorted({l["labeller"] for l in labels.values()}), "all_human": set(types) == {"human"},
                    "without_verdict_or_candidates": unmatched},
@@ -140,6 +156,13 @@ def score(labels: dict[str, dict], verdicts: list[dict], candidate_items: list[d
 def render(report: dict) -> str:
     lab, cr, prop = report["labels"], report["candidate_recall"], report["proposal"]
     out = ["# LLM linker calibration", ""]
+    cfgd = report.get("configured", {})
+    out += [f"**Model: {report.get('model') or '(no verdicts)'}.** Every number below belongs to this model only; a threshold calibrated here is not evidence for another model.", ""]
+    if cfgd.get("threshold_model") is not None and not cfgd.get("applies_to_these_verdicts"):
+        out += [f"**The configured threshold {cfgd.get('threshold')} is bound to model {cfgd['threshold_model']} (llm.threshold_model), not to this one:** "
+                "it is not applied to these verdicts, which are queued as `uncalibrated`.", ""]
+    elif cfgd.get("threshold_model") is None and cfgd.get("threshold") is not None:
+        out += [f"The configured threshold {cfgd['threshold']} is not bound to a model (llm.threshold_model is not set).", ""]
     if not lab["all_human"]:
         out += ["**These labels were not all made by a human** "
                 f"({', '.join(f'{k}: {v}' for k, v in lab['by_labeller_type'].items())}). Real calibration needs a human-labelled set; "

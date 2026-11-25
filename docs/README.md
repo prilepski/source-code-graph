@@ -20,7 +20,7 @@ What is known and what is not is on [limits.md](limits.md).
 
 - [Scheduled rebuilds](scheduled-rebuilds.md): cron, Windows Task Scheduler and GitHub Actions recipes, `legacy-graph status`, how a script tells whether a rebuild changed anything.
 - [Troubleshooting](troubleshooting.md): every message the command line can print, with the fix.
-- [The `llm` command group](llm.md): stage 1 of the cross-solution linker. **It does not call a model.**
+- [The `llm` command group](llm.md): the cross-solution linker, with provider-agnostic adjudication. **It calls no model unless `llm.live`, both spending caps and the key are all set.**
 
 ## Understand it
 
@@ -37,4 +37,4 @@ What is known and what is not is on [limits.md](limits.md).
 | `legacy-graph status (--config FILE or --out DIR)` | Read-only summary of a built output; exit code 2 when it is missing or inconsistent. | [scheduled-rebuilds.md](scheduled-rebuilds.md) |
 | `legacy-graph serve (--config FILE or --out DIR)` | Local web viewer (Explorer, Lineage, Coverage, edge inspector). | [serve.md](serve.md) |
 | `legacy-graph mcp (--config FILE or --out DIR)` | MCP server over stdio for an agent. | [mcp.md](mcp.md) |
-| `legacy-graph llm ...` | Stage 1 of the cross-solution linker (no model). | [llm.md](llm.md) |
+| `legacy-graph llm ...` | The cross-solution linker (a model is called only behind the live gate). | [llm.md](llm.md) |

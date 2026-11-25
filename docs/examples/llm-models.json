@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "providers": {
+    "claude": {
+      "selector": "REPLACE_WITH_THE_CLAUDE_MODEL_ID_THAT_CHOOSES_THE_MODEL",
+      "tasks": {"adjudicate": "REPLACE_WITH_THE_PINNED_CLAUDE_MODEL_ID"}
+    },
+    "openai-compatible": {
+      "selector": "REPLACE_WITH_THE_MODEL_ID_OF_YOUR_ENDPOINT_THAT_CHOOSES_THE_MODEL",
+      "tasks": {"adjudicate": "REPLACE_WITH_THE_PINNED_MODEL_ID_OF_YOUR_ENDPOINT"}
+    },
+    "anthropic-compatible": {
+      "selector": "REPLACE_WITH_THE_MODEL_ID_OF_YOUR_ENDPOINT_THAT_CHOOSES_THE_MODEL",
+      "tasks": {"adjudicate": "REPLACE_WITH_THE_PINNED_MODEL_ID_OF_YOUR_ENDPOINT"}
+    }
+  }
+}
