@@ -365,7 +365,11 @@ def test_an_idle_connection_is_dropped(graph_db, monkeypatch):
         s = socket.create_connection(("127.0.0.1", srv.port), timeout=5)
         s.sendall(b"GET /api/health HTTP/1.0\r\nHost: x")                                          # never finishes the request
         t0 = time.time()
-        assert s.recv(1024) == b"" and time.time() - t0 < 3                                         # the server closed it
+        try:
+            data = s.recv(1024)
+        except ConnectionResetError:                                                                 # Windows reports a closed connection this way
+            data = b""
+        assert data == b"" and time.time() - t0 < 3                                                  # the server closed it
         s.close()
         assert Client(srv).get("/api/health")[0] == 200
     finally:

@@ -161,6 +161,11 @@ def lineage(engine, s: Session, node: str, direction: str, depth, rels, label, i
                 member_edges.append(r["edge_id"])
         if len(seeds) > 1:
             notes.append(f"{len(seeds) - 1} member(s) of {seed['key']} (columns, methods) are starting points too; pass include_members=false for the node alone")
+    if seed["label"] == "Column":
+        parent = s.one_hop(seed["id"], "in", s.rel_ids(["HAS_COLUMN"], strict=False) or [], 2)
+        if parent:
+            pk = s.nodes_by_ids([parent[0]["src"]])[parent[0]["src"]]["key"]
+            notes.append(f"Column lineage follows edges that name the column. Readers and writers are often recorded at table level: also trace {pk}.")
     reaches = {dr: engine._expand(s, seeds, dr, ids, d) for dr in (("in", "out") if direction == "both" else (direction,))}
     found: dict[int, dict] = {}
     for dr, reach in reaches.items():

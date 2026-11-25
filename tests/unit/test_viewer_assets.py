@@ -125,3 +125,24 @@ def test_the_generated_config_runs_the_real_command(tmp_path):
     assert json.loads(p.stdout.splitlines()[0])["result"]["structuredContent"]["status"] == "ok"
     bad = subprocess.run([*args[:-1], "9.9.9"], input=req, capture_output=True, text=True, timeout=60)
     assert bad.returncode == cli.EXIT_CONFIG and "9.9.9" in bad.stderr and bad.stdout == ""
+
+
+def test_the_usage_note_names_every_endpoint():
+    from pathlib import Path
+    from legacy_graph.viewer.api import DOCUMENTS, ENDPOINTS
+    text = (Path(__file__).resolve().parents[2] / "designs" / "viewer.md").read_text(encoding="utf-8")
+    missing = [n for n in [*ENDPOINTS, *DOCUMENTS] if n not in text]
+    assert not missing, f"designs/viewer.md does not mention {missing}"
+    assert "read_sql" in text and "not exposed" in text
+
+
+def test_package_data_ships_every_frontend_file():
+    """pyproject's package-data globs must cover everything under viewer/web (a wheel would otherwise miss a module and the page would break)."""
+    from pathlib import Path
+    pyproject = (Path(__file__).resolve().parents[2] / "pyproject.toml").read_text(encoding="utf-8")
+    globs = re.findall(r'"(viewer/web/[^"]+)"', pyproject)
+    assert globs
+    pkg = web_root().parent.parent
+    covered = {p.relative_to(pkg).as_posix() for pattern in globs for p in pkg.glob(pattern)}
+    on_disk = {p.relative_to(pkg).as_posix() for p in web_root().rglob("*") if p.is_file() and "__pycache__" not in p.parts}
+    assert on_disk and on_disk <= covered, sorted(on_disk - covered)
