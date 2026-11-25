@@ -1,0 +1,83 @@
+# EXAMPLE of a nightly rebuild as a GitHub Actions workflow. It is kept here on purpose and is NOT active: copy it to
+# .github/workflows/ of the repository that should run it, and adjust it. It has never been run (this repository's own CI is separate).
+#
+# Things to decide first:
+#  * Minutes: a private repository's allowance is limited, and a build of the real mono-repo has never been measured (see designs/rebuild-performance.md).
+#    A GitHub-hosted Linux runner has 2 or 4 cores and 7 to 16 GB; codegraph alone needed 2 to 3 GB on 5,000 files. A self-hosted runner may suit better.
+#  * The tool is not published: this workflow checks out the tool's repository next to the source repositories and installs it from there.
+#    It uses an editable install (-e) because codegraph is looked up in tools/node next to the package source.
+#  * The repositories to index are checked out with a token that can read them (REPOS_READ_TOKEN, a secret you create).
+name: Nightly code graph
+
+on:
+  schedule:
+    - cron: "15 2 * * *"          # 02:15 UTC every night
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:                       # never two rebuilds at once; a manual run waits for the nightly one
+  group: nightly-code-graph
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: your-org/source-code-graph      # the tool
+          path: tool
+          token: ${{ secrets.REPOS_READ_TOKEN }}
+      - uses: actions/checkout@v4
+        with:
+          repository: your-org/aqs                     # one repository to index; repeat for each
+          path: repos/aqs
+          token: ${{ secrets.REPOS_READ_TOKEN }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4                    # only for the codegraph adapter
+        with:
+          node-version: "22"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ./tool
+          npm ci --ignore-scripts --no-audit --no-fund --prefix tool/tools/node
+      - name: Restore the previous output
+        uses: actions/cache/restore@v4                 # keeps work/cache (hash caches) and the previous database for the comparison
+        with:
+          path: output
+          key: code-graph-output-never-matches
+          restore-keys: code-graph-output-
+      - name: Content hash before
+        id: before
+        run: |
+          echo "hash=$(legacy-graph status --out output | sed -n 's/^content_hash: //p')" >> "$GITHUB_OUTPUT"
+      - name: Rebuild
+        run: legacy-graph build --config graph-config.json
+        # graph-config.json is your configuration (see docs/configuration.md), kept in the repository that runs this workflow: its
+        # output.dir must be "output" (the folder cached and compared here) and its repositories "repos/aqs" and so on.
+        # A failed build exits 1 and leaves the previous database in output/ untouched.
+      - name: Content hash after
+        id: after
+        run: |
+          echo "hash=$(legacy-graph status --out output | sed -n 's/^content_hash: //p')" >> "$GITHUB_OUTPUT"
+      - name: Save the output for tomorrow
+        uses: actions/cache/save@v4
+        with:
+          path: output
+          key: code-graph-output-${{ github.run_id }}
+      - name: Publish the database (only when the graph changed)
+        if: steps.before.outputs.hash != steps.after.outputs.hash
+        uses: actions/upload-artifact@v4
+        with:
+          name: code-graph
+          path: |
+            output/db/codegraph.sqlite
+            output/manifest.json
+            output/reports/
+          retention-days: 14

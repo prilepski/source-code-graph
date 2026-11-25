@@ -1,0 +1,61 @@
+// The same file as config.example.json, with a comment on every key. Real configuration files are plain JSON: they cannot hold
+// comments (legacy-graph validate-config rejects them). Remove every line that starts with // before using this file.
+// The documentation test strips these comments and loads the result, so the example stays valid.
+{
+  // Always 1. Any other value is refused.
+  "version": 1,
+
+  "output": {
+    // Where everything the tool writes goes: absolute, or relative to THIS file; "~" and ${ENV} are expanded.
+    // It must be empty or created by this tool (it carries a .codegraph-output marker), and no repository may lie inside it.
+    // It may lie inside a repository: the classifier never indexes it.
+    "dir": "graph-output",
+    // true (default): edge evidence keeps the source line. false: only file and line are stored (use it when the output
+    // is shared with people who cannot read the source repositories).
+    "include_snippets": true,
+    // false (default): work/ (intermediate JSONL) is deleted after a successful build; work/cache is always kept.
+    "keep_intermediate": false
+  },
+
+  "repositories": [
+    {
+      // Required. Lowercase letters, digits, "_" and "-". Unique. It prefixes every path-based node id (file:aqs/src/X.cs).
+      "name": "aqs",
+      // Required. An existing directory (absolute, or relative to this file). Never written to.
+      "path": "repos/aqs",
+      // Optional label recorded in manifest.json. The tool does not check out anything: the working tree is what it reads.
+      "ref": "main"
+    },
+    // "scopes" (default ["all"]) is also accepted; it is handed to external adapters as {scope}.
+    {"name": "shared", "path": "repos/shared"}
+  ],
+
+  // Optional. Adapters run in this order, one repository after the other. Order matters: list project-build first.
+  "adapters": [
+    // A built-in adapter: one of project-build, codegraph, xml, vb6-asp, web, generators, pipeline, tsql.
+    {"builtin": "project-build"},
+    {"builtin": "tsql"},
+    {"builtin": "xml"},
+    // "repos": run only on these repositories (default: all). "timeout_seconds": kill the adapter after this long (default 3600).
+    {"builtin": "codegraph", "repos": ["aqs"], "timeout_seconds": 7200},
+    {"builtin": "vb6-asp"},
+    {"builtin": "web"},
+    {"builtin": "generators"},
+    {"builtin": "pipeline"}
+    // Your own adapter instead of "builtin": {"name": "mine", "command": ["python", "my_adapter.py", "--repo-path", "{repo_path}", "--out", "{out_dir}"]}
+    // "name" is required for a command adapter (lowercase letters, digits, "_", "-"); "command" is a list, never a shell string;
+    // placeholders: {repo_name} {repo_path} {out_dir} {work_dir} {scope}. "builtin" and "command" cannot be given together.
+  ],
+
+  // Optional.
+  "classification": {
+    // Your rules come first and win over the built-in ones. origin is one of first-party, vendor, generated, demo.
+    // path_glob matches the repository-relative path with forward slashes, ignoring case; "*" also matches "/", so legacy/lib/* covers
+    // everything below legacy/lib. "reason" is stored per file and shown in the classification review page.
+    "rules": [{"origin": "vendor", "path_glob": "legacy/lib/*", "reason": "third-party DLL sources checked in by the team"}],
+    // Files whose path matches one of these globs (same matching) are not walked at all: no File node, and the built-in adapters (which read the classifier's file list) never see them.
+    "ignore_globs": ["*.bak"]
+  }
+
+  // Optional "llm" section: off by default and not needed to build. See docs/llm.md (stage 1 only: no model is ever called).
+}

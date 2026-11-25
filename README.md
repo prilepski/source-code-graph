@@ -1,7 +1,7 @@
 # source-code-graph
 
 Builds one portable code graph (SQLite) across a legacy Microsoft-stack mono-repo, with an MCP server and a viewer on top.
-Design and plan: [designs/legacy-code-graph-design-and-plan.md](designs/legacy-code-graph-design-and-plan.md).
+Design and plan: [designs/legacy-code-graph-design-and-plan.md](designs/legacy-code-graph-design-and-plan.md). **User guide: [docs/README.md](docs/README.md)** (install, configuration, build, viewer, MCP, scheduled rebuilds, troubleshooting, limits).
 
 ## Status
 
@@ -22,6 +22,8 @@ Design and plan: [designs/legacy-code-graph-design-and-plan.md](designs/legacy-c
 - Phase 8 (web markup, generators, pipelines): complete (tag `phase-8`). The built-in `web` adapter reads Web Forms pages and controls, Razor views, HTML, style sheets and HTML components (page to code-behind, master page, user controls, partial views, scripts, style sheets), the `web` linker ties pages and views to their .NET types, handlers and controllers, the `generators` adapter reads T4 and CodeSmith templates and what they generate, and the `pipeline` adapter reads PowerShell, batch and CI YAML for build and deployment dependencies. Vendor noise is controlled in the classifier. Accuracy: [designs/web-generators-pipelines-accuracy.md](designs/web-generators-pipelines-accuracy.md).
 - Phase 6b (viewer): complete (tag `phase-6b`). `legacy-graph serve` opens a local, read-only web page over a built graph: Explorer, Lineage (a table traced to its procedures, iBATIS statements, .NET methods and pages), Coverage and an edge inspector with the evidence of every edge, with the MCP trust filters and DOT/Mermaid export; a build also writes `mcp/mcp.json`. Design and usage: [designs/viewer.md](designs/viewer.md).
 - Phase 9 (cross-solution LLM linker), **stage 1 done, stage 2 gated**: everything that needs no model. `legacy-graph llm extract|candidates|adjudicate|run|review|apply|calibrate` (see below and [designs/llm-linker.md](designs/llm-linker.md)). The adjudicator is an interface with a deterministic mock, a record/replay cassette and a stub that refuses to run; **no real model is called, no key is read, nothing leaves the machine** (tests enforce it). Real calls wait for the project owner's decisions (provider, snippet policy, redaction, budget, who labels the calibration set). The calibration fixture's labels were made by an AI assistant and demonstrate the tooling only.
+
+- Phase 10 (hardening), **stage 1 done; MCP tool tuning and incremental indexing remain open**. The user guide in [docs/](docs/README.md) (checked by tests against the code); scheduled rebuilds: a build now publishes its database, reports and manifest only when complete and verified, so a failed build leaves the previous graph untouched and a running `serve` or `mcp` keeps working across a rebuild, `legacy-graph status` and the content hash in `manifest.json` tell a script whether anything changed, with cron, Task Scheduler and GitHub Actions recipes ([docs/scheduled-rebuilds.md](docs/scheduled-rebuilds.md)); per-adapter and per-technology coverage in `reports/coverage.md` and the viewer; measured rebuild cost and the decision for nightly full rebuilds ([designs/rebuild-performance.md](designs/rebuild-performance.md)). Open: MCP tool tuning needs a model run, and incremental indexing is not justified by the measurements; the real repository has still never been run.
 
 ## Install
 
@@ -51,6 +53,7 @@ pinned in `tools.lock.json`. Nothing downloaded is executed during installation.
 pip install -e .
 legacy-graph validate-config --config config.json
 legacy-graph build --config config.json [--keep-intermediate] [-v]
+legacy-graph status --out /path/to/output          # read-only: what was built, the content hash; exit code 2 if missing or inconsistent
 ```
 
 `config.json` lists the repositories to index and the output directory (an absolute path, or relative to the config file; it can be

@@ -1,0 +1,9 @@
+# A nightly full rebuild at 02:15 (edit with `crontab -e`). See docs/scheduled-rebuilds.md.
+# cron starts jobs with a minimal PATH: give the absolute path of legacy-graph (the one in the virtual environment).
+LEGACY_GRAPH=/opt/graph/.venv/bin/legacy-graph
+
+# m  h  dom mon dow  command
+15   2  *   *   *    /opt/graph/nightly-rebuild.sh /opt/graph/config.json >> /var/log/legacy-graph-nightly.log 2>&1
+
+# With a step that runs only when the graph changed (here: copy the database to a share):
+# 15 2 * * *  /opt/graph/nightly-rebuild.sh /opt/graph/config.json cp /srv/graph/output/db/codegraph.sqlite /srv/share/codegraph.sqlite >> /var/log/legacy-graph-nightly.log 2>&1
