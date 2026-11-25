@@ -12,8 +12,9 @@ PRODUCER = "xml@1.0"
 
 
 class Builder:
-    def __init__(self, repo: str, root: Path, paths: list[str], origins: dict[str, str], known_files: bool):
+    def __init__(self, repo: str, root: Path, paths: list[str], origins: dict[str, str], known_files: bool, producer: str = PRODUCER):
         self.repo, self.root, self.origins = repo, root, origins
+        self.producer = producer                        # other adapters (web, generators, pipeline) reuse this builder under their own name
         self.known_files = known_files                  # origins came from the classifier: File nodes exist for exactly those paths
         self.paths = paths
         self.lower = {p.lower(): p for p in paths}
@@ -34,7 +35,7 @@ class Builder:
         """False when the id was already taken (the first definition wins)."""
         if nid in self.nodes:
             return False
-        rec = {"type": "node", "id": nid, "label": label, "props": {"name": name, **(props or {})}, "producer": PRODUCER}
+        rec = {"type": "node", "id": nid, "label": label, "props": {"name": name, **(props or {})}, "producer": self.producer}
         if file:
             rec["file"] = self.q(file)
             origin = self.origins.get(file)
@@ -59,19 +60,19 @@ class Builder:
         if snippet:
             ev["snippet"] = snippet[:300]
         rec = {"type": "edge", "rel": rel, "from": frm, "to": to, "evidence_class": evidence_class, "confidence": confidence,
-               "producer": PRODUCER}
+               "producer": self.producer}
         if ev:
             rec["evidence"] = ev
         self.edges[key] = rec
 
     def unres(self, frm: str, text: str, kind: str, file: str, line: int | None, **extra) -> None:
-        rec = {"from": frm, "text": text, "kind": kind, "file": self.q(file), "producer": PRODUCER, **extra}
+        rec = {"from": frm, "text": text, "kind": kind, "file": self.q(file), "producer": self.producer, **extra}
         if line:
             rec["line"] = line
         self.unresolved.append(rec)
 
     def error(self, path: str, message: str, line: int | None = None) -> None:
-        rec = {"producer": PRODUCER, "file": self.q(path), "message": message}
+        rec = {"producer": self.producer, "file": self.q(path), "message": message}
         if line:
             rec["line"] = line
         self.errors.append(rec)

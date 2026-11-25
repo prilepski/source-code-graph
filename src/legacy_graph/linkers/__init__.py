@@ -55,8 +55,8 @@ def edge(rel: str, src: str, dst: str, cls: str, conf: float, producer: str, fil
 
 def run_linkers(data: Assembled, schema: Schema, repos, include_snippets: bool = True, linkers: list[tuple[str, Linker]] | None = None) -> dict:
     """Run the linkers in order and fold their results into `data`. Returns per-linker statistics."""
-    from . import ibatis, services
-    linkers = linkers if linkers is not None else [("ibatis", ibatis.link), ("services", services.link)]
+    from . import ibatis, services, web
+    linkers = linkers if linkers is not None else [("ibatis", ibatis.link), ("services", services.link), ("web", web.link)]
     out: dict[str, dict] = {}
     for name, fn in linkers:
         by_label: dict[str, list[dict]] = defaultdict(list)
