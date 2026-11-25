@@ -63,6 +63,7 @@ the table) are installed with the tool.
 | `tblib` | BSD-2-Clause |  |
 | `tomli` | MIT | Python 3.10 only |
 | `tqdm` | MPL-2.0 AND MIT | file-level copyleft for the MPL part; installed unmodified; see the MPL note |
+| `typing-extensions` | PSF-2.0 | Python 3.10 only (required by exceptiongroup) |
 <!-- END GENERATED: python -->
 
 Each package's own license text and copyright holders are in its distribution (`<site-packages>/<name>-<version>.dist-info/`) and on its PyPI page

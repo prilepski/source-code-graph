@@ -45,6 +45,7 @@ PYTHON_PACKAGES: dict[str, tuple[str, str]] = {
     "sqlfluff": ("MIT", "the T-SQL parser"),
     "tblib": ("BSD-2-Clause", ""),
     "tomli": ("MIT", "Python 3.10 only"),
+    "typing-extensions": ("PSF-2.0", "Python 3.10 only (required by exceptiongroup)"),
     "tqdm": ("MPL-2.0 AND MIT", "file-level copyleft for the MPL part; installed unmodified; see the MPL note"),
 }
 

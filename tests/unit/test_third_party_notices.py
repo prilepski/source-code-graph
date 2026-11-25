@@ -86,7 +86,7 @@ def test_the_reviewed_table_has_no_permissive_claim_that_the_package_contradicts
 
 def test_every_package_listed_for_a_platform_is_marked_so(tool):
     notes = {k: v[1] for k, v in tool.PYTHON_PACKAGES.items()}
-    assert "Windows" in notes["colorama"] and "3.10" in notes["tomli"] and "3.10" in notes["exceptiongroup"]
+    assert "Windows" in notes["colorama"] and "3.10" in notes["tomli"] and "3.10" in notes["exceptiongroup"] and "3.10" in notes["typing-extensions"]
 
 
 def test_the_mpl_packages_are_described_where_users_will_look():
