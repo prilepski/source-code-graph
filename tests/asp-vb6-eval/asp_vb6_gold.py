@@ -42,7 +42,7 @@ SEED = 20261124
 KEEP_CONFIDENCE = 0.5
 STRATA = {                                    # corpus -> {stratum: sample size}
     "qs": {"call_by_name": 30, "call_by_receiver": 25, "instantiates_class": 15, "page_reference": 10, "sql_record": 30, "call_by_name_declared_elsewhere": 15},
-    "vb": {"call_by_name": 30, "call_by_receiver": 20, "instantiates_class": 10, "call_by_name_declared_elsewhere": 10},
+    "vb": {"call_by_name": 30, "call_by_receiver": 20, "instantiates_class": 10, "call_by_name_declared_elsewhere": 10, "call_global_member": 15},
 }
 CORPORA = {"qs": "classic_asp_vbscript", "vb": "vb6_com"}
 
@@ -83,6 +83,8 @@ class Graph:
 def stratum_of(g: Graph, e: dict) -> str | None:
     rel, snippet = e["rel"], (e.get("evidence") or {}).get("snippet", "")
     if rel == "CALLS" and e["to"].startswith(("vbproc:", "vb6:", "vbs:")):
+        if "(global member)" in snippet:
+            return "call_global_member"
         return "call_by_receiver" if re.search(r"\w\.\w", snippet.split(" (")[0]) and "(member of" not in snippet and not snippet.startswith("call ") else "call_by_name"
     if rel == "INSTANTIATES" and e["to"].startswith(("vbs:", "vb6:")):
         return "instantiates_class"
@@ -481,7 +483,8 @@ def run_chain_lab(tmp: Path, n: int = 42) -> dict:
     res = orchestrator.run_build(config.load_config(cfgp))
     con = loader.open_readonly(res.layout.db)
     try:
-        edges = {(r[0], r[1], r[2]) for r in con.execute("SELECT rel, src_key, dst_key FROM v_edges_named")}
+        evidence = {(r[0], r[1], r[2]): (r[3], r[4], r[5]) for r in con.execute("SELECT rel, src_key, dst_key, file, line, confidence FROM v_edges_named")}
+        edges = set(evidence)
         unresolved = Counter(r[0] for r in con.execute("SELECT kind FROM unresolved"))
     finally:
         con.close()
@@ -511,10 +514,117 @@ def run_chain_lab(tmp: Path, n: int = 42) -> dict:
                 outcome["resolved"] += 1
         else:
             outcome["refused_as_documented"] += 1
+    outcome["_expect"], outcome["_evidence"] = expect, evidence
     outcome["unresolved_kinds"] = dict(sorted(unresolved.items()))
     outcome["rejected"] = len(res.assembled.rejections)
     del res
     return outcome
+
+
+def lab_chains(lab: dict, n: int = 12) -> list[dict]:
+    """Seeded sample of the synthetic chains that resolved: page -> ProgID -> class -> procedure -> SQL object, hop by hop with evidence."""
+    ev, expect = lab["_evidence"], lab["_expect"]
+    pool = [x for x in expect if x["chain"]]
+    out = []
+    for x in random.Random(f"{SEED}/lab").sample(pool, min(n, len(pool))):
+        hops = [("INSTANTIATES", x["page"], x["class"]), ("CALLS", x["page"], x["method"]), (x["sql"][0], x["method"], x["sql"][1])]
+        if x["sql_style"] == "helper_private":
+            helper = x["method"].replace(".Run", ".Helper")
+            hops = hops[:2] + [("CALLS", x["method"], helper), (x["sql"][0], helper, x["sql"][1])]
+        out.append({"source": "synthetic chain lab (generated, not corpus evidence)", "asp_style": x["asp_style"], "sql_style": x["sql_style"],
+                    "hops": [{"rel": r, "from": a, "to": b, "file": ev[(r, a, b)][0], "line": ev[(r, a, b)][1]} for r, a, b in hops if (r, a, b) in ev]})
+    return out
+
+
+def qs_chains(g: Graph, n: int = 10) -> list[dict]:
+    """Real chains in QuickerSite: a page calls the ADO wrapper class `cls_Database.Execute` with an SQL string on line L (the SQL record of that
+    line), the wrapper gets its connection from `getConn`, which creates the system COM component ADODB.Connection."""
+    execute = next(i for i in g.nodes if i.endswith("database.asp:cls_Database.Execute"))
+    getconn = next(i for i in g.nodes if i.endswith("database.asp:cls_Database.getConn"))
+    edge = {(e["rel"], e["from"], e["to"]): e for e in g.edges}
+    hop2, hop3 = edge[("CALLS", execute, getconn)], edge[("INSTANTIATES", getconn, "com:adodb.connection")]
+    sql_at = {(r["from"], r["line"]): r for r in g.unres if r["kind"].startswith("sql_")}
+    pool = []
+    for e in g.edges:
+        if e["rel"] == "CALLS" and e["to"] == execute and e["from"].startswith(("asp:", "aspinc:")):
+            r = sql_at.get((e["from"], e["evidence"]["line"]))
+            if r:
+                pool.append((e, r))
+    pool.sort(key=lambda t: (t[0]["from"], t[0]["evidence"]["line"]))
+    out = []
+    for e, r in random.Random(f"{SEED}/qs-chains").sample(pool, min(n, len(pool))):
+        hops = [{"rel": "CALLS", "from": e["from"], "to": execute, "file": e["evidence"]["file"], "line": e["evidence"]["line"]},
+                {"rel": "CALLS", "from": execute, "to": getconn, "file": hop2["evidence"]["file"], "line": hop2["evidence"]["line"]},
+                {"rel": "INSTANTIATES", "from": getconn, "to": "com:adodb.connection", "file": hop3["evidence"]["file"], "line": hop3["evidence"]["line"]},
+                {"rel": r["kind"], "from": e["from"], "to": r["text"], "file": r["file"], "line": r["line"]}]
+        out.append({"source": "QuickerSite (real code; the COM component is the system ADODB.Connection, the class is a VBScript class)", "hops": hops})
+    return out
+
+
+def score_chains(gold: dict, graphs: dict[str, Graph], lab: dict) -> dict:
+    """Every hop of every labelled chain is still in the rebuilt graphs (with the same evidence line); labels are the adjudicator's."""
+    have_qs: dict[tuple, set] = defaultdict(set)                    # a unit can name the same table on several lines
+    for e in graphs["qs"].edges:
+        if e.get("evidence"):
+            have_qs[(e["rel"], e["from"], e["to"])].add(e["evidence"]["line"])
+    for r in graphs["qs"].unres:
+        if r["kind"].startswith("sql_"):
+            have_qs[(r["kind"], r["from"], r["text"])].add(r["line"])
+    ev = lab["_evidence"]
+    broken, tp = [], 0
+    for c in gold.get("chains", []):
+        lab_chain = c["source"].startswith("synthetic")
+        for h in c["hops"]:
+            key = (h["rel"], h["from"], h["to"])
+            lines = {ev[key][1]} if lab_chain and key in ev else have_qs.get(key, set())
+            if h["line"] not in lines:
+                broken.append(key)
+        tp += c.get("label") == "TP"
+    return {"chains": len(gold.get("chains", [])), "tp": tp, "broken_hops": broken,
+            "synthetic": sum(1 for c in gold.get("chains", []) if c["source"].startswith("synthetic"))}
+
+
+def member_call_recall(g: Graph, patterns: tuple[str, ...]) -> dict:
+    """A LOWER BOUND for the recall of calls through typed receivers. Take the member names that exactly one class defines (and no global procedure
+    has, longer than 3 letters); every `.name` in the source outside comments and strings is then probably a use of that class's member. Count
+    (file, procedure, name) sites and how many have a CALLS edge from that procedure to a member of that name. The bound is low because the same
+    names also occur on objects the graph cannot type (`rs.close`, `x.count`, `Response.Redirect`), on the result of another call (`a.b.c`), and
+    in the global-namespace idioms the reader does not follow."""
+    owners: dict[str, set] = defaultdict(set)
+    global_names = set()
+    for n in g.nodes.values():
+        if n["label"] != "VbProcedure":
+            continue
+        name = n["props"]["name"].casefold()
+        if n["props"].get("class"):
+            owners[name].add(g.nodes[n["props"]["owner"]]["file"] + ":" + g.nodes[n["props"]["owner"]]["props"]["name"])
+        else:
+            global_names.add(name)
+    unique = {name for name, o in owners.items() if name not in global_names and len(o) == 1 and len(name) > 3}
+    have: dict[tuple, set] = defaultdict(set)
+    for e in g.edges:
+        if e["rel"] == "CALLS" and e["to"].startswith("vbproc:") and e.get("evidence"):
+            unit = e["from"].rsplit(":", 1)[1].split(".")[-1].casefold() if e["from"].startswith("vbproc:") else None
+            have[(e["evidence"]["file"], unit)].add(e["to"].rsplit(".", 1)[-1].casefold())
+    total = found = 0
+    for f in [p for pat in patterns for p in sorted(g.root.rglob(pat))]:
+        rel = g.key + "/" + f.relative_to(g.root).as_posix()
+        lines = read_text(f).split("\n")
+        seen = set()
+        for ln, raw in enumerate(lines, 1):
+            if raw.lstrip().startswith("'"):
+                continue
+            for m in re.finditer(r"\.\s*(\w+)", re.sub(r'"[^"]*"', '""', raw)):
+                name = m.group(1).casefold()
+                if name not in unique:
+                    continue
+                proc, amb = enclosing_procedure(lines, ln)
+                if amb or (rel, proc, name) in seen:
+                    continue
+                seen.add((rel, proc, name))
+                total += 1
+                found += name in have.get((rel, proc), set())
+    return {"member_names_unique_to_one_class": len(unique), "sites": total, "found": found, "ratio": round(found / max(1, total), 3)}
 
 
 def run() -> dict:
@@ -531,9 +641,13 @@ def run() -> dict:
                    "page_references": audit_page_references(graphs["qs"])},
             "vb": {"attribution": audit_attribution(graphs["vb"], pops["vb"]), "exposes": audit_exposes(graphs["vb"])}}
         out["recall"] = {"qs": recall_qs(graphs["qs"]), "vb": recall_vb(graphs["vb"])}
+        out["recall"]["qs"]["member_calls_lower_bound"] = member_call_recall(graphs["qs"], ("*.asp",))
+        out["recall"]["vb"]["member_calls_lower_bound"] = member_call_recall(graphs["vb"], ("*.cls", "*.bas"))
         out["sample"] = score_sample(gold, graphs)
         with tempfile.TemporaryDirectory() as t2:
-            out["chain_lab"] = run_chain_lab(Path(t2))
+            lab = run_chain_lab(Path(t2))
+        out["chains"] = score_chains(gold, graphs, lab)
+        out["chain_lab"] = {k: v for k, v in lab.items() if not k.startswith("_")}
     return out
 
 

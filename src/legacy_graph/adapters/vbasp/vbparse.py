@@ -245,6 +245,8 @@ class _Reader:
         self.cls: ClassInfo | None = None
         self.with_stack: list[object] = []
         self.skip_until: str | None = None
+        self.pre_attribute = True                   # VB6 files start with `VERSION 1.0 CLASS` and a BEGIN ... END block, then the Attribute lines
+        self.header_block = False
         self.last_line = 1
 
     # -- structure
@@ -346,6 +348,11 @@ class _Reader:
                     self.scan(u, toks[:end], kidx + 1, consumed)
                     k = end
                     continue
+            if low == "is" and any(x.kind == "id" and x.text.casefold() == "typeof" for x in toks[:k]) and nxt is not None and nxt.kind == "id":
+                _tname, k2 = _dotted(toks, k + 1)
+                consumed.update(range(k + 1, k2))
+                k = k2
+                continue
             if low == "getobject":
                 u.count("getobject_calls")
             if low in ("response", "server") and _is_member(toks, k + 1, None) and k + 2 < n:
@@ -573,6 +580,16 @@ class _Reader:
             if low == "end" and i + 1 < len(toks) and toks[i + 1].text.casefold() == self.skip_until:
                 self.skip_until = None
             return
+        if self.vb6 and self.pre_attribute:
+            if self.header_block:
+                if low == "end" and len(toks) == 1:
+                    self.header_block = False
+                return
+            if low == "version" and len(toks) >= 2 and toks[1].kind == "num":
+                return
+            if low == "begin" and len(toks) <= 2:
+                self.header_block = True
+                return
         if low in SKIP_LINE_STARTS and not (len(toks) > i + 1 and toks[i + 1].kind == "op" and toks[i + 1].text in ("=", ".")):
             if low == "attribute":
                 self.attribute(toks, i)
@@ -584,12 +601,12 @@ class _Reader:
         if low in ("sub", "function") and nxt is not None and nxt.kind == "id":
             params = self.params(toks, i + 2, consumed)
             self.open_proc(nxt.text, low, vis, t0.line, params, self.return_type(toks, i + 2) if low == "function" else None)
-            self.scan(self.cur, toks, i + 2, consumed | {i + 1})
+            self.scan(self.cur, toks, i + 2, consumed | {i + 1} | self.type_tokens(toks, i + 2))
             return
         if low == "property" and nxt is not None and nxt.kind == "id" and nxt.text.casefold() in ("get", "let", "set") and i + 2 < len(toks) and toks[i + 2].kind == "id":
             params = self.params(toks, i + 3, consumed)
             self.open_proc(toks[i + 2].text, "property", vis, t0.line, params, self.return_type(toks, i + 3) if nxt.text.casefold() == "get" else None)
-            self.scan(self.cur, toks, i + 3, consumed | {i + 2})
+            self.scan(self.cur, toks, i + 3, consumed | {i + 2} | self.type_tokens(toks, i + 3))
             return
         if low == "end" and nxt is not None and nxt.kind == "id":
             e = nxt.text.casefold()
@@ -698,6 +715,15 @@ class _Reader:
         return False
 
     @staticmethod
+    def type_tokens(toks: list[Tok], i: int) -> set[int]:
+        """Indices of the `As Type` after the parameter list that starts at toks[i]: a type name is not a call."""
+        j = _group(toks, i) if i < len(toks) and toks[i].kind == "op" and toks[i].text == "(" else i
+        if j < len(toks) and toks[j].kind == "id" and toks[j].text.casefold() == "as":
+            _name, end = _dotted(toks, j + 1)
+            return set(range(j, end))
+        return set()
+
+    @staticmethod
     def return_type(toks: list[Tok], i: int) -> tuple | None:
         """`As Type` after the parameter list that starts at toks[i] (or right there when there are no parentheses): a class, never a basic type."""
         j = _group(toks, i) if i < len(toks) and toks[i].kind == "op" and toks[i].text == "(" else i
@@ -731,6 +757,7 @@ class _Reader:
 
     def attribute(self, toks: list[Tok], i: int) -> None:
         # Attribute VB_Name = "Foo"   (member attributes `Attribute Foo.VB_UserMemId = 0` have a dot and are ignored)
+        self.pre_attribute = False
         if len(toks) >= i + 4 and toks[i + 1].kind == "id" and toks[i + 2].kind == "op" and toks[i + 2].text == "=":
             key = toks[i + 1].text.casefold()
             self.fm.attrs[key] = toks[i + 3].text

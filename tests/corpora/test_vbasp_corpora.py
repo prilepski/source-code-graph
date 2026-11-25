@@ -205,7 +205,7 @@ def test_vbcorlib_resolution_and_the_pipeline(tech, corpus_verdict, tmp_path):
     st, nodes, edges, unres, errors, c = run(tech, "vb", tmp_path / "a")
     assert st["vb6_classes"] == 940 and st["procedures"] == 23901 and st["vb6_files_without_project"] == 16 and st["vb6_members_not_read"] == 15
     calls = count_edges(edges, "CALLS")
-    assert len(calls) > 15000 and len(count_edges(edges, "INSTANTIATES")) > 2000
+    assert len(calls) > 25000 and len(count_edges(edges, "INSTANTIATES")) > 2000 and len(count_edges(edges, "IMPLEMENTS")) > 1000
     # class-level resolution, spot checks (file and line read by hand): `Set Calendar_AddMonths = AddMonths(Time, Months)`
     e = calls[("vbproc:vb/Source/CorLib/CorLib.vbp:HebrewCalendar.Calendar_AddMonths", "vbproc:vb/Source/CorLib/CorLib.vbp:HebrewCalendar.AddMonths")]
     assert e["evidence"]["line"] == 953 and e["confidence"] == 0.9

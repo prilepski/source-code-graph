@@ -346,6 +346,16 @@ def test_a_windows_ansi_file_is_read(tmp_path):
     assert any(n["id"] == "com:acme.café" for n in nodes)
 
 
+def test_a_utf16_file_with_a_bom_is_read(tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "a.asp").write_bytes(('<!-- #include file="b.asp" --><% Set o = CreateObject("Acme.Utf16") %>').encode("utf-16"))
+    (repo / "b.asp").write_bytes(b"")
+    adapter.run("r", repo, tmp_path / "out")
+    edges = [json.loads(x) for x in (tmp_path / "out" / "edges.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert {(e["rel"], e["to"]) for e in edges if e["rel"] in ("INCLUDES", "INSTANTIATES")} == {("INCLUDES", "aspinc:r/b.asp"), ("INSTANTIATES", "com:acme.utf16")}
+
+
 def test_vbscript_is_case_insensitive_everywhere(tmp_path):
     lower = '<% sub foo\nend sub\nset o = server.createobject("a.b")\no.go\nfoo %>'
     upper = '<% SUB FOO\nEND SUB\nSET O = SERVER.CREATEOBJECT("A.B")\nO.GO\nFOO %>'

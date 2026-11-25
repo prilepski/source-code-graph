@@ -11,10 +11,11 @@
    "call_by_name_declared_elsewhere": 31
   },
   "vb": {
-   "call_by_name": 16476,
-   "call_by_receiver": 4201,
+   "call_by_name": 16470,
+   "call_global_member": 6702,
+   "call_by_receiver": 6221,
    "instantiates_class": 2259,
-   "call_by_name_declared_elsewhere": 70
+   "call_by_name_declared_elsewhere": 64
   }
  },
  "corpora": {
@@ -1462,7 +1463,7 @@
    "line": 4,
    "snippet": "call dumpJavaScript",
    "confidence": 0.8,
-   "label": null,
+   "label": "TP",
    "note": ""
   },
   {
@@ -1475,7 +1476,7 @@
    "line": 4,
    "snippet": "call tdir",
    "confidence": 0.8,
-   "label": null,
+   "label": "TP",
    "note": ""
   },
   {
@@ -1488,7 +1489,7 @@
    "line": 2,
    "snippet": "call convertBool",
    "confidence": 0.8,
-   "label": null,
+   "label": "TP",
    "note": ""
   },
   {
@@ -1501,7 +1502,7 @@
    "line": 21,
    "snippet": "field (member of cls_asplite_formbuilder)",
    "confidence": 0.9,
-   "label": null,
+   "label": "TP",
    "note": ""
   },
   {
@@ -1514,7 +1515,7 @@
    "line": 2,
    "snippet": "call tdir",
    "confidence": 0.8,
-   "label": null,
+   "label": "TP",
    "note": ""
   },
   {
@@ -1527,7 +1528,7 @@
    "line": 111,
    "snippet": "field (member of cls_asplite_formbuilder)",
    "confidence": 0.9,
-   "label": null,
+   "label": "TP",
    "note": ""
   },
   {
@@ -1540,7 +1541,7 @@
    "line": 831,
    "snippet": "toJSON (member of JSON)",
    "confidence": 0.9,
-   "label": null,
+   "label": "TP",
    "note": ""
   },
   {
@@ -1553,7 +1554,7 @@
    "line": 16,
    "snippet": "call l",
    "confidence": 0.8,
-   "label": null,
+   "label": "TP",
    "note": ""
   },
   {
@@ -1566,7 +1567,7 @@
    "line": 884,
    "snippet": "toJSON (member of JSON)",
    "confidence": 0.9,
-   "label": null,
+   "label": "TP",
    "note": ""
   },
   {
@@ -1579,7 +1580,7 @@
    "line": 726,
    "snippet": "call GetEmailValidator",
    "confidence": 0.9,
-   "label": null,
+   "label": "TP",
    "note": ""
   },
   {
@@ -1592,7 +1593,7 @@
    "line": 1886,
    "snippet": "call generatePassword",
    "confidence": 0.8,
-   "label": null,
+   "label": "TP",
    "note": ""
   },
   {
@@ -1605,7 +1606,7 @@
    "line": 1396,
    "snippet": "toJSON (member of cls_asplite_json)",
    "confidence": 0.9,
-   "label": null,
+   "label": "TP",
    "note": ""
   },
   {
@@ -1618,7 +1619,7 @@
    "line": 1836,
    "snippet": "mediafiles (member of cls_page)",
    "confidence": 0.9,
-   "label": null,
+   "label": "TP",
    "note": ""
   },
   {
@@ -1631,7 +1632,7 @@
    "line": 356,
    "snippet": "exec (member of cls_asplite)",
    "confidence": 0.9,
-   "label": null,
+   "label": "TP",
    "note": ""
   },
   {
@@ -1644,19 +1645,19 @@
    "line": 33,
    "snippet": "GetAllSites (member of cls_IIS)",
    "confidence": 0.9,
-   "label": null,
+   "label": "TP",
    "note": ""
   },
   {
    "corpus": "vb",
    "stratum": "call_by_name",
    "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:FixedSizeArrayList.ArrayList_Clear",
-   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:ExceptionManagement.Throw",
+   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:FixedSizeArrayList.ArrayList_GetHashCode",
+   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:FixedSizeArrayList.IObject_GetHashCode",
    "file": "vb/Source/CorLib/System.Collections/FixedSizeArrayList.cls",
-   "line": 85,
-   "snippet": "call Throw",
-   "confidence": 0.8,
+   "line": 128,
+   "snippet": "IObject_GetHashCode (member of FixedSizeArrayList)",
+   "confidence": 0.9,
    "label": "TP",
    "note": ""
   },
@@ -1664,11 +1665,11 @@
    "corpus": "vb",
    "stratum": "call_by_name",
    "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:UTF32Encoding.InsertFallbackCharacters",
-   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:UTF32Encoding.InsertUTF32Char",
+   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:UTF32Encoding.IsBrowserDisplay",
+   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:UTF32Encoding.CodePage",
    "file": "vb/Source/CorLib/System.Text/UTF32Encoding.cls",
-   "line": 817,
-   "snippet": "InsertUTF32Char (member of UTF32Encoding)",
+   "line": 193,
+   "snippet": "CodePage (member of UTF32Encoding)",
    "confidence": 0.9,
    "label": "TP",
    "note": ""
@@ -1677,11 +1678,11 @@
    "corpus": "vb",
    "stratum": "call_by_name",
    "rel": "CALLS",
-   "from": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:CorStringTests.NewString_WithMultiDimArray_ThrowsRankException",
-   "to": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:AssertHelper.AssertRankException",
+   "from": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:CorStringTests.ToCharArray_WithStartIndexAndLengthGreaterThanTheSizeOfCharsArray_ThrowsArgumentOutOfRangeException",
+   "to": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:AssertHelper.AssertArgumentOutOfRangeException",
    "file": "vb/Source/Tests/System/CorStringTests.cls",
-   "line": 605,
-   "snippet": "call AssertRankException",
+   "line": 552,
+   "snippet": "call AssertArgumentOutOfRangeException",
    "confidence": 0.8,
    "label": "TP",
    "note": ""
@@ -1690,24 +1691,11 @@
    "corpus": "vb",
    "stratum": "call_by_name",
    "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:DESCryptoServiceProvider.CreateCipher",
-   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:ExceptionManagement.Throw",
+   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:DESCryptoServiceProvider.DES_BlockSize",
+   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:DESCryptoServiceProvider.BlockSize",
    "file": "vb/Source/CorLib/System.Security.Cryptography/DESCryptoServiceProvider.cls",
-   "line": 309,
-   "snippet": "call Throw",
-   "confidence": 0.8,
-   "label": "TP",
-   "note": ""
-  },
-  {
-   "corpus": "vb",
-   "stratum": "call_by_name",
-   "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:DateTimeFormatInfo.GetSpecificDateTimePattern",
-   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:DateTimeFormatInfo.CreateDateTimePatterns",
-   "file": "vb/Source/CorLib/System.Globalization/DateTimeFormatInfo.cls",
-   "line": 1172,
-   "snippet": "CreateDateTimePatterns (member of DateTimeFormatInfo)",
+   "line": 351,
+   "snippet": "BlockSize (member of DESCryptoServiceProvider)",
    "confidence": 0.9,
    "label": "TP",
    "note": ""
@@ -1716,11 +1704,24 @@
    "corpus": "vb",
    "stratum": "call_by_name",
    "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:Hashtable.IDictionary_Count",
-   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:Hashtable.Count",
+   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:DateTimeFormatInfo.IFormatProvider_GetFormat",
+   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:DateTimeFormatInfo.GetFormat",
+   "file": "vb/Source/CorLib/System.Globalization/DateTimeFormatInfo.cls",
+   "line": 1360,
+   "snippet": "GetFormat (member of DateTimeFormatInfo)",
+   "confidence": 0.9,
+   "label": "TP",
+   "note": ""
+  },
+  {
+   "corpus": "vb",
+   "stratum": "call_by_name",
+   "rel": "CALLS",
+   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:Hashtable.IDictionary_IsReadOnly",
+   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:Hashtable.IsReadOnly",
    "file": "vb/Source/CorLib/System.Collections/Hashtable.cls",
-   "line": 814,
-   "snippet": "Count (member of Hashtable)",
+   "line": 826,
+   "snippet": "IsReadOnly (member of Hashtable)",
    "confidence": 0.9,
    "label": "TP",
    "note": ""
@@ -1742,11 +1743,11 @@
    "corpus": "vb",
    "stratum": "call_by_name",
    "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:DateTimeFormatInfo.DayNames",
-   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:DateTimeFormatInfo.CopyArray",
+   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:DateTimeFormatInfo.FirstDayOfWeek",
+   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:DateTimeFormatInfo.VerifyWritable",
    "file": "vb/Source/CorLib/System.Globalization/DateTimeFormatInfo.cls",
-   "line": 269,
-   "snippet": "CopyArray (member of DateTimeFormatInfo)",
+   "line": 290,
+   "snippet": "VerifyWritable (member of DateTimeFormatInfo)",
    "confidence": 0.9,
    "label": "TP",
    "note": ""
@@ -1755,11 +1756,11 @@
    "corpus": "vb",
    "stratum": "call_by_name",
    "rel": "CALLS",
-   "from": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:DBCSCodePageDecoderTests.GetCharCount_WithSingleCallAndFlush_ReturnsExpected",
-   "to": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:DBCSCodePageDecoderTests.MakeDecoder",
-   "file": "vb/Source/Tests/System.Text/DBCSCodePageDecoderTests.cls",
-   "line": 60,
-   "snippet": "MakeDecoder (member of DBCSCodePageDecoderTests)",
+   "from": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:DBCSCodePageEncodingTests.GetByteCount_WithValues_ReturnsExpected",
+   "to": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:DBCSCodePageEncodingTests.MakeEncoding",
+   "file": "vb/Source/Tests/System.Text/DBCSCodePageEncodingTests.cls",
+   "line": 127,
+   "snippet": "MakeEncoding (member of DBCSCodePageEncodingTests)",
    "confidence": 0.9,
    "label": "TP",
    "note": ""
@@ -1768,11 +1769,11 @@
    "corpus": "vb",
    "stratum": "call_by_name",
    "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:RangedArrayList.IList_Contains",
-   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:RangedArrayList.ArrayList_Contains",
+   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:RangedArrayList.IList_GetEnumerator",
+   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:RangedArrayList.ArrayList_GetEnumerator",
    "file": "vb/Source/CorLib/System.Collections/RangedArrayList.cls",
-   "line": 552,
-   "snippet": "ArrayList_Contains (member of RangedArrayList)",
+   "line": 564,
+   "snippet": "ArrayList_GetEnumerator (member of RangedArrayList)",
    "confidence": 0.9,
    "label": "TP",
    "note": ""
@@ -1781,11 +1782,11 @@
    "corpus": "vb",
    "stratum": "call_by_name",
    "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:HebrewCalendar.GetLeapMonth",
-   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:HebrewCalendar.IsLeapYear",
+   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:HebrewCalendar.GetYear",
+   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:HebrewCalendar.GetDateParts",
    "file": "vb/Source/CorLib/System.Globalization/HebrewCalendar.cls",
-   "line": 562,
-   "snippet": "IsLeapYear (member of HebrewCalendar)",
+   "line": 388,
+   "snippet": "GetDateParts (member of HebrewCalendar)",
    "confidence": 0.9,
    "label": "TP",
    "note": ""
@@ -1807,11 +1808,11 @@
    "corpus": "vb",
    "stratum": "call_by_name",
    "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.vbp:CursorResourceGroupEncoder.IResourceEncoder_Reset",
-   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:CursorResourceGroupEncoder.Reset",
-   "file": "vb/Source/CorLib/System.Resources/CursorResourceGroupEncoder.cls",
-   "line": 145,
-   "snippet": "Reset (member of CursorResourceGroupEncoder)",
+   "from": "vbproc:vb/Source/CorLib/CorLib.vbp:DBCSCodePageDecoder.Decoder_GetHashCode",
+   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:DBCSCodePageDecoder.GetHashCode",
+   "file": "vb/Source/CorLib/System.Text/DBCSCodePageDecoder.cls",
+   "line": 137,
+   "snippet": "GetHashCode (member of DBCSCodePageDecoder)",
    "confidence": 0.9,
    "label": "TP",
    "note": ""
@@ -1820,12 +1821,12 @@
    "corpus": "vb",
    "stratum": "call_by_name",
    "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.vbp:CorArray.IsNullOrEmpty",
-   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:CorArray.LengthCore",
+   "from": "vbproc:vb/Source/CorLib/CorLib.vbp:CorArray.LastIndexOf",
+   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:ConversionMethods.CLngOrDefault",
    "file": "vb/Source/CorLib/System/CorArray.cls",
-   "line": 987,
-   "snippet": "LengthCore (member of CorArray)",
-   "confidence": 0.9,
+   "line": 1007,
+   "snippet": "call CLngOrDefault",
+   "confidence": 0.8,
    "label": "TP",
    "note": ""
   },
@@ -1833,11 +1834,11 @@
    "corpus": "vb",
    "stratum": "call_by_name",
    "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:HMACSHA512.HMAC_HashName",
-   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:HMACSHA512.HashName",
+   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:HMACSHA512.HMAC_InputBlockSize",
+   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:HMACSHA512.InputBlockSize",
    "file": "vb/Source/CorLib/System.Security.Cryptography/HMACSHA512.cls",
-   "line": 319,
-   "snippet": "HashName (member of HMACSHA512)",
+   "line": 331,
+   "snippet": "InputBlockSize (member of HMACSHA512)",
    "confidence": 0.9,
    "label": "TP",
    "note": ""
@@ -1846,11 +1847,11 @@
    "corpus": "vb",
    "stratum": "call_by_name",
    "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.vbp:CryptoStream.WriteToBuffer",
-   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:CryptoStream.FlushBuffer",
-   "file": "vb/Source/CorLib/System.Security.Cryptography/CryptoStream.cls",
-   "line": 760,
-   "snippet": "FlushBuffer (member of CryptoStream)",
+   "from": "vbproc:vb/Source/CorLib/CorLib.vbp:CryptographicException.Exception_ErrorNumber",
+   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:CryptographicException.ErrorNumber",
+   "file": "vb/Source/CorLib/System.Security.Cryptography/CryptographicException.cls",
+   "line": 246,
+   "snippet": "ErrorNumber (member of CryptographicException)",
    "confidence": 0.9,
    "label": "TP",
    "note": ""
@@ -1859,11 +1860,11 @@
    "corpus": "vb",
    "stratum": "call_by_name",
    "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:HMACSHA256.HMAC_Equals",
-   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:HMACSHA256.Equals",
+   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:HMACSHA256.HMAC_HashName",
+   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:HMACSHA256.HashName",
    "file": "vb/Source/CorLib/System.Security.Cryptography/HMACSHA256.cls",
-   "line": 276,
-   "snippet": "Equals (member of HMACSHA256)",
+   "line": 292,
+   "snippet": "HashName (member of HMACSHA256)",
    "confidence": 0.9,
    "label": "TP",
    "note": ""
@@ -1885,114 +1886,10 @@
    "corpus": "vb",
    "stratum": "call_by_name",
    "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.vbp:Constructors.NewMACTripleDES",
-   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:Interaction.IfString",
-   "file": "vb/Source/CorLib/System/Constructors.cls",
-   "line": 1736,
-   "snippet": "call IfString",
-   "confidence": 0.8,
-   "label": "TP",
-   "note": ""
-  },
-  {
-   "corpus": "vb",
-   "stratum": "call_by_name",
-   "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:HijriCalendar.AddYears",
-   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:HijriCalendar.AddMonths",
-   "file": "vb/Source/CorLib/System.Globalization/HijriCalendar.cls",
-   "line": 332,
-   "snippet": "AddMonths (member of HijriCalendar)",
-   "confidence": 0.9,
-   "label": "TP",
-   "note": ""
-  },
-  {
-   "corpus": "vb",
-   "stratum": "call_by_name",
-   "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:InvalidCastException.IObject_ToString",
-   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:InvalidCastException.ToString",
-   "file": "vb/Source/CorLib/System/InvalidCastException.cls",
-   "line": 249,
-   "snippet": "ToString (member of InvalidCastException)",
-   "confidence": 0.9,
-   "label": "TP",
-   "note": ""
-  },
-  {
-   "corpus": "vb",
-   "stratum": "call_by_name",
-   "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:Stack.ICollection_Count",
-   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:Stack.Count",
-   "file": "vb/Source/CorLib/System.Collections/Stack.cls",
-   "line": 391,
-   "snippet": "Count (member of Stack)",
-   "confidence": 0.9,
-   "label": "TP",
-   "note": ""
-  },
-  {
-   "corpus": "vb",
-   "stratum": "call_by_name",
-   "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:DirectoryInfo.IObject_ToString",
-   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:DirectoryInfo.ToString",
-   "file": "vb/Source/CorLib/System.IO/DirectoryInfo.cls",
-   "line": 594,
-   "snippet": "ToString (member of DirectoryInfo)",
-   "confidence": 0.9,
-   "label": "TP",
-   "note": ""
-  },
-  {
-   "corpus": "vb",
-   "stratum": "call_by_name",
-   "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.vbp:TaiwanCalendar.IsLeapYear",
-   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:TaiwanCalendar.GetGregorianYear",
-   "file": "vb/Source/CorLib/System.Globalization/TaiwanCalendar.cls",
-   "line": 461,
-   "snippet": "GetGregorianYear (member of TaiwanCalendar)",
-   "confidence": 0.9,
-   "label": "TP",
-   "note": ""
-  },
-  {
-   "corpus": "vb",
-   "stratum": "call_by_name",
-   "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.vbp:MACTripleDES.IObject_ToString",
-   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:MACTripleDES.ToString",
-   "file": "vb/Source/CorLib/System.Security.Cryptography/MACTripleDES.cls",
-   "line": 415,
-   "snippet": "ToString (member of MACTripleDES)",
-   "confidence": 0.9,
-   "label": "TP",
-   "note": ""
-  },
-  {
-   "corpus": "vb",
-   "stratum": "call_by_name",
-   "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:UnicodeEncoder.Encoder_ToString",
-   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:UnicodeEncoder.IObject_ToString",
-   "file": "vb/Source/CorLib/System.Text/UnicodeEncoder.cls",
-   "line": 137,
-   "snippet": "IObject_ToString (member of UnicodeEncoder)",
-   "confidence": 0.9,
-   "label": "TP",
-   "note": ""
-  },
-  {
-   "corpus": "vb",
-   "stratum": "call_by_name",
-   "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:NumberFormatInfo.PercentDecimalDigits",
-   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:ExceptionManagement.Throw",
-   "file": "vb/Source/CorLib/System.Globalization/NumberFormatInfo.cls",
-   "line": 411,
+   "from": "vbproc:vb/Source/CorLib/CorLib.vbp:ConversionMethods.CInt64",
+   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:ExceptionManagement.Throw",
+   "file": "vb/Source/CorLib/Cor/ConversionMethods.bas",
+   "line": 59,
    "snippet": "call Throw",
    "confidence": 0.8,
    "label": "TP",
@@ -2002,11 +1899,50 @@
    "corpus": "vb",
    "stratum": "call_by_name",
    "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.vbp:ASCIIEncoding.GetString",
-   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:CharAllocation.FreeChars",
-   "file": "vb/Source/CorLib/System.Text/ASCIIEncoding.cls",
-   "line": 546,
-   "snippet": "call FreeChars",
+   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:HijriCalendar.Calendar_AddMilliseconds",
+   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:HijriCalendar.AddMilliseconds",
+   "file": "vb/Source/CorLib/System.Globalization/HijriCalendar.cls",
+   "line": 845,
+   "snippet": "AddMilliseconds (member of HijriCalendar)",
+   "confidence": 0.9,
+   "label": "TP",
+   "note": ""
+  },
+  {
+   "corpus": "vb",
+   "stratum": "call_by_name",
+   "rel": "CALLS",
+   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:InvalidCastException.SystemException_Equals",
+   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:InvalidCastException.Equals",
+   "file": "vb/Source/CorLib/System/InvalidCastException.cls",
+   "line": 317,
+   "snippet": "Equals (member of InvalidCastException)",
+   "confidence": 0.9,
+   "label": "TP",
+   "note": ""
+  },
+  {
+   "corpus": "vb",
+   "stratum": "call_by_name",
+   "rel": "CALLS",
+   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:Stack.IEnumerable_GetEnumerator",
+   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:Stack.GetEnumerator",
+   "file": "vb/Source/CorLib/System.Collections/Stack.cls",
+   "line": 407,
+   "snippet": "GetEnumerator (member of Stack)",
+   "confidence": 0.9,
+   "label": "TP",
+   "note": ""
+  },
+  {
+   "corpus": "vb",
+   "stratum": "call_by_name",
+   "rel": "CALLS",
+   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:DirectoryInfo.LastAccessTime",
+   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:ExceptionManagement.Throw",
+   "file": "vb/Source/CorLib/System.IO/DirectoryInfo.cls",
+   "line": 216,
+   "snippet": "call Throw",
    "confidence": 0.8,
    "label": "TP",
    "note": ""
@@ -2015,11 +1951,11 @@
    "corpus": "vb",
    "stratum": "call_by_name",
    "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:FromBase64Transform.IObject_Equals",
-   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:FromBase64Transform.Equals",
-   "file": "vb/Source/CorLib/System.Security.Cryptography/FromBase64Transform.cls",
-   "line": 338,
-   "snippet": "Equals (member of FromBase64Transform)",
+   "from": "vbproc:vb/Source/CorLib/CorLib.vbp:TaiwanCalendar.ToDateTime",
+   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:TaiwanCalendar.ValidateYear",
+   "file": "vb/Source/CorLib/System.Globalization/TaiwanCalendar.cls",
+   "line": 492,
+   "snippet": "ValidateYear (member of TaiwanCalendar)",
    "confidence": 0.9,
    "label": "TP",
    "note": ""
@@ -2028,12 +1964,77 @@
    "corpus": "vb",
    "stratum": "call_by_name",
    "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:FileStream.Class_Terminate",
-   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:FileStream.CloseStream",
-   "file": "vb/Source/CorLib/System.IO/FileStream.cls",
-   "line": 905,
-   "snippet": "CloseStream (member of FileStream)",
+   "from": "vbproc:vb/Source/CorLib/CorLib.vbp:MACTripleDES.Key",
+   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:MACTripleDES.VerifyNotDisposed",
+   "file": "vb/Source/CorLib/System.Security.Cryptography/MACTripleDES.cls",
+   "line": 80,
+   "snippet": "VerifyNotDisposed (member of MACTripleDES)",
    "confidence": 0.9,
+   "label": "TP",
+   "note": ""
+  },
+  {
+   "corpus": "vb",
+   "stratum": "call_by_name",
+   "rel": "CALLS",
+   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:UnicodeEncoding.BodyName",
+   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:UnicodeEncoding.Table",
+   "file": "vb/Source/CorLib/System.Text/UnicodeEncoding.cls",
+   "line": 108,
+   "snippet": "Table (member of UnicodeEncoding)",
+   "confidence": 0.9,
+   "label": "TP",
+   "note": ""
+  },
+  {
+   "corpus": "vb",
+   "stratum": "call_by_name",
+   "rel": "CALLS",
+   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:NumberFormatInfo.PercentDecimalSeparator",
+   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:NumberFormatInfo.VerifyLoaded",
+   "file": "vb/Source/CorLib/System.Globalization/NumberFormatInfo.cls",
+   "line": 371,
+   "snippet": "VerifyLoaded (member of NumberFormatInfo)",
+   "confidence": 0.9,
+   "label": "TP",
+   "note": ""
+  },
+  {
+   "corpus": "vb",
+   "stratum": "call_by_name",
+   "rel": "CALLS",
+   "from": "vbproc:vb/Source/CorLib/CorLib.vbp:ASCIIEncoding.HeaderName",
+   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:ASCIIEncoding.CodePage",
+   "file": "vb/Source/CorLib/System.Text/ASCIIEncoding.cls",
+   "line": 178,
+   "snippet": "CodePage (member of ASCIIEncoding)",
+   "confidence": 0.9,
+   "label": "TP",
+   "note": ""
+  },
+  {
+   "corpus": "vb",
+   "stratum": "call_by_name",
+   "rel": "CALLS",
+   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:FromBase64Transform.SmallBufferError",
+   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:ExceptionManagement.Throw",
+   "file": "vb/Source/CorLib/System.Security.Cryptography/FromBase64Transform.cls",
+   "line": 286,
+   "snippet": "call Throw",
+   "confidence": 0.8,
+   "label": "TP",
+   "note": ""
+  },
+  {
+   "corpus": "vb",
+   "stratum": "call_by_name",
+   "rel": "CALLS",
+   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:FileStream.EndWrite",
+   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:ExceptionManagement.Throw",
+   "file": "vb/Source/CorLib/System.IO/FileStream.cls",
+   "line": 722,
+   "snippet": "call Throw",
+   "confidence": 0.8,
    "label": "TP",
    "note": ""
   },
@@ -2067,11 +2068,63 @@
    "corpus": "vb",
    "stratum": "call_by_receiver",
    "rel": "CALLS",
+   "from": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:ObjectToStringWithValuesTests.ToString_WithMissingValue_ReturnsEmptyString",
+   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:ObjectStatic.ToString",
+   "file": "vb/Source/Tests/System/ObjectToStringWithValuesTests.cls",
+   "line": 211,
+   "snippet": "object.tostring (ObjectStatic)",
+   "confidence": 0.8,
+   "label": "TP",
+   "note": ""
+  },
+  {
+   "corpus": "vb",
+   "stratum": "call_by_receiver",
+   "rel": "CALLS",
    "from": "vbproc:vb/Source/CorLib/CorLib.vbp:MemoryStream.WriteTo",
    "to": "vbproc:vb/Source/CorLib/CorLib.vbp:Stream.WriteBlock",
    "file": "vb/Source/CorLib/System.IO/MemoryStream.cls",
    "line": 747,
    "snippet": "stream.writeblock (Stream)",
+   "confidence": 0.8,
+   "label": "TP",
+   "note": ""
+  },
+  {
+   "corpus": "vb",
+   "stratum": "call_by_receiver",
+   "rel": "CALLS",
+   "from": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:UTF8EncoderTests.GetBytes_WithMultipleCalls_ReturnsExpected",
+   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:CorArray.CreateInstance",
+   "file": "vb/Source/Tests/System.Text/UTF8EncoderTests.cls",
+   "line": 102,
+   "snippet": "corarray.createinstance (CorArray)",
+   "confidence": 0.8,
+   "label": "TP",
+   "note": ""
+  },
+  {
+   "corpus": "vb",
+   "stratum": "call_by_receiver",
+   "rel": "CALLS",
+   "from": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:StackTests.ToArray_WithEmptyStack_ReturnsEmptyArray",
+   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:Stack.ToArray",
+   "file": "vb/Source/Tests/System.Collections/StackTests.cls",
+   "line": 133,
+   "snippet": "sut.toarray (Stack)",
+   "confidence": 0.8,
+   "label": "TP",
+   "note": ""
+  },
+  {
+   "corpus": "vb",
+   "stratum": "call_by_receiver",
+   "rel": "CALLS",
+   "from": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:SHA1CryptoServiceProviderTests.ComputeHash_WithByteArray_ReturnsExpected",
+   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:SHA1CryptoServiceProvider.ComputeHash",
+   "file": "vb/Source/Tests/System.Security.Cryptography/SHA1CryptoServiceProviderTests.cls",
+   "line": 76,
+   "snippet": "provider.computehash (SHA1CryptoServiceProvider)",
    "confidence": 0.8,
    "label": "TP",
    "note": ""
@@ -2093,6 +2146,45 @@
    "corpus": "vb",
    "stratum": "call_by_receiver",
    "rel": "CALLS",
+   "from": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:UTF7EncoderTests.GetBytes_WithSingleCall_ReturnsExpected",
+   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:CorArray.CreateInstance",
+   "file": "vb/Source/Tests/System.Text/UTF7EncoderTests.cls",
+   "line": 83,
+   "snippet": "corarray.createinstance (CorArray)",
+   "confidence": 0.8,
+   "label": "TP",
+   "note": ""
+  },
+  {
+   "corpus": "vb",
+   "stratum": "call_by_receiver",
+   "rel": "CALLS",
+   "from": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:SortedListTests.TrimToSize_WhenCalled_SetsCapacityToCount",
+   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:SortedList.TrimToSize",
+   "file": "vb/Source/Tests/System.Collections/SortedListTests.cls",
+   "line": 445,
+   "snippet": "list.trimtosize (SortedList)",
+   "confidence": 0.8,
+   "label": "TP",
+   "note": ""
+  },
+  {
+   "corpus": "vb",
+   "stratum": "call_by_receiver",
+   "rel": "CALLS",
+   "from": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:MemoryMappedFileTests.MakeFileStream",
+   "to": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:IOHelper.TempFileName",
+   "file": "vb/Source/Tests/System.IO.MemoryMappedFiles/MemoryMappedFileTests.cls",
+   "line": 488,
+   "snippet": "mio.tempfilename (IOHelper)",
+   "confidence": 0.8,
+   "label": "TP",
+   "note": ""
+  },
+  {
+   "corpus": "vb",
+   "stratum": "call_by_receiver",
+   "rel": "CALLS",
    "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:UTF7Encoder.Encoder_Reset",
    "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:EncoderFallbackBuffer.Reset",
    "file": "vb/Source/CorLib/System.Text/UTF7Encoder.cls",
@@ -2106,11 +2198,11 @@
    "corpus": "vb",
    "stratum": "call_by_receiver",
    "rel": "CALLS",
-   "from": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:SortedListTests.TrimToSize_WhenCalled_SetsCapacityToCount",
-   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:SortedList.Add",
-   "file": "vb/Source/Tests/System.Collections/SortedListTests.cls",
-   "line": 442,
-   "snippet": "list.add (SortedList)",
+   "from": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:FileTests.ReadAllText_WithDataInFile_ReturnsDataInString",
+   "to": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:IOHelper.CreateFile",
+   "file": "vb/Source/Tests/System.IO/FileTests.cls",
+   "line": 334,
+   "snippet": "mbuilder.createfile (IOHelper)",
    "confidence": 0.8,
    "label": "TP",
    "note": ""
@@ -2119,11 +2211,11 @@
    "corpus": "vb",
    "stratum": "call_by_receiver",
    "rel": "CALLS",
-   "from": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:HashtableValueCollectionTests.CopyTo_WithIndex_CopiesEntriesToArrayOffset",
-   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:Hashtable.Values",
-   "file": "vb/Source/Tests/System.Collections/HashtableValueCollectionTests.cls",
-   "line": 128,
-   "snippet": "table.values (Hashtable)",
+   "from": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:CorEqualsConstraint.IConstraint_Matches",
+   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:ObjectStatic.Equals",
+   "file": "vb/Source/Tests/Helpers/CorEqualsConstraint.cls",
+   "line": 25,
+   "snippet": "object.equals (ObjectStatic)",
    "confidence": 0.8,
    "label": "TP",
    "note": ""
@@ -2132,11 +2224,24 @@
    "corpus": "vb",
    "stratum": "call_by_receiver",
    "rel": "CALLS",
-   "from": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:SymmetricAlgorithmBaseTests.Mode_WhenSetToInvalidCipherMode_ThrowsArgumentOutOfRangeException",
-   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:SymmetricAlgorithmBase.Mode",
-   "file": "vb/Source/Tests/System.Security.Cryptography/SymmetricAlgorithmBaseTests.cls",
-   "line": 140,
-   "snippet": "base.mode (SymmetricAlgorithmBase)",
+   "from": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:UnicodeDecoderTests.GetChars_WithValues_ReturnsExpected",
+   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:CorArray.CreateInstance",
+   "file": "vb/Source/Tests/System.Text/UnicodeDecoderTests.cls",
+   "line": 186,
+   "snippet": "corarray.createinstance (CorArray)",
+   "confidence": 0.8,
+   "label": "TP",
+   "note": ""
+  },
+  {
+   "corpus": "vb",
+   "stratum": "call_by_receiver",
+   "rel": "CALLS",
+   "from": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:HebrewCalendarTests.ToFourDigitYear_WithTwoDigitYearMaxOf99_ReturnsExpected",
+   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:HebrewCalendar.ToFourDigitYear",
+   "file": "vb/Source/Tests/System.Globalization/HebrewCalendarTests.cls",
+   "line": 220,
+   "snippet": "calendar.tofourdigityear (HebrewCalendar)",
    "confidence": 0.8,
    "label": "TP",
    "note": ""
@@ -2171,11 +2276,11 @@
    "corpus": "vb",
    "stratum": "call_by_receiver",
    "rel": "CALLS",
-   "from": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:FileInfoTests.DirectoryName_WhenCalled_ReturnsDirectoryPortionOfPath",
-   "to": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:IOHelper.TempFolder",
-   "file": "vb/Source/Tests/System.IO/FileInfoTests.cls",
-   "line": 158,
-   "snippet": "mbuilder.tempfolder (IOHelper)",
+   "from": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:CharTests.IsWhiteSpaceStr_WithStringIndex_ReturnsExpected",
+   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:Char.IsWhiteSpaceStr",
+   "file": "vb/Source/Tests/System/CharTests.cls",
+   "line": 224,
+   "snippet": "char.iswhitespacestr (Char)",
    "confidence": 0.8,
    "label": "TP",
    "note": ""
@@ -2184,115 +2289,11 @@
    "corpus": "vb",
    "stratum": "call_by_receiver",
    "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:SecurityElement.InitCopy",
-   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:SecurityElement.Children",
-   "file": "vb/Source/CorLib/System.Security/SecurityElement.cls",
-   "line": 512,
-   "snippet": "source.children (SecurityElement)",
-   "confidence": 0.8,
-   "label": "TP",
-   "note": ""
-  },
-  {
-   "corpus": "vb",
-   "stratum": "call_by_receiver",
-   "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.vbp:MemoryMappedFile.CreateViewAccessor",
-   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:MemoryMappedViewAccessor.Init",
-   "file": "vb/Source/CorLib/System.IO.MemoryMappedFiles/MemoryMappedFile.cls",
-   "line": 153,
-   "snippet": "createviewaccessor.init (MemoryMappedViewAccessor)",
-   "confidence": 0.8,
-   "label": "TP",
-   "note": ""
-  },
-  {
-   "corpus": "vb",
-   "stratum": "call_by_receiver",
-   "rel": "CALLS",
-   "from": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:DESCryptoServiceProviderTests.GenerateIV_WhenCalled_GeneratesCorrectSizeArray",
-   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:DESCryptoServiceProvider.IV",
-   "file": "vb/Source/Tests/System.Security.Cryptography/DESCryptoServiceProviderTests.cls",
-   "line": 166,
-   "snippet": "csp.iv (DESCryptoServiceProvider)",
-   "confidence": 0.8,
-   "label": "TP",
-   "note": ""
-  },
-  {
-   "corpus": "vb",
-   "stratum": "call_by_receiver",
-   "rel": "CALLS",
-   "from": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:HebrewCalendarTests.ToFourDigitYear_WithTwoDigitYearMaxOf5729_ReturnsExpected",
-   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:HebrewCalendar.TwoDigitYearMax",
-   "file": "vb/Source/Tests/System.Globalization/HebrewCalendarTests.cls",
-   "line": 227,
-   "snippet": "calendar.twodigityearmax (HebrewCalendar)",
-   "confidence": 0.8,
-   "label": "TP",
-   "note": ""
-  },
-  {
-   "corpus": "vb",
-   "stratum": "call_by_receiver",
-   "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.vbp:RSACryptoServiceProvider.Init",
-   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:CspParameters.ProviderName",
-   "file": "vb/Source/CorLib/System.Security.Cryptography/RSACryptoServiceProvider.cls",
-   "line": 558,
-   "snippet": "params.providername (CspParameters)",
-   "confidence": 0.8,
-   "label": "TP",
-   "note": ""
-  },
-  {
-   "corpus": "vb",
-   "stratum": "call_by_receiver",
-   "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.vbp:DateTimeFormatInfo.GetSpecificDateTimePattern",
-   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:DateTimeFormatInfo.FullDateTimePattern",
-   "file": "vb/Source/CorLib/System.Globalization/DateTimeFormatInfo.cls",
-   "line": 1170,
-   "snippet": "me.fulldatetimepattern (DateTimeFormatInfo)",
-   "confidence": 0.8,
-   "label": "TP",
-   "note": ""
-  },
-  {
-   "corpus": "vb",
-   "stratum": "call_by_receiver",
-   "rel": "CALLS",
-   "from": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:SHA1ManagedTests.TransformBlock_With5BytesAtATime_ComputesExpected",
-   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:SHA1Managed.TransformBlock",
-   "file": "vb/Source/Tests/System.Security.Cryptography/SHA1ManagedTests.cls",
-   "line": 128,
-   "snippet": "provider.transformblock (SHA1Managed)",
-   "confidence": 0.8,
-   "label": "TP",
-   "note": ""
-  },
-  {
-   "corpus": "vb",
-   "stratum": "call_by_receiver",
-   "rel": "CALLS",
-   "from": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:ArrayListAdapterTests.CopyTo_WhenCalled_CopiesToOutput",
-   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:ArrayList.Add",
-   "file": "vb/Source/Tests/System.Collections/ArrayListAdapterTests.cls",
-   "line": 160,
-   "snippet": "list.add (ArrayList)",
-   "confidence": 0.8,
-   "label": "TP",
-   "note": ""
-  },
-  {
-   "corpus": "vb",
-   "stratum": "call_by_receiver",
-   "rel": "CALLS",
-   "from": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:CryptoStreamTests.WriteBlock_UsingMultiBlockWithVariousDataSizes_CallsTransformOnce",
-   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:MemoryStream.ToArray",
-   "file": "vb/Source/Tests/System.Security.Cryptography/CryptoStreamTests.cls",
-   "line": 122,
-   "snippet": "output.toarray (MemoryStream)",
+   "from": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:UTF7DecoderTests.GetChars_WithMultipleCalls_ReturnsExpected",
+   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:CorArray.Length",
+   "file": "vb/Source/Tests/System.Text/UTF7DecoderTests.cls",
+   "line": 132,
+   "snippet": "corarray.length (CorArray)",
    "confidence": 0.8,
    "label": "TP",
    "note": ""
@@ -2431,65 +2432,91 @@
    "corpus": "vb",
    "stratum": "call_by_name_declared_elsewhere",
    "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.vbp:UTF32Encoding.Encoding_DecoderFallback",
-   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:UTF32Encoding.DecoderFallback",
-   "file": "vb/Source/CorLib/System.Text/UTF32Encoding.cls",
-   "line": 1063,
-   "snippet": "DecoderFallback (member of UTF32Encoding)",
+   "from": "vbproc:vb/Source/CorLib/CorLib.vbp:UTF7Encoding.ThrowDecoderSmallConversionBuffer",
+   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:UTF7Encoding.DecoderFallback",
+   "file": "vb/Source/CorLib/System.Text/UTF7Encoding.cls",
+   "line": 982,
+   "snippet": "DecoderFallback (member of UTF7Encoding)",
    "confidence": 0.9,
-   "label": null,
+   "label": "TP",
    "note": ""
   },
   {
    "corpus": "vb",
    "stratum": "call_by_name_declared_elsewhere",
    "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:UTF8Encoding.ThrowDecoderSmallConversionBuffer",
+   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:StreamWriter.TextWriter_Encoding",
+   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:StreamWriter.Encoding",
+   "file": "vb/Source/CorLib/System.IO/StreamWriter.cls",
+   "line": 524,
+   "snippet": "Encoding (member of StreamWriter)",
+   "confidence": 0.9,
+   "label": "TP",
+   "note": ""
+  },
+  {
+   "corpus": "vb",
+   "stratum": "call_by_name_declared_elsewhere",
+   "rel": "CALLS",
+   "from": "vbproc:vb/Source/CorLib/CorLib.vbp:EncodingStatic.GetEncodings",
+   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:EncodingStatic.EncodingTable",
+   "file": "vb/Source/CorLib/System.Text/EncodingStatic.cls",
+   "line": 283,
+   "snippet": "EncodingTable (member of EncodingStatic)",
+   "confidence": 0.9,
+   "label": "TP",
+   "note": ""
+  },
+  {
+   "corpus": "vb",
+   "stratum": "call_by_name_declared_elsewhere",
+   "rel": "CALLS",
+   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:RSACryptoServiceProvider.DecryptValue",
+   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:RSACryptoServiceProvider.Decrypt",
+   "file": "vb/Source/CorLib/System.Security.Cryptography/RSACryptoServiceProvider.cls",
+   "line": 236,
+   "snippet": "Decrypt (member of RSACryptoServiceProvider)",
+   "confidence": 0.9,
+   "label": "TP",
+   "note": ""
+  },
+  {
+   "corpus": "vb",
+   "stratum": "call_by_name_declared_elsewhere",
+   "rel": "CALLS",
+   "from": "vbproc:vb/Source/CorLib/CorLib.vbp:RSACryptoServiceProvider.DecryptValue",
+   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:RSACryptoServiceProvider.Decrypt",
+   "file": "vb/Source/CorLib/System.Security.Cryptography/RSACryptoServiceProvider.cls",
+   "line": 236,
+   "snippet": "Decrypt (member of RSACryptoServiceProvider)",
+   "confidence": 0.9,
+   "label": "TP",
+   "note": ""
+  },
+  {
+   "corpus": "vb",
+   "stratum": "call_by_name_declared_elsewhere",
+   "rel": "CALLS",
+   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:UTF8Encoding.Encoding_DecoderFallback",
    "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:UTF8Encoding.DecoderFallback",
    "file": "vb/Source/CorLib/System.Text/UTF8Encoding.cls",
-   "line": 1849,
+   "line": 1921,
    "snippet": "DecoderFallback (member of UTF8Encoding)",
    "confidence": 0.9,
-   "label": null,
+   "label": "TP",
    "note": ""
   },
   {
    "corpus": "vb",
    "stratum": "call_by_name_declared_elsewhere",
    "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:UTF7Encoding.ThrowEncoderSmallConversionBuffer",
-   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:UTF7Encoding.EncoderFallback",
-   "file": "vb/Source/CorLib/System.Text/UTF7Encoding.cls",
-   "line": 978,
-   "snippet": "EncoderFallback (member of UTF7Encoding)",
-   "confidence": 0.9,
-   "label": null,
-   "note": ""
-  },
-  {
-   "corpus": "vb",
-   "stratum": "call_by_name_declared_elsewhere",
-   "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.vbp:Int64Static.Sign",
-   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:Int64Static.IsNegative",
+   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:Int64Static.ToDecimal",
+   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:Int64Static.IsNegative",
    "file": "vb/Source/CorLib/System/Int64Static.cls",
-   "line": 167,
+   "line": 228,
    "snippet": "IsNegative (member of Int64Static)",
    "confidence": 0.9,
-   "label": null,
-   "note": ""
-  },
-  {
-   "corpus": "vb",
-   "stratum": "call_by_name_declared_elsewhere",
-   "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:UTF32Encoding.ThrowDecoderSmallConversionBuffer",
-   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:UTF32Encoding.DecoderFallback",
-   "file": "vb/Source/CorLib/System.Text/UTF32Encoding.cls",
-   "line": 1028,
-   "snippet": "DecoderFallback (member of UTF32Encoding)",
-   "confidence": 0.9,
-   "label": null,
+   "label": "TP",
    "note": ""
   },
   {
@@ -2502,60 +2529,955 @@
    "line": 1030,
    "snippet": "call NullChars",
    "confidence": 0.8,
-   "label": null,
+   "label": "TP",
    "note": ""
   },
   {
    "corpus": "vb",
    "stratum": "call_by_name_declared_elsewhere",
    "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.vbp:RC2CryptoServiceProvider.SymmetricAlgorithm_Key",
-   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:RC2CryptoServiceProvider.Key",
-   "file": "vb/Source/CorLib/System.Security.Cryptography/RC2CryptoServiceProvider.cls",
-   "line": 578,
-   "snippet": "Key (member of RC2CryptoServiceProvider)",
+   "from": "vbproc:vb/Source/CorLib/CorLib.vbp:DecoderFallbackException.ArgumentException_ParamName",
+   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:DecoderFallbackException.ParamName",
+   "file": "vb/Source/CorLib/System.Text/DecoderFallbackException.cls",
+   "line": 332,
+   "snippet": "ParamName (member of DecoderFallbackException)",
    "confidence": 0.9,
-   "label": null,
+   "label": "TP",
    "note": ""
   },
   {
    "corpus": "vb",
    "stratum": "call_by_name_declared_elsewhere",
    "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.vbp:UTF7Encoding.Encoding_EncoderFallback",
-   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:UTF7Encoding.EncoderFallback",
-   "file": "vb/Source/CorLib/System.Text/UTF7Encoding.cls",
-   "line": 1052,
-   "snippet": "EncoderFallback (member of UTF7Encoding)",
+   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:UTF8Encoding.ThrowDecoderSmallConversionBuffer",
+   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:UTF8Encoding.DecoderFallback",
+   "file": "vb/Source/CorLib/System.Text/UTF8Encoding.cls",
+   "line": 1849,
+   "snippet": "DecoderFallback (member of UTF8Encoding)",
    "confidence": 0.9,
-   "label": null,
+   "label": "TP",
    "note": ""
   },
   {
    "corpus": "vb",
-   "stratum": "call_by_name_declared_elsewhere",
+   "stratum": "call_global_member",
    "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.vbp:EncoderFallbackException.ArgumentException_ParamName",
-   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:EncoderFallbackException.ParamName",
-   "file": "vb/Source/CorLib/System.Text/EncoderFallbackException.cls",
-   "line": 357,
-   "snippet": "ParamName (member of EncoderFallbackException)",
-   "confidence": 0.9,
-   "label": null,
+   "from": "vbproc:vb/Source/CorLib/CorLib.vbp:NumberFormatter.FormatBigNumber",
+   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:StaticClasses.NumberFormatInfo",
+   "file": "vb/Source/CorLib/System.Globalization/NumberFormatter.cls",
+   "line": 137,
+   "snippet": "call NumberFormatInfo (global member)",
+   "confidence": 0.7,
+   "label": "TP",
    "note": ""
   },
   {
    "corpus": "vb",
-   "stratum": "call_by_name_declared_elsewhere",
+   "stratum": "call_global_member",
    "rel": "CALLS",
-   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:UnicodeEncoding.GetBytesCore",
-   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:UnicodeEncoding.EncoderFallback",
-   "file": "vb/Source/CorLib/System.Text/UnicodeEncoding.cls",
-   "line": 753,
-   "snippet": "EncoderFallback (member of UnicodeEncoding)",
-   "confidence": 0.9,
-   "label": null,
+   "from": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:ArrayListTests.Contains_WithExistingValue_ReturnsTrue",
+   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:Constructors.NewLongs",
+   "file": "vb/Source/Tests/System.Collections/ArrayListTests.cls",
+   "line": 375,
+   "snippet": "call NewLongs (global member)",
+   "confidence": 0.7,
+   "label": "TP",
    "note": ""
+  },
+  {
+   "corpus": "vb",
+   "stratum": "call_global_member",
+   "rel": "CALLS",
+   "from": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:CryptoConfigTests.AddAlgorithm_WithNonStringAlgName_ThrowsInvalidCastException",
+   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:StaticClasses.CryptoConfig",
+   "file": "vb/Source/Tests/System.Security.Cryptography/CryptoConfigTests.cls",
+   "line": 142,
+   "snippet": "call CryptoConfig (global member)",
+   "confidence": 0.7,
+   "label": "TP",
+   "note": ""
+  },
+  {
+   "corpus": "vb",
+   "stratum": "call_global_member",
+   "rel": "CALLS",
+   "from": "vbproc:vb/Source/CorLib/CorLib.vbp:CaseInsensitiveComparer.Equals",
+   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:StaticClasses.MyBase",
+   "file": "vb/Source/CorLib/System.Collections/CaseInsensitiveComparer.cls",
+   "line": 99,
+   "snippet": "call MyBase (global member)",
+   "confidence": 0.7,
+   "label": "TP",
+   "note": ""
+  },
+  {
+   "corpus": "vb",
+   "stratum": "call_global_member",
+   "rel": "CALLS",
+   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:UTF32Encoder.IObject_Equals",
+   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:StaticClasses.MyBase",
+   "file": "vb/Source/CorLib/System.Text/UTF32Encoder.cls",
+   "line": 145,
+   "snippet": "call MyBase (global member)",
+   "confidence": 0.7,
+   "label": "TP",
+   "note": ""
+  },
+  {
+   "corpus": "vb",
+   "stratum": "call_global_member",
+   "rel": "CALLS",
+   "from": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:VersionTests.ToString_WithFieldCountNegative_ThrowsArgumentException",
+   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:StaticClasses.Cor",
+   "file": "vb/Source/Tests/System/VersionTests.cls",
+   "line": 247,
+   "snippet": "call Cor (global member)",
+   "confidence": 0.7,
+   "label": "TP",
+   "note": ""
+  },
+  {
+   "corpus": "vb",
+   "stratum": "call_global_member",
+   "rel": "CALLS",
+   "from": "vbproc:vb/Source/CorLib/CorLib.vbp:FileInfo.DirectoryName",
+   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:StaticClasses.Path",
+   "file": "vb/Source/CorLib/System.IO/FileInfo.cls",
+   "line": 287,
+   "snippet": "call Path (global member)",
+   "confidence": 0.7,
+   "label": "TP",
+   "note": ""
+  },
+  {
+   "corpus": "vb",
+   "stratum": "call_global_member",
+   "rel": "CALLS",
+   "from": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:CorDateTimeTests.SpecifyKind_WhenDifferentAsCurrentValue_ReturnsNewInstance",
+   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:Constructors.NewDate",
+   "file": "vb/Source/Tests/System/CorDateTimeTests.cls",
+   "line": 246,
+   "snippet": "call NewDate (global member)",
+   "confidence": 0.7,
+   "label": "TP",
+   "note": ""
+  },
+  {
+   "corpus": "vb",
+   "stratum": "call_global_member",
+   "rel": "CALLS",
+   "from": "vbproc:vb/Source/CorLib/CorLib.vbp:HashAlgorithmBase.VerifyNotDisposed",
+   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:StaticClasses.Cor",
+   "file": "vb/Source/CorLib/System.Security.Cryptography/HashAlgorithmBase.cls",
+   "line": 340,
+   "snippet": "call Cor (global member)",
+   "confidence": 0.7,
+   "label": "TP",
+   "note": ""
+  },
+  {
+   "corpus": "vb",
+   "stratum": "call_global_member",
+   "rel": "CALLS",
+   "from": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:StreamWriterTests.WriteLine_WithNoValue_WritesNewLine",
+   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:StaticClasses.Cor",
+   "file": "vb/Source/Tests/System.IO/StreamWriterTests.cls",
+   "line": 143,
+   "snippet": "call Cor (global member)",
+   "confidence": 0.7,
+   "label": "TP",
+   "note": ""
+  },
+  {
+   "corpus": "vb",
+   "stratum": "call_global_member",
+   "rel": "CALLS",
+   "from": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:BigInteger.Pow",
+   "to": "vbproc:vb/Source/CorLib/CorLib.Build.vbp:StaticClasses.BigInteger",
+   "file": "vb/Source/CorLib/System.Numerics/BigInteger.cls",
+   "line": 790,
+   "snippet": "call BigInteger (global member)",
+   "confidence": 0.7,
+   "label": "TP",
+   "note": ""
+  },
+  {
+   "corpus": "vb",
+   "stratum": "call_global_member",
+   "rel": "CALLS",
+   "from": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:PictureResourceGroupTests.Add_WithNothing_ThrowsArgumentNullException",
+   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:StaticClasses.Cor",
+   "file": "vb/Source/Tests/System.Resources/PictureResourceGroupTests.cls",
+   "line": 26,
+   "snippet": "call Cor (global member)",
+   "confidence": 0.7,
+   "label": "TP",
+   "note": ""
+  },
+  {
+   "corpus": "vb",
+   "stratum": "call_global_member",
+   "rel": "CALLS",
+   "from": "vbproc:vb/Source/CorLib/CorLib.vbp:JulianCalendar.Equals",
+   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:StaticClasses.MyBase",
+   "file": "vb/Source/CorLib/System.Globalization/JulianCalendar.cls",
+   "line": 617,
+   "snippet": "call MyBase (global member)",
+   "confidence": 0.7,
+   "label": "TP",
+   "note": ""
+  },
+  {
+   "corpus": "vb",
+   "stratum": "call_global_member",
+   "rel": "CALLS",
+   "from": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:CorArraySortTests.Sort_WithComparer_SortsValues",
+   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:StaticClasses.CorArray",
+   "file": "vb/Source/Tests/System/CorArraySortTests.cls",
+   "line": 132,
+   "snippet": "call CorArray (global member)",
+   "confidence": 0.7,
+   "label": "TP",
+   "note": ""
+  },
+  {
+   "corpus": "vb",
+   "stratum": "call_global_member",
+   "rel": "CALLS",
+   "from": "vbproc:vb/Source/Tests/CorLib.Tests.vbp:StreamWriterTests.WriteCharsLine_WhenCalled_WritesCharsAndNewLine",
+   "to": "vbproc:vb/Source/CorLib/CorLib.vbp:Constructors.NewChars",
+   "file": "vb/Source/Tests/System.IO/StreamWriterTests.cls",
+   "line": 241,
+   "snippet": "call NewChars (global member)",
+   "confidence": 0.7,
+   "label": "TP",
+   "note": ""
+  }
+ ],
+ "chains": [
+  {
+   "source": "QuickerSite (real code; the COM component is the system ADODB.Connection, the class is a VBScript class)",
+   "hops": [
+    {
+     "rel": "CALLS",
+     "from": "asp:qs/sitemap.asp",
+     "to": "vbproc:qs/asp/includes/database.asp:cls_Database.Execute",
+     "file": "qs/sitemap.asp",
+     "line": 32
+    },
+    {
+     "rel": "CALLS",
+     "from": "vbproc:qs/asp/includes/database.asp:cls_Database.Execute",
+     "to": "vbproc:qs/asp/includes/database.asp:cls_Database.getConn",
+     "file": "qs/asp/includes/database.asp",
+     "line": 14
+    },
+    {
+     "rel": "INSTANTIATES",
+     "from": "vbproc:qs/asp/includes/database.asp:cls_Database.getConn",
+     "to": "com:adodb.connection",
+     "file": "qs/asp/includes/database.asp",
+     "line": 44
+    },
+    {
+     "rel": "sql_read",
+     "from": "asp:qs/sitemap.asp",
+     "to": "tblPost",
+     "file": "qs/sitemap.asp",
+     "line": 32
+    }
+   ],
+   "label": "TP",
+   "note": "page line L passes an SQL string to db.execute; cls_Database.Execute gets its connection from getConn; getConn creates ADODB.Connection; the SQL record is on line L"
+  },
+  {
+   "source": "QuickerSite (real code; the COM component is the system ADODB.Connection, the class is a VBScript class)",
+   "hops": [
+    {
+     "rel": "CALLS",
+     "from": "asp:qs/asp/bs_gbExcel.asp",
+     "to": "vbproc:qs/asp/includes/database.asp:cls_Database.Execute",
+     "file": "qs/asp/bs_gbExcel.asp",
+     "line": 5
+    },
+    {
+     "rel": "CALLS",
+     "from": "vbproc:qs/asp/includes/database.asp:cls_Database.Execute",
+     "to": "vbproc:qs/asp/includes/database.asp:cls_Database.getConn",
+     "file": "qs/asp/includes/database.asp",
+     "line": 14
+    },
+    {
+     "rel": "INSTANTIATES",
+     "from": "vbproc:qs/asp/includes/database.asp:cls_Database.getConn",
+     "to": "com:adodb.connection",
+     "file": "qs/asp/includes/database.asp",
+     "line": 44
+    },
+    {
+     "rel": "sql_read",
+     "from": "asp:qs/asp/bs_gbExcel.asp",
+     "to": "tblGuestBookItem",
+     "file": "qs/asp/bs_gbExcel.asp",
+     "line": 5
+    }
+   ],
+   "label": "TP",
+   "note": "page line L passes an SQL string to db.execute; cls_Database.Execute gets its connection from getConn; getConn creates ADODB.Connection; the SQL record is on line L"
+  },
+  {
+   "source": "QuickerSite (real code; the COM component is the system ADODB.Connection, the class is a VBScript class)",
+   "hops": [
+    {
+     "rel": "CALLS",
+     "from": "asp:qs/asp/bs_newsletterMailingSend.asp",
+     "to": "vbproc:qs/asp/includes/database.asp:cls_Database.Execute",
+     "file": "qs/asp/bs_newsletterMailingSend.asp",
+     "line": 29
+    },
+    {
+     "rel": "CALLS",
+     "from": "vbproc:qs/asp/includes/database.asp:cls_Database.Execute",
+     "to": "vbproc:qs/asp/includes/database.asp:cls_Database.getConn",
+     "file": "qs/asp/includes/database.asp",
+     "line": 14
+    },
+    {
+     "rel": "INSTANTIATES",
+     "from": "vbproc:qs/asp/includes/database.asp:cls_Database.getConn",
+     "to": "com:adodb.connection",
+     "file": "qs/asp/includes/database.asp",
+     "line": 44
+    },
+    {
+     "rel": "sql_read",
+     "from": "asp:qs/asp/bs_newsletterMailingSend.asp",
+     "to": "tblNewsletterCategorySubscriber",
+     "file": "qs/asp/bs_newsletterMailingSend.asp",
+     "line": 29
+    }
+   ],
+   "label": "TP",
+   "note": "page line L passes an SQL string to db.execute; cls_Database.Execute gets its connection from getConn; getConn creates ADODB.Connection; the SQL record is on line L"
+  },
+  {
+   "source": "QuickerSite (real code; the COM component is the system ADODB.Connection, the class is a VBScript class)",
+   "hops": [
+    {
+     "rel": "CALLS",
+     "from": "asp:qs/asp/bs_newsletterSubscriber.asp",
+     "to": "vbproc:qs/asp/includes/database.asp:cls_Database.Execute",
+     "file": "qs/asp/bs_newsletterSubscriber.asp",
+     "line": 25
+    },
+    {
+     "rel": "CALLS",
+     "from": "vbproc:qs/asp/includes/database.asp:cls_Database.Execute",
+     "to": "vbproc:qs/asp/includes/database.asp:cls_Database.getConn",
+     "file": "qs/asp/includes/database.asp",
+     "line": 14
+    },
+    {
+     "rel": "INSTANTIATES",
+     "from": "vbproc:qs/asp/includes/database.asp:cls_Database.getConn",
+     "to": "com:adodb.connection",
+     "file": "qs/asp/includes/database.asp",
+     "line": 44
+    },
+    {
+     "rel": "sql_write",
+     "from": "asp:qs/asp/bs_newsletterSubscriber.asp",
+     "to": "tblNewsletterLog",
+     "file": "qs/asp/bs_newsletterSubscriber.asp",
+     "line": 25
+    }
+   ],
+   "label": "TP",
+   "note": "page line L passes an SQL string to db.execute; cls_Database.Execute gets its connection from getConn; getConn creates ADODB.Connection; the SQL record is on line L"
+  },
+  {
+   "source": "QuickerSite (real code; the COM component is the system ADODB.Connection, the class is a VBScript class)",
+   "hops": [
+    {
+     "rel": "CALLS",
+     "from": "asp:qs/rss.asp",
+     "to": "vbproc:qs/asp/includes/database.asp:cls_Database.Execute",
+     "file": "qs/rss.asp",
+     "line": 23
+    },
+    {
+     "rel": "CALLS",
+     "from": "vbproc:qs/asp/includes/database.asp:cls_Database.Execute",
+     "to": "vbproc:qs/asp/includes/database.asp:cls_Database.getConn",
+     "file": "qs/asp/includes/database.asp",
+     "line": 14
+    },
+    {
+     "rel": "INSTANTIATES",
+     "from": "vbproc:qs/asp/includes/database.asp:cls_Database.getConn",
+     "to": "com:adodb.connection",
+     "file": "qs/asp/includes/database.asp",
+     "line": 44
+    },
+    {
+     "rel": "sql_read",
+     "from": "asp:qs/rss.asp",
+     "to": "tblPage",
+     "file": "qs/rss.asp",
+     "line": 23
+    }
+   ],
+   "label": "TP",
+   "note": "page line L passes an SQL string to db.execute; cls_Database.Execute gets its connection from getConn; getConn creates ADODB.Connection; the SQL record is on line L"
+  },
+  {
+   "source": "QuickerSite (real code; the COM component is the system ADODB.Connection, the class is a VBScript class)",
+   "hops": [
+    {
+     "rel": "CALLS",
+     "from": "asp:qs/asp/bs_newsletterSubscribers.asp",
+     "to": "vbproc:qs/asp/includes/database.asp:cls_Database.Execute",
+     "file": "qs/asp/bs_newsletterSubscribers.asp",
+     "line": 29
+    },
+    {
+     "rel": "CALLS",
+     "from": "vbproc:qs/asp/includes/database.asp:cls_Database.Execute",
+     "to": "vbproc:qs/asp/includes/database.asp:cls_Database.getConn",
+     "file": "qs/asp/includes/database.asp",
+     "line": 14
+    },
+    {
+     "rel": "INSTANTIATES",
+     "from": "vbproc:qs/asp/includes/database.asp:cls_Database.getConn",
+     "to": "com:adodb.connection",
+     "file": "qs/asp/includes/database.asp",
+     "line": 44
+    },
+    {
+     "rel": "sql_write",
+     "from": "asp:qs/asp/bs_newsletterSubscribers.asp",
+     "to": "tblNewsletterLog",
+     "file": "qs/asp/bs_newsletterSubscribers.asp",
+     "line": 29
+    }
+   ],
+   "label": "TP",
+   "note": "page line L passes an SQL string to db.execute; cls_Database.Execute gets its connection from getConn; getConn creates ADODB.Connection; the SQL record is on line L"
+  },
+  {
+   "source": "QuickerSite (real code; the COM component is the system ADODB.Connection, the class is a VBScript class)",
+   "hops": [
+    {
+     "rel": "CALLS",
+     "from": "asp:qs/asp/ad_gbentries.asp",
+     "to": "vbproc:qs/asp/includes/database.asp:cls_Database.Execute",
+     "file": "qs/asp/ad_gbentries.asp",
+     "line": 10
+    },
+    {
+     "rel": "CALLS",
+     "from": "vbproc:qs/asp/includes/database.asp:cls_Database.Execute",
+     "to": "vbproc:qs/asp/includes/database.asp:cls_Database.getConn",
+     "file": "qs/asp/includes/database.asp",
+     "line": 14
+    },
+    {
+     "rel": "INSTANTIATES",
+     "from": "vbproc:qs/asp/includes/database.asp:cls_Database.getConn",
+     "to": "com:adodb.connection",
+     "file": "qs/asp/includes/database.asp",
+     "line": 44
+    },
+    {
+     "rel": "sql_read",
+     "from": "asp:qs/asp/ad_gbentries.asp",
+     "to": "tblGuestBookItem",
+     "file": "qs/asp/ad_gbentries.asp",
+     "line": 10
+    }
+   ],
+   "label": "TP",
+   "note": "page line L passes an SQL string to db.execute; cls_Database.Execute gets its connection from getConn; getConn creates ADODB.Connection; the SQL record is on line L"
+  },
+  {
+   "source": "QuickerSite (real code; the COM component is the system ADODB.Connection, the class is a VBScript class)",
+   "hops": [
+    {
+     "rel": "CALLS",
+     "from": "asp:qs/asp/ad_formentries.asp",
+     "to": "vbproc:qs/asp/includes/database.asp:cls_Database.Execute",
+     "file": "qs/asp/ad_formentries.asp",
+     "line": 18
+    },
+    {
+     "rel": "CALLS",
+     "from": "vbproc:qs/asp/includes/database.asp:cls_Database.Execute",
+     "to": "vbproc:qs/asp/includes/database.asp:cls_Database.getConn",
+     "file": "qs/asp/includes/database.asp",
+     "line": 14
+    },
+    {
+     "rel": "INSTANTIATES",
+     "from": "vbproc:qs/asp/includes/database.asp:cls_Database.getConn",
+     "to": "com:adodb.connection",
+     "file": "qs/asp/includes/database.asp",
+     "line": 44
+    },
+    {
+     "rel": "sql_read",
+     "from": "asp:qs/asp/ad_formentries.asp",
+     "to": "tblFormSubmission",
+     "file": "qs/asp/ad_formentries.asp",
+     "line": 18
+    }
+   ],
+   "label": "TP",
+   "note": "page line L passes an SQL string to db.execute; cls_Database.Execute gets its connection from getConn; getConn creates ADODB.Connection; the SQL record is on line L"
+  },
+  {
+   "source": "QuickerSite (real code; the COM component is the system ADODB.Connection, the class is a VBScript class)",
+   "hops": [
+    {
+     "rel": "CALLS",
+     "from": "aspinc:qs/asp/process_editsite.asp",
+     "to": "vbproc:qs/asp/includes/database.asp:cls_Database.Execute",
+     "file": "qs/asp/process_editsite.asp",
+     "line": 12
+    },
+    {
+     "rel": "CALLS",
+     "from": "vbproc:qs/asp/includes/database.asp:cls_Database.Execute",
+     "to": "vbproc:qs/asp/includes/database.asp:cls_Database.getConn",
+     "file": "qs/asp/includes/database.asp",
+     "line": 14
+    },
+    {
+     "rel": "INSTANTIATES",
+     "from": "vbproc:qs/asp/includes/database.asp:cls_Database.getConn",
+     "to": "com:adodb.connection",
+     "file": "qs/asp/includes/database.asp",
+     "line": 44
+    },
+    {
+     "rel": "sql_read",
+     "from": "aspinc:qs/asp/process_editsite.asp",
+     "to": "tblPage",
+     "file": "qs/asp/process_editsite.asp",
+     "line": 12
+    }
+   ],
+   "label": "TP",
+   "note": "page line L passes an SQL string to db.execute; cls_Database.Execute gets its connection from getConn; getConn creates ADODB.Connection; the SQL record is on line L"
+  },
+  {
+   "source": "QuickerSite (real code; the COM component is the system ADODB.Connection, the class is a VBScript class)",
+   "hops": [
+    {
+     "rel": "CALLS",
+     "from": "asp:qs/asp/bs_newsletterMailingHistory.asp",
+     "to": "vbproc:qs/asp/includes/database.asp:cls_Database.Execute",
+     "file": "qs/asp/bs_newsletterMailingHistory.asp",
+     "line": 10
+    },
+    {
+     "rel": "CALLS",
+     "from": "vbproc:qs/asp/includes/database.asp:cls_Database.Execute",
+     "to": "vbproc:qs/asp/includes/database.asp:cls_Database.getConn",
+     "file": "qs/asp/includes/database.asp",
+     "line": 14
+    },
+    {
+     "rel": "INSTANTIATES",
+     "from": "vbproc:qs/asp/includes/database.asp:cls_Database.getConn",
+     "to": "com:adodb.connection",
+     "file": "qs/asp/includes/database.asp",
+     "line": 44
+    },
+    {
+     "rel": "sql_read",
+     "from": "asp:qs/asp/bs_newsletterMailingHistory.asp",
+     "to": "tblNewsletterMailing",
+     "file": "qs/asp/bs_newsletterMailingHistory.asp",
+     "line": 10
+    }
+   ],
+   "label": "TP",
+   "note": "page line L passes an SQL string to db.execute; cls_Database.Execute gets its connection from getConn; getConn creates ADODB.Connection; the SQL record is on line L"
+  },
+  {
+   "source": "synthetic chain lab (generated, not corpus evidence)",
+   "asp_style": "versioned_progid",
+   "sql_style": "exec_literal",
+   "hops": [
+    {
+     "rel": "INSTANTIATES",
+     "from": "asp:lab/web/page3.asp",
+     "to": "vb6:lab/vb/Lab3.vbp:Svc3",
+     "file": "lab/web/page3.asp",
+     "line": 3
+    },
+    {
+     "rel": "CALLS",
+     "from": "asp:lab/web/page3.asp",
+     "to": "vbproc:lab/vb/Lab3.vbp:Svc3.Run",
+     "file": "lab/web/page3.asp",
+     "line": 4
+    },
+    {
+     "rel": "WRITES",
+     "from": "vbproc:lab/vb/Lab3.vbp:Svc3.Run",
+     "to": "sqltable:_.dbo.t3",
+     "file": "lab/vb/Svc3.cls",
+     "line": 12
+    }
+   ],
+   "label": "TP",
+   "note": "page creates the ProgID and calls Run; Run (or the private Helper it calls) holds the SQL; read in the generated sources"
+  },
+  {
+   "source": "synthetic chain lab (generated, not corpus evidence)",
+   "asp_style": "createobject_call",
+   "sql_style": "variable_appended",
+   "hops": [
+    {
+     "rel": "INSTANTIATES",
+     "from": "asp:lab/web/page1.asp",
+     "to": "vb6:lab/vb/Lab1.vbp:Svc1",
+     "file": "lab/web/page1.asp",
+     "line": 4
+    },
+    {
+     "rel": "CALLS",
+     "from": "asp:lab/web/page1.asp",
+     "to": "vbproc:lab/vb/Lab1.vbp:Svc1.Run",
+     "file": "lab/web/page1.asp",
+     "line": 5
+    },
+    {
+     "rel": "READS",
+     "from": "vbproc:lab/vb/Lab1.vbp:Svc1.Run",
+     "to": "sqltable:_.dbo.t1",
+     "file": "lab/vb/Svc1.cls",
+     "line": 15
+    }
+   ],
+   "label": "TP",
+   "note": "page creates the ProgID and calls Run; Run (or the private Helper it calls) holds the SQL; read in the generated sources"
+  },
+  {
+   "source": "synthetic chain lab (generated, not corpus evidence)",
+   "asp_style": "createobject_call",
+   "sql_style": "command_sp",
+   "hops": [
+    {
+     "rel": "INSTANTIATES",
+     "from": "asp:lab/web/page36.asp",
+     "to": "vb6:lab/vb/Lab1.vbp:Svc36",
+     "file": "lab/web/page36.asp",
+     "line": 4
+    },
+    {
+     "rel": "CALLS",
+     "from": "asp:lab/web/page36.asp",
+     "to": "vbproc:lab/vb/Lab1.vbp:Svc36.Run",
+     "file": "lab/web/page36.asp",
+     "line": 5
+    },
+    {
+     "rel": "EXECUTES",
+     "from": "vbproc:lab/vb/Lab1.vbp:Svc36.Run",
+     "to": "sqlproc:_.dbo.usp_p36",
+     "file": "lab/vb/Svc36.cls",
+     "line": 14
+    }
+   ],
+   "label": "TP",
+   "note": "page creates the ProgID and calls Run; Run (or the private Helper it calls) holds the SQL; read in the generated sources"
+  },
+  {
+   "source": "synthetic chain lab (generated, not corpus evidence)",
+   "asp_style": "createobject_call",
+   "sql_style": "open_multiline",
+   "hops": [
+    {
+     "rel": "INSTANTIATES",
+     "from": "asp:lab/web/page15.asp",
+     "to": "vb6:lab/vb/Lab0.vbp:Svc15",
+     "file": "lab/web/page15.asp",
+     "line": 4
+    },
+    {
+     "rel": "CALLS",
+     "from": "asp:lab/web/page15.asp",
+     "to": "vbproc:lab/vb/Lab0.vbp:Svc15.Run",
+     "file": "lab/web/page15.asp",
+     "line": 5
+    },
+    {
+     "rel": "READS",
+     "from": "vbproc:lab/vb/Lab0.vbp:Svc15.Run",
+     "to": "sqltable:_.dbo.t15",
+     "file": "lab/vb/Svc15.cls",
+     "line": 12
+    }
+   ],
+   "label": "TP",
+   "note": "page creates the ProgID and calls Run; Run (or the private Helper it calls) holds the SQL; read in the generated sources"
+  },
+  {
+   "source": "synthetic chain lab (generated, not corpus evidence)",
+   "asp_style": "server_createobject",
+   "sql_style": "open_multiline",
+   "hops": [
+    {
+     "rel": "INSTANTIATES",
+     "from": "asp:lab/web/page14.asp",
+     "to": "vb6:lab/vb/Lab4.vbp:Svc14",
+     "file": "lab/web/page14.asp",
+     "line": 3
+    },
+    {
+     "rel": "CALLS",
+     "from": "asp:lab/web/page14.asp",
+     "to": "vbproc:lab/vb/Lab4.vbp:Svc14.Run",
+     "file": "lab/web/page14.asp",
+     "line": 4
+    },
+    {
+     "rel": "READS",
+     "from": "vbproc:lab/vb/Lab4.vbp:Svc14.Run",
+     "to": "sqltable:_.dbo.t14",
+     "file": "lab/vb/Svc14.cls",
+     "line": 12
+    }
+   ],
+   "label": "TP",
+   "note": "page creates the ProgID and calls Run; Run (or the private Helper it calls) holds the SQL; read in the generated sources"
+  },
+  {
+   "source": "synthetic chain lab (generated, not corpus evidence)",
+   "asp_style": "versioned_progid",
+   "sql_style": "command_sp",
+   "hops": [
+    {
+     "rel": "INSTANTIATES",
+     "from": "asp:lab/web/page38.asp",
+     "to": "vb6:lab/vb/Lab3.vbp:Svc38",
+     "file": "lab/web/page38.asp",
+     "line": 3
+    },
+    {
+     "rel": "CALLS",
+     "from": "asp:lab/web/page38.asp",
+     "to": "vbproc:lab/vb/Lab3.vbp:Svc38.Run",
+     "file": "lab/web/page38.asp",
+     "line": 4
+    },
+    {
+     "rel": "EXECUTES",
+     "from": "vbproc:lab/vb/Lab3.vbp:Svc38.Run",
+     "to": "sqlproc:_.dbo.usp_p38",
+     "file": "lab/vb/Svc38.cls",
+     "line": 14
+    }
+   ],
+   "label": "TP",
+   "note": "page creates the ProgID and calls Run; Run (or the private Helper it calls) holds the SQL; read in the generated sources"
+  },
+  {
+   "source": "synthetic chain lab (generated, not corpus evidence)",
+   "asp_style": "createobject_call",
+   "sql_style": "variable_appended",
+   "hops": [
+    {
+     "rel": "INSTANTIATES",
+     "from": "asp:lab/web/page8.asp",
+     "to": "vb6:lab/vb/Lab3.vbp:Svc8",
+     "file": "lab/web/page8.asp",
+     "line": 4
+    },
+    {
+     "rel": "CALLS",
+     "from": "asp:lab/web/page8.asp",
+     "to": "vbproc:lab/vb/Lab3.vbp:Svc8.Run",
+     "file": "lab/web/page8.asp",
+     "line": 5
+    },
+    {
+     "rel": "READS",
+     "from": "vbproc:lab/vb/Lab3.vbp:Svc8.Run",
+     "to": "sqltable:_.dbo.t8",
+     "file": "lab/vb/Svc8.cls",
+     "line": 15
+    }
+   ],
+   "label": "TP",
+   "note": "page creates the ProgID and calls Run; Run (or the private Helper it calls) holds the SQL; read in the generated sources"
+  },
+  {
+   "source": "synthetic chain lab (generated, not corpus evidence)",
+   "asp_style": "versioned_progid",
+   "sql_style": "helper_private",
+   "hops": [
+    {
+     "rel": "INSTANTIATES",
+     "from": "asp:lab/web/page24.asp",
+     "to": "vb6:lab/vb/Lab4.vbp:Svc24",
+     "file": "lab/web/page24.asp",
+     "line": 3
+    },
+    {
+     "rel": "CALLS",
+     "from": "asp:lab/web/page24.asp",
+     "to": "vbproc:lab/vb/Lab4.vbp:Svc24.Run",
+     "file": "lab/web/page24.asp",
+     "line": 4
+    },
+    {
+     "rel": "CALLS",
+     "from": "vbproc:lab/vb/Lab4.vbp:Svc24.Run",
+     "to": "vbproc:lab/vb/Lab4.vbp:Svc24.Helper",
+     "file": "lab/vb/Svc24.cls",
+     "line": 12
+    },
+    {
+     "rel": "WRITES",
+     "from": "vbproc:lab/vb/Lab4.vbp:Svc24.Helper",
+     "to": "sqltable:_.dbo.t24",
+     "file": "lab/vb/Svc24.cls",
+     "line": 16
+    }
+   ],
+   "label": "TP",
+   "note": "page creates the ProgID and calls Run; Run (or the private Helper it calls) holds the SQL; read in the generated sources"
+  },
+  {
+   "source": "synthetic chain lab (generated, not corpus evidence)",
+   "asp_style": "with_block",
+   "sql_style": "bracketed_names",
+   "hops": [
+    {
+     "rel": "INSTANTIATES",
+     "from": "asp:lab/web/page16.asp",
+     "to": "vb6:lab/vb/Lab1.vbp:Svc16",
+     "file": "lab/web/page16.asp",
+     "line": 3
+    },
+    {
+     "rel": "CALLS",
+     "from": "asp:lab/web/page16.asp",
+     "to": "vbproc:lab/vb/Lab1.vbp:Svc16.Run",
+     "file": "lab/web/page16.asp",
+     "line": 4
+    },
+    {
+     "rel": "WRITES",
+     "from": "vbproc:lab/vb/Lab1.vbp:Svc16.Run",
+     "to": "sqltable:_.dbo.t16",
+     "file": "lab/vb/Svc16.cls",
+     "line": 12
+    }
+   ],
+   "label": "TP",
+   "note": "page creates the ProgID and calls Run; Run (or the private Helper it calls) holds the SQL; read in the generated sources"
+  },
+  {
+   "source": "synthetic chain lab (generated, not corpus evidence)",
+   "asp_style": "with_block",
+   "sql_style": "command_sp",
+   "hops": [
+    {
+     "rel": "INSTANTIATES",
+     "from": "asp:lab/web/page30.asp",
+     "to": "vb6:lab/vb/Lab0.vbp:Svc30",
+     "file": "lab/web/page30.asp",
+     "line": 3
+    },
+    {
+     "rel": "CALLS",
+     "from": "asp:lab/web/page30.asp",
+     "to": "vbproc:lab/vb/Lab0.vbp:Svc30.Run",
+     "file": "lab/web/page30.asp",
+     "line": 4
+    },
+    {
+     "rel": "EXECUTES",
+     "from": "vbproc:lab/vb/Lab0.vbp:Svc30.Run",
+     "to": "sqlproc:_.dbo.usp_p30",
+     "file": "lab/vb/Svc30.cls",
+     "line": 14
+    }
+   ],
+   "label": "TP",
+   "note": "page creates the ProgID and calls Run; Run (or the private Helper it calls) holds the SQL; read in the generated sources"
+  },
+  {
+   "source": "synthetic chain lab (generated, not corpus evidence)",
+   "asp_style": "with_block",
+   "sql_style": "helper_private",
+   "hops": [
+    {
+     "rel": "INSTANTIATES",
+     "from": "asp:lab/web/page37.asp",
+     "to": "vb6:lab/vb/Lab2.vbp:Svc37",
+     "file": "lab/web/page37.asp",
+     "line": 3
+    },
+    {
+     "rel": "CALLS",
+     "from": "asp:lab/web/page37.asp",
+     "to": "vbproc:lab/vb/Lab2.vbp:Svc37.Run",
+     "file": "lab/web/page37.asp",
+     "line": 4
+    },
+    {
+     "rel": "CALLS",
+     "from": "vbproc:lab/vb/Lab2.vbp:Svc37.Run",
+     "to": "vbproc:lab/vb/Lab2.vbp:Svc37.Helper",
+     "file": "lab/vb/Svc37.cls",
+     "line": 12
+    },
+    {
+     "rel": "WRITES",
+     "from": "vbproc:lab/vb/Lab2.vbp:Svc37.Helper",
+     "to": "sqltable:_.dbo.t37",
+     "file": "lab/vb/Svc37.cls",
+     "line": 16
+    }
+   ],
+   "label": "TP",
+   "note": "page creates the ProgID and calls Run; Run (or the private Helper it calls) holds the SQL; read in the generated sources"
+  },
+  {
+   "source": "synthetic chain lab (generated, not corpus evidence)",
+   "asp_style": "versioned_progid",
+   "sql_style": "exec_literal",
+   "hops": [
+    {
+     "rel": "INSTANTIATES",
+     "from": "asp:lab/web/page31.asp",
+     "to": "vb6:lab/vb/Lab1.vbp:Svc31",
+     "file": "lab/web/page31.asp",
+     "line": 3
+    },
+    {
+     "rel": "CALLS",
+     "from": "asp:lab/web/page31.asp",
+     "to": "vbproc:lab/vb/Lab1.vbp:Svc31.Run",
+     "file": "lab/web/page31.asp",
+     "line": 4
+    },
+    {
+     "rel": "WRITES",
+     "from": "vbproc:lab/vb/Lab1.vbp:Svc31.Run",
+     "to": "sqltable:_.dbo.t31",
+     "file": "lab/vb/Svc31.cls",
+     "line": 12
+    }
+   ],
+   "label": "TP",
+   "note": "page creates the ProgID and calls Run; Run (or the private Helper it calls) holds the SQL; read in the generated sources"
   }
  ]
 }
