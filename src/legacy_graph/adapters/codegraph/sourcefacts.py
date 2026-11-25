@@ -64,7 +64,7 @@ def attributes_of(lines: list[str], start_line: int, language: str) -> list[str]
         line = lines[k].lstrip()
         if line.startswith(opener):                       # `[WebMethod] public int X()` or just the attribute line (codegraph's start)
             found += _names(line, opener)
-    j = k - 1
+    j = min(k, len(lines)) - 1
     while j >= 0 and k - j <= 8:
         line = lines[j].strip()
         if line.startswith(opener):

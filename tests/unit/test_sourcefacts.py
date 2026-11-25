@@ -50,3 +50,7 @@ def test_attribute_suffix_and_namespace_are_dropped():
 
 def test_vb_attributes():
     assert f.attributes_of(["<WebMethod()> _", "Public Function X() As Integer"], 2, "vbnet") == ["WebMethod"]
+
+
+def test_a_declaration_line_past_the_end_of_the_text_is_not_an_error():
+    assert f.attributes_of(["class A {}"], 5, "csharp") == []
