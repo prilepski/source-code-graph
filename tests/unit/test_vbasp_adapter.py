@@ -162,6 +162,15 @@ def test_a_file_that_is_included_is_an_include_even_with_an_asp_extension_and_in
         "asp:r/a.asp": "AspPage", "aspinc:r/b.asp": "AspInclude", "aspinc:r/c.inc": "AspInclude", "asp:r/d.asp": "AspPage"}
 
 
+def test_an_included_file_that_also_serves_requests_is_a_page(tmp_path):
+    files = {"index.asp": '<!--#include file="default.asp"-->', "default.asp": "<html></html>", "other.asp": '<form action="default.asp"></form>',
+             "lib.asp": "<% x = 1 %>", "use.asp": '<!--#include file="lib.asp"--><% Response.Redirect "elsewhere.asp" %>'}
+    r = build(tmp_path, files)
+    roles = {k: v["label"] for k, v in r.nodes.items() if k.startswith("asp")}
+    assert roles["asp:r/default.asp"] == "AspPage" and roles["aspinc:r/lib.asp"] == "AspInclude"      # default.asp is posted to; lib.asp only included
+    assert ("asp:r/index.asp", "asp:r/default.asp") in r.rel("INCLUDES")
+
+
 # ---- scopes
 
 def test_a_call_resolves_in_the_scope_of_every_page_that_includes_it_and_conflicts_are_ambiguous(tmp_path):

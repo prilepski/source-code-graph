@@ -135,9 +135,12 @@ class Run:
                     else:
                         queue.append(target)
         included = {t for af in self.asp.values() for _i, t, _c, _k in af.includes}
+        requested = self.request_targets()
         for path, af in self.asp.items():
             ext = posixpath.splitext(path)[1].lower()
-            af.role = "include" if (path in included or ext == ".inc") else "page"
+            # a file some page includes is an include, unless some page also sends requests to it (redirect, transfer, form action):
+            # then it is served as a page too (QuickerSite's default.asp is included by index.asp and posted to by forms)
+            af.role = "include" if (ext == ".inc" or (path in included and path not in requested)) else "page"
             af.node = ids.aspinc_id(self.repo, path) if af.role == "include" else ids.asp_id(self.repo, path)
         for path in sorted(self.asp):
             self.emit_asp(self.asp[path])
@@ -224,20 +227,37 @@ class Run:
                     "progid" if o.progid else "late", o.progid or (o.classid or "?"), o.line, f"<object progid={o.progid or o.classid}>"), path)
             self.html_refs(af)
 
+    def request_targets(self) -> set[str]:
+        """Repository files that a literal Response.Redirect, Server.Transfer, Server.Execute or `<form action>` names (the files that serve requests)."""
+        found: set[str] = set()
+        for path, af in self.asp.items():
+            if af.fm is None:
+                continue
+            urls = [t for u in af.fm.units for _how, t, _line in u.page_refs if t]
+            urls += [a for a, _line in self.html_attrs(af, _FORM, "action")]
+            for url in urls:
+                status, target, _conf = resolve_url(self.b, path, url)
+                if status == "ok" and target:
+                    found.add(target)
+        return found
+
+    @staticmethod
+    def html_attrs(af: AspFile, tag: re.Pattern, attr: str) -> list[tuple[str, int]]:
+        """(value, line) of `attr` on every `tag` in the HTML around the server code (HTML comments left out)."""
+        html = _HTML_COMMENT.sub(lambda m: "\n" * m.group(0).count("\n"), af.page.html)
+        out = []
+        for m in tag.finditer(html):
+            v = aspsplit.attrs(m.group(1)).get(attr)
+            if v is not None:
+                out.append((v, html.count("\n", 0, m.start()) + 1))
+        return out
+
     def html_refs(self, af: AspFile) -> None:
         """`<form action>` page references and `<script src>` imports of repository scripts, from the HTML around the server code."""
-        b, path = self.b, af.path
-        html = _HTML_COMMENT.sub(lambda m: "\n" * m.group(0).count("\n"), af.page.html)
-        line_at = lambda off: html.count("\n", 0, off) + 1
-        for m in _FORM.finditer(html):
-            action = aspsplit.attrs(m.group(1)).get("action")
-            if action is None:
-                continue
-            self.page_ref(af.node, path, action, line_at(m.start()), "form action", "CALLS")
-        for m in _SCRIPT.finditer(html):
-            a = aspsplit.attrs(m.group(1))
-            if "src" in a:
-                self.page_ref(af.node, path, a["src"], line_at(m.start()), "script src", "IMPORTS")
+        for action, line in self.html_attrs(af, _FORM, "action"):
+            self.page_ref(af.node, af.path, action, line, "form action", "CALLS")
+        for src, line in self.html_attrs(af, _SCRIPT, "src"):
+            self.page_ref(af.node, af.path, src, line, "script src", "IMPORTS")
 
     def page_ref(self, from_id: str, path: str, url: str, line: int, how: str, rel: str) -> None:
         """Follow a literal page reference (redirect, transfer, form action, script src) to a repository file. Anything else is counted."""
