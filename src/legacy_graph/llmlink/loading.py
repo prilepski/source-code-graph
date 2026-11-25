@@ -92,7 +92,7 @@ def desired_edges(verdicts: list[dict], decisions: list[dict], cfg: LlmCfg, labe
                        d["model"], d["prompt_version"]))
         rep["approved_loaded"] += 1
     for v in verdicts:
-        b = bucket_of(v, cfg.threshold)
+        b = bucket_of(v, cfg.threshold, cfg.threshold_model)
         if b is not None:
             rep[f"queued_{b}"] += 1
             continue
@@ -193,7 +193,11 @@ def apply_to_database(out_dir: Path, cfg: LlmCfg, schema: Schema) -> dict:
         m = json.loads(manifest.read_text(encoding="utf-8"))
         m.setdefault("counts", {}).update({"edges": stats.edges, "nodes": stats.nodes, "unresolved": stats.unresolved})
         m.setdefault("db", {}).update({"size_bytes": stats.size_bytes, "content_hash": stats.content_hash})
-        m["llm"] = {"edges": rep.get("edges", 0), "model": cfg.model, "prompt_version": PROMPT_VERSION}
+        models = sorted({v["model"] for v in load_verdicts(out_dir)})
+        m["llm"] = {"edges": rep.get("edges", 0), "model": models[0] if len(models) == 1 else (", ".join(models) or cfg.model), "models": models,
+                    "threshold_model": cfg.threshold_model, "prompt_version": PROMPT_VERSION}
         atomic_write_text(manifest, json.dumps(m, indent=2, sort_keys=True) + "\n")
     rep.update({"llm_edges_removed_before": removed, "content_hash": stats.content_hash})
+    models = sorted({v["model"] for v in load_verdicts(out_dir)})
+    rep["verdict_models"] = models                                  # which model(s) decided; `queued_uncalibrated` counts picks the threshold was not applied to
     return rep

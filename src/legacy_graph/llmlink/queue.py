@@ -39,14 +39,17 @@ def load_verdicts(out_dir: Path) -> list[dict]:
     return read_jsonl_list(llm_dir(out_dir) / VERDICTS)
 
 
-def bucket_of(v: dict, threshold: float) -> str | None:
-    """None when the verdict is accepted (a candidate at or above the threshold); otherwise the queue bucket."""
+def bucket_of(v: dict, threshold: float, threshold_model: str | None = None) -> str | None:
+    """None when the verdict is accepted (a candidate at or above the threshold); otherwise the queue bucket. A threshold is calibrated for one model:
+    when `threshold_model` is set, a candidate pick by any other model is never accepted by the threshold (bucket `uncalibrated`; a reviewer decides)."""
     if v.get("status") != "ok":
         return "error"
     if v["choice"] == CHOICE_NONE:
         return "none"
     if v["choice"] == CHOICE_AMBIGUOUS:
         return "ambiguous"
+    if threshold_model is not None and v.get("model") != threshold_model:
+        return "uncalibrated"
     return None if v["confidence"] >= threshold else "low_confidence"
 
 
@@ -73,7 +76,7 @@ def queue_entries(verdicts: list[dict], decisions: list[dict], cfg: LlmCfg) -> l
     decisions = index_decisions(decisions)
     out = []
     for v in verdicts:
-        b = bucket_of(v, cfg.threshold)
+        b = bucket_of(v, cfg.threshold, cfg.threshold_model)
         if b is None or decision_state(v, decisions) != "open":
             continue
         out.append({"id": v["id"], "bucket": b, "kind": v["kind"], "family": v["family"], "text": v["text"], "from": v["from"],
@@ -99,7 +102,7 @@ def render_markdown(entries: list[dict], accepted: int, cfg: LlmCfg, no_candidat
            "```", "legacy-graph llm review approve --config CONFIG --ids ID [ID ...] [--candidate NODE_ID]",
            "legacy-graph llm review approve --config CONFIG --bucket low_confidence --min-confidence 0.8 --kind sql_object_not_found",
            "legacy-graph llm review reject  --config CONFIG --bucket none", "legacy-graph llm apply --config CONFIG", "```", "",
-           "Stage 1 has no real model: with the mock adjudicator these verdicts are not evidence of how a model would judge.", "",
+           "With the mock adjudicator these verdicts are not evidence of how a model would judge. `uncalibrated` entries are picks by a model other than `llm.threshold_model` (the one the threshold was calibrated for).", "",
            "## Summary", "", f"- pending: {len(entries)}"] + [f"- {b}: {c[b]}" for b in BUCKETS if c[b]]
     if no_candidates is not None:
         out.append(f"- references with no candidate (not queued; see llm/no-candidates.jsonl): {no_candidates}")
@@ -126,7 +129,7 @@ def write_queue(out_dir: Path, cfg: LlmCfg, no_candidates: int | None = None, re
     verdicts, decisions = load_verdicts(out_dir), load_decisions(out_dir)
     entries = queue_entries(verdicts, decisions, cfg)
     idx = index_decisions(decisions)
-    accepted = sum(1 for v in verdicts if bucket_of(v, cfg.threshold) is None and decision_state(v, idx) == "open")
+    accepted = sum(1 for v in verdicts if bucket_of(v, cfg.threshold, cfg.threshold_model) is None and decision_state(v, idx) == "open")
     d = (Path(reports_dir) if reports_dir else Path(out_dir) / "reports") / "review"
     write_jsonl_atomic(d / "queue.jsonl", entries)
     atomic_write_bytes(d / "queue.md", render_markdown(entries, accepted, cfg, no_candidates).encode("utf-8"))
@@ -142,7 +145,7 @@ def select(verdicts: list[dict], decisions: list[dict], cfg: LlmCfg, *, ids=(), 
     decisions = index_decisions(decisions)
     idset = set(ids)
     for v in verdicts:
-        b = bucket_of(v, cfg.threshold)
+        b = bucket_of(v, cfg.threshold, cfg.threshold_model)
         if b is None and not include_accepted:
             continue
         if decision_state(v, decisions) != "open":

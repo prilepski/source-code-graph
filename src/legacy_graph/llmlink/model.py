@@ -20,7 +20,7 @@ PRODUCER_AUTO = "llm-linker@1"                 # edge producer: a verdict at or 
 PRODUCER_REVIEWED = "llm-review@1"             # edge producer: a decision a reviewer approved
 MAX_EVIDENCE_CHARS, MAX_REASON_CHARS = 300, 500
 
-BUCKETS = ("low_confidence", "ambiguous", "none", "error", "ungrounded")
+BUCKETS = ("low_confidence", "uncalibrated", "ambiguous", "none", "error", "ungrounded")     # uncalibrated: a candidate pick by a model other than llm.threshold_model
 
 
 @dataclass(frozen=True)

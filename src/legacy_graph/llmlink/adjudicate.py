@@ -1,6 +1,7 @@
-"""Adjudication (design doc 8.2 step 4): the interface, the fixed request and response schemas, strict validation, the cache, and three
-implementations: `MockAdjudicator` (deterministic rules, for tests and for developing everything around the model), `ReplayAdjudicator` (recorded
-responses from a cassette file), and `ProviderStub` (a real provider is NOT built: it refuses to run).
+"""Adjudication (design doc 8.2 step 4): the interface, the fixed request and response schemas, strict validation, the cache, and four
+kinds of implementation: `MockAdjudicator` (deterministic rules, for tests and for developing everything around the model), `ReplayAdjudicator`
+(recorded responses from a cassette file), `ProviderStub` (provider "none": refuses to run) and the HTTP providers of providers.py (Claude, GitHub
+Models, any OpenAI- or Anthropic-compatible endpoint), which exist only behind the live gate (providers.check_live_gate).
 
 Request (JSON, one per reference; see `build_request`): the reference, its bounded candidate list with the reason each was proposed, the allowed
 choices, the fixed instructions, the prompt version and temperature 0. Response, exactly these four keys:
@@ -11,12 +12,14 @@ Anything else is an error record, never an edge: not JSON, a missing or extra ke
 0..1 or not a number, a candidate choice without evidence, text above the length limits.
 
 The cache key is the hash of (prompt version, pinned model name, the canonical request). A request whose key is in the cache is never run again.
-Nothing in this module imports a network library; `tests/unit/test_llmlink_no_network.py` enforces that for the whole package.
+Nothing in this module imports a network library; only transport.py does (`tests/unit/test_llmlink_no_network.py` enforces that for the package).
 """
 from __future__ import annotations
 
 import json
 import math
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -46,6 +49,23 @@ class CassetteMiss(AdjudicatorError):
     pass
 
 
+class FatalProviderError(AdjudicatorError):
+    """A failure that every later request would share (bad key, unknown model or endpoint, rate limit that does not clear, TLS failure): the run stops,
+    finished requests stay in the cache, a rerun continues."""
+
+
+class LiveGateError(ProviderNotConfigured):
+    """A real provider was configured but the live gate is not open (llm.live, both caps, the key in the environment). Raised before anything connects."""
+
+
+class BudgetExhausted(AdjudicatorError):
+    """A spending cap (llm.max_calls or llm.max_output_tokens_total) is reached. The run stops cleanly; a rerun with a higher cap continues from the cache."""
+
+
+class RequestNotAllowed(FatalProviderError):
+    """The request carries a field that is not in the stage-1 request schema. Never sent."""
+
+
 class ResponseError(ValueError):
     """The response does not satisfy the response schema."""
 
@@ -63,6 +83,49 @@ def build_request(ref: dict, candidates: list[dict]) -> dict:
     return {"schema": REQUEST_SCHEMA, "prompt_version": PROMPT_VERSION, "temperature": TEMPERATURE, "instructions": INSTRUCTIONS,
             "reference": reference, "candidates": cands, "choices": [c["id"] for c in cands] + [CHOICE_NONE, CHOICE_AMBIGUOUS],
             "response_schema": {"schema": RESPONSE_SCHEMA, "keys": sorted(RESPONSE_KEYS), "max_evidence_chars": MAX_EVIDENCE_CHARS, "max_reason_chars": MAX_REASON_CHARS}}
+
+
+_ALLOWED_TOP = frozenset({"schema", "prompt_version", "temperature", "instructions", "reference", "candidates", "choices", "response_schema"})
+_ALLOWED_REFERENCE = frozenset({"id", "kind", "family", "text", "file", "line", "source", "snippet"})
+_ALLOWED_SOURCE = frozenset({"id", "label", "name", "solution"})
+_ALLOWED_CANDIDATE = frozenset({"id", "label", "name", "solution", "file", "line", "reasons", "corroboration"})
+_ALLOWED_RESPONSE_SCHEMA = frozenset({"schema", "keys", "max_evidence_chars", "max_reason_chars"})
+
+
+def _scalar(v) -> bool:
+    return v is None or isinstance(v, (str, int, float)) and not isinstance(v, bool)
+
+
+def check_request_allowed(request: dict) -> None:
+    """The allow-list every HTTP provider applies before it sends anything: exactly the fields `build_request` makes, nothing else, with scalar values
+    (or lists of strings). RequestNotAllowed names the offending path. This is what keeps source text, properties, scores or any other
+    field out of a request, whatever a caller puts in the dict."""
+    def keys(obj, allowed: frozenset, where: str) -> None:
+        if not isinstance(obj, dict):
+            raise RequestNotAllowed(f"request field not allowed: {where} must be an object")
+        extra = sorted(set(obj) - allowed)
+        if extra:
+            raise RequestNotAllowed(f"request field not allowed: {where}.{extra[0]}")
+    keys(request, _ALLOWED_TOP, "request")
+    if request.get("schema") != REQUEST_SCHEMA or request.get("prompt_version") != PROMPT_VERSION or request.get("instructions") != INSTRUCTIONS:
+        raise RequestNotAllowed("request field not allowed: schema, prompt_version and instructions must be the fixed stage-1 values")
+    keys(request["reference"], _ALLOWED_REFERENCE, "request.reference")
+    keys(request["reference"]["source"], _ALLOWED_SOURCE, "request.reference.source")
+    keys(request["response_schema"], _ALLOWED_RESPONSE_SCHEMA, "request.response_schema")
+    for k, v in request["reference"].items():
+        if k != "source" and not _scalar(v):
+            raise RequestNotAllowed(f"request field not allowed: request.reference.{k} must be a string or number")
+    for v in request["reference"]["source"].values():
+        if not _scalar(v):
+            raise RequestNotAllowed("request field not allowed: request.reference.source values must be strings")
+    for i, c in enumerate(request["candidates"]):
+        keys(c, _ALLOWED_CANDIDATE, f"request.candidates[{i}]")
+        for k, v in c.items():
+            ok = all(isinstance(x, str) for x in v) if k in ("reasons", "corroboration") and isinstance(v, list) else _scalar(v)
+            if not ok:
+                raise RequestNotAllowed(f"request field not allowed: request.candidates[{i}].{k} has an unexpected type")
+    if not isinstance(request["choices"], list) or not all(isinstance(x, str) for x in request["choices"]):
+        raise RequestNotAllowed("request field not allowed: request.choices must be a list of strings")
 
 
 def request_hash(request: dict) -> str:
@@ -111,6 +174,7 @@ class Adjudicator:
     name = "abstract"
     model = ""
     temperature = TEMPERATURE
+    concurrency = 1                          # how many requests the run may have in flight at once (HTTP providers: llm.concurrency)
 
     def adjudicate(self, request: dict):
         raise NotImplementedError
@@ -193,6 +257,8 @@ class RecordingAdjudicator(Adjudicator):
     def __init__(self, inner: Adjudicator, path: Path | str):
         self.inner, self.path = inner, Path(path)
         self.model = inner.model
+        self.concurrency = inner.concurrency
+        self._lock = threading.Lock()
         self.records: dict[str, dict] = {}
         for rec in read_jsonl_list(self.path):                    # keep what is already recorded
             if "request_hash" in rec:
@@ -205,7 +271,8 @@ class RecordingAdjudicator(Adjudicator):
     def adjudicate(self, request: dict):
         resp = self.inner.adjudicate(request)
         h = request_hash(request)
-        self.records[f"{self.model}|{PROMPT_VERSION}|{h}"] = {"request_hash": h, "model": self.model, "prompt_version": PROMPT_VERSION, "response": resp}
+        with self._lock:
+            self.records[f"{self.model}|{PROMPT_VERSION}|{h}"] = {"request_hash": h, "model": self.model, "prompt_version": PROMPT_VERSION, "response": resp}
         return resp
 
     def close(self) -> None:
@@ -214,10 +281,7 @@ class RecordingAdjudicator(Adjudicator):
 
 
 class ProviderStub(Adjudicator):
-    """The place a real provider client would go (stage 2, after the owner's decisions). It is inert: it never opens a connection and refuses to run.
-
-    To add one later: subclass Adjudicator, pin `model`, send exactly the request (temperature 0, no other fields), return the response text, and
-    register it in `get_adjudicator`. The data policy (which fields may leave the machine) must be decided first."""
+    """Provider "none": inert. It never opens a connection and refuses to run."""
     name = "none"
 
     def __init__(self, model: str = ""):
@@ -225,15 +289,25 @@ class ProviderStub(Adjudicator):
         raise ProviderNotConfigured()
 
 
-def get_adjudicator(provider: str, model: str, cassette: Path | None = None, record_to: Path | None = None) -> Adjudicator:
+def get_adjudicator(provider: str, model: str, cassette: Path | None = None, record_to: Path | None = None, *, cfg=None, out_dir: Path | None = None,
+                    session=None) -> Adjudicator:
+    """The entry point. `mock` and `replay` need nothing else. A real provider (claude, copilot, openai-compatible, anthropic-compatible) needs `cfg`
+    (an LlmCfg) and `out_dir`, and passes the live gate first (LiveGateError before anything connects); `session` is the already opened one when the
+    caller has made the model choice with it (providers.open_session). `model` is the model id the run will use (pipeline.adjudicator_for resolves it)."""
     if provider == "mock":
         adj: Adjudicator = MockAdjudicator(model)
-        return RecordingAdjudicator(adj, record_to) if record_to else adj
-    if provider == "replay":
+    elif provider == "replay":
         if cassette is None:
             raise AdjudicatorError("provider 'replay' needs llm.cassette")
         return ReplayAdjudicator(cassette, model)
-    return ProviderStub(model)                      # "none" and anything else: refuses
+    elif provider in ("claude", "copilot", "openai-compatible", "anthropic-compatible"):
+        from . import providers
+        if cfg is None or out_dir is None:
+            raise AdjudicatorError(f"provider '{provider}' needs the llm configuration and the output directory")
+        adj = providers.HttpAdjudicator(session or providers.open_session(cfg, out_dir), model)
+    else:
+        return ProviderStub(model)                      # "none" and anything else: refuses
+    return RecordingAdjudicator(adj, record_to) if record_to else adj
 
 
 # ---------------------------------------------------------------------------------------------------------- the run
@@ -243,9 +317,14 @@ class RunStats:
     cache_hits: int = 0
     calls: int = 0
     errors: int = 0
+    not_run: int = 0                  # requests left undone because a spending cap stopped the run (they have no verdict; a rerun does them)
+    stopped: str | None = None        # the reason, when a cap stopped the run
 
     def as_dict(self) -> dict:
-        return {"requests": self.requests, "cache_hits": self.cache_hits, "calls": self.calls, "errors": self.errors}
+        out = {"requests": self.requests, "cache_hits": self.cache_hits, "calls": self.calls, "errors": self.errors}
+        if self.stopped:
+            out.update({"not_run": self.not_run, "stopped": self.stopped})
+        return out
 
 
 def _cache_path(cache_dir: Path, key: str) -> Path:
@@ -262,49 +341,84 @@ def _read_cache(path: Path) -> dict | None:
 
 def adjudicate_items(items: list[dict], adj: Adjudicator, cache_dir: Path, retry_errors: bool = False) -> tuple[list[dict], RunStats]:
     """One verdict per item (`{"reference", "candidates"}`), in order. A verdict is `status: "ok"` with a validated choice, or `status: "error"`.
-    Responses are cached under `cache_dir` by the key above; ProviderNotConfigured is not caught (nothing has run)."""
+    Responses are cached under `cache_dir` by the key above, each as soon as it arrives, so an interrupted or capped run loses nothing.
+    ProviderNotConfigured and FatalProviderError are re-raised after the finished work is cached. A spending cap (BudgetExhausted) stops the run
+    cleanly: the requests not yet done get no verdict, `stats.stopped` says why. With `adj.concurrency` above 1 requests run in parallel threads."""
     stats = RunStats()
-    verdicts = []
+    prepared = []
+    for item in items:
+        ref, cands = item["reference"], item["candidates"]
+        req = build_request(ref, cands)
+        rh, key = request_hash(req), cache_key(adj.model, req)
+        stats.requests += 1
+        v = {"id": ref["id"], "kind": ref["kind"], "family": ref["family"], "text": ref["text"], "from": ref["from"], "solution": ref["solution"],
+             "file": ref.get("file"), "line": ref.get("line"), "model": adj.model, "prompt_version": PROMPT_VERSION, "request_hash": rh,
+             "candidates": [{"id": c["id"], "name": c["name"], "label": c["label"], "solution": c["solution"], "reasons": c["reasons"]} for c in cands]}
+        st = {"v": v, "req": req, "key": key, "rh": rh, "raw": None, "err": None, "called": False, "skipped": False, "fatal": None, "budget": None}
+        cached = _read_cache(_cache_path(cache_dir, key))
+        if cached is not None:
+            try:
+                validate_response(cached["response"], req)
+            except ResponseError:
+                if retry_errors:
+                    cached = None
+        if cached is not None:
+            st["raw"] = cached["response"]
+            stats.cache_hits += 1
+        prepared.append(st)
+
+    stop = threading.Event()
+
+    def work(st: dict) -> None:
+        if stop.is_set():
+            st["skipped"] = True
+            return
+        try:
+            raw = adj.adjudicate(st["req"])
+            atomic_write_bytes(_cache_path(cache_dir, st["key"]), (canonical({"key": st["key"], "model": adj.model, "prompt_version": PROMPT_VERSION,
+                                                                            "request_hash": st["rh"], "response": raw}) + "\n").encode("utf-8"))
+            st["raw"], st["called"] = raw, True
+        except BudgetExhausted as e:
+            st["budget"] = str(e)
+            stop.set()
+        except (ProviderNotConfigured, FatalProviderError) as e:
+            st["fatal"] = e
+            stop.set()
+        except AdjudicatorError as e:
+            st["err"] = str(e)
+
+    todo = [st for st in prepared if st["raw"] is None]
     try:
-        for item in items:
-            ref, cands = item["reference"], item["candidates"]
-            req = build_request(ref, cands)
-            rh, key = request_hash(req), cache_key(adj.model, req)
-            stats.requests += 1
-            v = {"id": ref["id"], "kind": ref["kind"], "family": ref["family"], "text": ref["text"], "from": ref["from"], "solution": ref["solution"],
-                 "file": ref.get("file"), "line": ref.get("line"), "model": adj.model, "prompt_version": PROMPT_VERSION, "request_hash": rh,
-                 "candidates": [{"id": c["id"], "name": c["name"], "label": c["label"], "solution": c["solution"], "reasons": c["reasons"]} for c in cands]}
-            raw, err = None, None
-            cached = _read_cache(_cache_path(cache_dir, key))
-            if cached is not None:
-                try:
-                    validate_response(cached["response"], req)
-                except ResponseError:
-                    if retry_errors:
-                        cached = None
-            if cached is not None:
-                raw = cached["response"]
-                stats.cache_hits += 1
-            else:
-                try:
-                    raw = adj.adjudicate(req)
-                    stats.calls += 1
-                    atomic_write_bytes(_cache_path(cache_dir, key), (canonical({"key": key, "model": adj.model, "prompt_version": PROMPT_VERSION,
-                                                                               "request_hash": rh, "response": raw}) + "\n").encode("utf-8"))
-                except ProviderNotConfigured:
-                    raise
-                except AdjudicatorError as e:
-                    err = str(e)
-            if err is None:
-                try:
-                    v.update(validate_response(raw, req))
-                    v["status"] = "ok"
-                except ResponseError as e:
-                    err = f"invalid response: {e}"
-            if err is not None:
-                v.update({"status": "error", "error": err, "choice": None, "confidence": None, "evidence": "", "reason": ""})
-                stats.errors += 1
-            verdicts.append(v)
+        if adj.concurrency > 1 and len(todo) > 1:
+            with ThreadPoolExecutor(max_workers=adj.concurrency) as pool:
+                list(pool.map(work, todo))
+        else:
+            for st in todo:
+                work(st)
     finally:
         adj.close()
+    fatal = next((st["fatal"] for st in prepared if st["fatal"] is not None), None)
+    if fatal is not None:
+        raise fatal
+    verdicts = []
+    for st in prepared:
+        v, req, err = st["v"], st["req"], st["err"]
+        if st["budget"] or st["skipped"]:
+            stats.not_run += 1
+            stats.stopped = stats.stopped or st["budget"]
+            continue
+        if st["called"]:
+            stats.calls += 1
+        if err is None:
+            try:
+                v.update(validate_response(st["raw"], req))
+                v["status"] = "ok"
+            except ResponseError as e:
+                err = f"invalid response: {e}"
+        if err is not None:
+            v.update({"status": "error", "error": err, "choice": None, "confidence": None, "evidence": "", "reason": ""})
+            stats.errors += 1
+        verdicts.append(v)
+    if stats.not_run and not stats.stopped:
+        stats.stopped = next((st["budget"] for st in prepared if st["budget"]), "stopped")
     return verdicts, stats

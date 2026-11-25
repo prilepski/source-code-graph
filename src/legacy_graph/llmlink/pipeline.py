@@ -1,5 +1,5 @@
-"""The stages of the stage-1 pipeline as functions over a build configuration. Each reads the previous stage's file from `<output.dir>/llm/`
-and writes its own; nothing is written outside the output directory and nothing is sent anywhere.
+"""The stages of the pipeline as functions over a build configuration. Each reads the previous stage's file from `<output.dir>/llm/`
+and writes its own; nothing is written outside the output directory. Nothing is sent anywhere unless the live gate is open (providers.py).
 
     extract      db/codegraph.sqlite  ->  llm/summaries.json, llm/references.jsonl
     candidates   those                ->  llm/candidates.jsonl (one request-to-be per reference), llm/no-candidates.jsonl (the recall log)
@@ -15,6 +15,7 @@ from pathlib import Path
 from ..config import Config
 from . import candidates as cand_mod
 from . import extract as extract_mod
+from . import modelsel, providers
 from .adjudicate import adjudicate_items, get_adjudicator
 from .model import CHOICE_NONE, atomic_write_bytes, read_jsonl_list, write_jsonl_atomic
 from .queue import write_queue
@@ -78,29 +79,66 @@ def run_candidates(cfg: Config) -> dict:
     return stats
 
 
-def adjudicator_for(cfg: Config):
+def _cassette_paths(cfg: Config) -> tuple[Path | None, Path | None]:
     out = cfg.output.dir
     cassette = None
     if cfg.llm.cassette:
         c = Path(cfg.llm.cassette)
         cassette = c if c.is_absolute() else out / c
-    record_to = llm_dir(out) / "cassettes" / "recorded.jsonl" if cfg.llm.record else None
-    return get_adjudicator(cfg.llm.provider, cfg.llm.model, cassette, record_to)
+    return cassette, (llm_dir(out) / "cassettes" / "recorded.jsonl" if cfg.llm.record else None)
+
+
+def _items(cfg: Config) -> list[dict]:
+    d = llm_dir(cfg.output.dir)
+    if not (d / "candidates.jsonl").is_file():
+        raise PipelineError(f"{d / 'candidates.jsonl'} does not exist; run `llm extract` and `llm candidates` first")
+    return read_jsonl_list(d / "candidates.jsonl")
+
+
+def adjudicator_for(cfg: Config, items: list[dict] | None = None, refresh: bool = False):
+    """The adjudicator of the configured provider. For a real provider: the live gate first (LiveGateError, nothing has connected), then the model
+    (pinned file, the recorded choice, or one selection call), then the adjudicator. Returns (adjudicator, model choice or None)."""
+    out = cfg.output.dir
+    cassette, record_to = _cassette_paths(cfg)
+    if not cfg.llm.is_real:
+        return get_adjudicator(cfg.llm.provider, cfg.llm.model, cassette, record_to), None
+    session = providers.open_session(cfg.llm, out)
+    choice = modelsel.resolve_model(cfg.llm, cfg.path, out, session, items=items if items is not None else _items(cfg), refresh=refresh)
+    return get_adjudicator(cfg.llm.provider, choice.model, cassette, record_to, cfg=cfg.llm, out_dir=out, session=session), choice
+
+
+def run_choose_model(cfg: Config, refresh: bool = False) -> dict:
+    """`llm choose-model`: the model of the task, chosen (or replayed) and recorded. Needs the live gate only when a selection call has to be made."""
+    if not cfg.llm.is_real:
+        raise PipelineError(f"llm choose-model needs a real provider (llm.provider is '{cfg.llm.provider}')")
+    out = cfg.output.dir
+    items = _items(cfg)
+    needs_call = cfg.llm.model_selection == "auto" and (refresh or modelsel.stored_choice(out, cfg.llm.provider, "adjudicate") is None)
+    session = providers.open_session(cfg.llm, out) if needs_call else None
+    return modelsel.resolve_model(cfg.llm, cfg.path, out, session, items=items, refresh=refresh).as_dict()
 
 
 def run_adjudicate(cfg: Config, adjudicator=None, retry_errors: bool = False) -> dict:
     d = llm_dir(cfg.output.dir)
-    if not (d / "candidates.jsonl").is_file():
-        raise PipelineError(f"{d / 'candidates.jsonl'} does not exist; run `llm extract` and `llm candidates` first")
-    items = read_jsonl_list(d / "candidates.jsonl")
-    adj = adjudicator or adjudicator_for(cfg)               # raises ProviderNotConfigured for provider "none"
-    verdicts, stats = adjudicate_items(items, adj, d / "cache", retry_errors)
+    items = _items(cfg)
+    choice = None
+    if adjudicator is None:
+        adjudicator, choice = adjudicator_for(cfg, items)         # raises ProviderNotConfigured for provider "none", LiveGateError for a closed gate
+    verdicts, stats = adjudicate_items(items, adjudicator, d / "cache", retry_errors)
     write_jsonl_atomic(d / "verdicts.jsonl", verdicts)
     write_jsonl_atomic(d / "none-verdicts.jsonl", (v for v in verdicts if v.get("choice") == CHOICE_NONE))
     no_cand = len(read_jsonl_list(d / "no-candidates.jsonl"))
     q = write_queue(cfg.output.dir, cfg.llm, no_cand)
-    out = {**stats.as_dict(), **q, "model": adj.model, "no_candidates": no_cand}
-    _save_state(cfg, adjudicate=out)
+    out = {**stats.as_dict(), **q, "model": adjudicator.model, "no_candidates": no_cand}
+    if choice is not None:
+        out["model_choice"] = {"mode": choice.mode, "source": choice.source, "notes": list(choice.notes)}
+    if cfg.llm.is_real and cfg.llm.threshold_model is None:
+        out["warning"] = ("llm.threshold_model is not set: the threshold is applied to this model's verdicts without a calibration for it; run "
+                          "`llm calibrate` on a human-labelled set and set llm.threshold and llm.threshold_model")
+    session = getattr(getattr(adjudicator, "inner", adjudicator), "session", None)
+    if session is not None:
+        out["budget"] = {"calls": session.budget.calls, "output_tokens": session.budget.output_used}
+    _save_state(cfg, adjudicate={**out, "complete": not stats.stopped})
     return out
 
 
