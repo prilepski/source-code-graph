@@ -20,7 +20,8 @@ Design and plan: [designs/legacy-code-graph-design-and-plan.md](designs/legacy-c
   with cited evidence ([designs/agent-baseline.md](designs/agent-baseline.md)); the iBATIS data in that baseline comes from the Phase 5 `xml` adapter and link stage.
 - Phase 7 (classic ASP and VB6/COM): complete (tag `phase-7`). The built-in `vb6-asp` adapter reads ASP pages and includes, VBScript and VB6 classes and modules into pages, includes, procedures, classes and COM components, with includes, calls, instantiation by ProgID, page references and SQL found in ADO strings; the new `com` and `adosql` linkers connect a ProgID to the VB6 class that implements it, a method call to the procedure, and SQL names to tables and procedures. Accuracy: [designs/asp-vb6-accuracy.md](designs/asp-vb6-accuracy.md).
 - Phase 8 (web markup, generators, pipelines): complete (tag `phase-8`). The built-in `web` adapter reads Web Forms pages and controls, Razor views, HTML, style sheets and HTML components (page to code-behind, master page, user controls, partial views, scripts, style sheets), the `web` linker ties pages and views to their .NET types, handlers and controllers, the `generators` adapter reads T4 and CodeSmith templates and what they generate, and the `pipeline` adapter reads PowerShell, batch and CI YAML for build and deployment dependencies. Vendor noise is controlled in the classifier. Accuracy: [designs/web-generators-pipelines-accuracy.md](designs/web-generators-pipelines-accuracy.md).
-- Phase 6b (viewer): built on branch `dev/phase-6b` (not yet merged or tagged). `legacy-graph serve` opens a local, read-only web page over a built graph: Explorer, Lineage (a table traced to its procedures, iBATIS statements, .NET methods and pages), Coverage and an edge inspector with the evidence of every edge, with the MCP trust filters and DOT/Mermaid export; a build also writes `mcp/mcp.json`. Design and usage: [designs/viewer.md](designs/viewer.md).
+- Phase 6b (viewer): complete (tag `phase-6b`). `legacy-graph serve` opens a local, read-only web page over a built graph: Explorer, Lineage (a table traced to its procedures, iBATIS statements, .NET methods and pages), Coverage and an edge inspector with the evidence of every edge, with the MCP trust filters and DOT/Mermaid export; a build also writes `mcp/mcp.json`. Design and usage: [designs/viewer.md](designs/viewer.md).
+- Phase 9 (cross-solution LLM linker), **stage 1 done, stage 2 gated**: everything that needs no model. `legacy-graph llm extract|candidates|adjudicate|run|review|apply|calibrate` (see below and [designs/llm-linker.md](designs/llm-linker.md)). The adjudicator is an interface with a deterministic mock, a record/replay cassette and a stub that refuses to run; **no real model is called, no key is read, nothing leaves the machine** (tests enforce it). Real calls wait for the project owner's decisions (provider, snippet policy, redaction, budget, who labels the calibration set). The calibration fixture's labels were made by an AI assistant and demonstrate the tooling only.
 
 ## Install
 
@@ -110,6 +111,23 @@ Vendor files (as the classifier decides) are not read; a first-party page that r
 
 An adapter is any executable that writes `nodes.jsonl` and `edges.jsonl` (and optionally `errors.jsonl`, `unresolved.jsonl`) into the
 `{out_dir}` it is given; the record format is in section 5 of the design doc. A non-zero exit code fails the build.
+
+## Cross-solution linker (optional, no model in this version)
+
+The `llm` section of the configuration is off by default. With a built database, `legacy-graph llm run --config config.json` extracts per-solution
+interface summaries and the unresolved references, proposes bounded candidates by name (with the reason each was proposed), and lets the configured
+adjudicator (`"provider": "mock"` or `"replay"`; `"none"` refuses to run) pick a candidate, `none` or `ambiguous`. Verdicts at or above `llm.threshold`
+become `LIKELY_*` edges (`evidence_class` `llm`, with model and prompt version); everything else is in `<output.dir>/reports/review/queue.md`.
+
+```
+legacy-graph llm review approve --config config.json --bucket low_confidence --kind sql_object_not_found --min-confidence 0.88 --reviewer YOU
+legacy-graph llm review reject  --config config.json --ids r_0123456789abcdef --reviewer YOU
+legacy-graph llm apply --config config.json          # or build with "llm": {"enabled": true}: decisions are replayed on every rebuild
+legacy-graph llm calibrate --config config.json --labels labels.jsonl --target-precision 0.95      # proposes a threshold; the owner decides
+```
+
+`LIKELY_*` edges stay hidden in the query library and the MCP tools unless `include_likely` is set. Decisions live in `<output.dir>/llm/decisions.jsonl`
+and survive rebuilds. Formats, guardrails, the decision gate for a real provider and the known limits: [designs/llm-linker.md](designs/llm-linker.md).
 
 ## Serve the graph to an agent (MCP)
 

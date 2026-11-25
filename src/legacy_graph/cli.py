@@ -40,12 +40,16 @@ def main(argv: list[str] | None = None) -> int:
     sv.add_argument("--immutable", action="store_true", help="open the database with immutable=1 (for a read-only share; the file must not change while serving)")
     sv.add_argument("--open", action="store_true", help="open the page in the default browser")
     sv.add_argument("-v", "--verbose", action="store_true", help="log one line per request to stderr")
+    from .llmlink.cli import add_llm_parser, run_llm            # Phase 9 stage 1: the `llm` command group (no model is called)
+    add_llm_parser(sub)
     args = ap.parse_args(argv)
 
     if args.cmd == "mcp":
         return _serve_mcp(args)
     if args.cmd == "serve":
         return _serve_viewer(args)
+    if args.cmd == "llm":
+        return run_llm(args)
     try:
         cfg = load_config(args.config)
     except ConfigError as e:
