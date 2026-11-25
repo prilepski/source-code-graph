@@ -607,7 +607,7 @@ Not copied from multi-repo-graph: its force-directed "constellation" layout (poo
 
 Estimates are rough, for one to two engineers, and depend heavily on how deep the ASP/VB6 work goes.
 
-### Phase 0: Spike and decisions (1 week)
+### Phase 0: Spike and decisions (1 week) - done (tags `phase-0`, `phase-0b`)
 
 Status (2026-11-24; details and numbers in `designs/phase-0-results.md`):
 
@@ -621,7 +621,7 @@ Status (2026-11-24; details and numbers in `designs/phase-0-results.md`):
 - [not done] **Total SQL size of the real repository**, to size run time (needs the real checkout).
 - **Exit:** decisions recorded for storage, graph library and T-SQL stack. The codegraph-vs-Roslyn decision is deferred to Phase 4, where the codegraph adapter is built (default: codegraph, Roslyn optional). If real data later misses the performance targets in section 10, evaluate an embedded graph database (for example the Kuzu forks); do not adopt one in advance.
 
-### Phase 1: Foundations (1-2 weeks)
+### Phase 1: Foundations (1-2 weeks) - done (tags `phase-1`, `phase-1.1`)
 
 - [done] Schema v1 (`schema/*.yaml`), JSONL contract, canonical ID rules, record validation.
 - [done] Orchestrator: stage runner (prepare, classify, adapters, assemble, load, verify, report), adapter subprocess contract, validation (schema + dangling edges), content-hash caches.
@@ -674,7 +674,7 @@ Status (2026-11-24; details and numbers in `designs/phase-0-results.md`):
 - Known limits: provider variants collapse into one statement, so a statement's SQL objects are the union over its variants (an Oracle test reaches the MSSQL procedure of the same statement id); a statement id built at run time (constant, concatenation, variable) is not followed; interface-typed or wrapped mapper calls are found only when the call has a literal first argument; when no connection string names a database, a table defined in several databases stays ambiguous (the SqlBatis Access, Oracle and several MSSQL maps: about 700 references); `<sqlMap embedded=...>` and `.asax`, `.ashx` are not read; WCF `system.serviceModel` configuration is not mapped; ASMX/WCF operations come from attributes on the implementing type only.
 - **Exit evidence:** see `designs/ibatis-accuracy.md`. SqlBatis through all four adapters: 269 statements, 538 caller edges, 13 EXECUTES, 196 READS, 41 WRITES, 206 USES_TYPE, 0 rejected records.
 
-### Phase 6: MCP v1 (2 weeks, can overlap with Phase 5)
+### Phase 6: MCP v1 (2 weeks, can overlap with Phase 5) - done (tag `phase-6`)
 
 - Implement the shared `query/` library first (SQL path, in-memory graph, trust filters), then orientation, discovery, traversal and `impact_of`/`table_usage`/`where_used_ibatis` on top of it.
 - Agent evaluation set created; baseline run.
@@ -695,7 +695,7 @@ Status (2026-11-24; details and numbers in `designs/phase-0-results.md`):
 - Performance gates (section 10) were checked on a synthetic graph, not on real data (see the risk table); there are no timing assertions in CI.
 - A name that matches several nodes is reported as ambiguous with up to 20 candidates; resolution reads at most 2,000 full-text hits for a name, so an extremely common short name can hide the exact match behind that cut (the answer would still be "ambiguous", never a wrong pick).
 
-### Phase 6b: Viewer v1 (2 weeks, can overlap with Phase 7)
+### Phase 6b: Viewer v1 (2 weeks, can overlap with Phase 7) - done (tag `phase-6b`)
 
 - `serve` command over `query/`; Cytoscape.js Explorer, Lineage, Coverage and edge-inspector views (section 9.6); copy the bundle into `output.dir/viewer/`; generate `mcp/mcp.json`.
 - **Exit:** a user opens the output directory, starts the viewer, and traces a table to its callers on the SQL/.NET/iBATIS data from earlier phases; schema-version mismatch is refused.
@@ -746,7 +746,7 @@ Status (2026-11-24; details and numbers in `designs/phase-0-results.md`):
 - Known limits: expressions and variable-built paths are never followed (counted); `~/` resolution by unique suffix (0.6) is the weakest step; one `IMPORTS File to DotnetType` edge means "backed by", "uses as model" or "served by" (the snippet says which, edges carry no properties); Razor bundles and Orchard's resource manifest are counted, not followed; namespaces from `Views/Web.config` and `_ViewImports` are not read; a controller of the same name in another project is not linked; template output paths built from variables are not followed; pipelines follow literal paths only and do not follow a `cd`; UTF-16 files are skipped by the classifier as binary; classic ASP pages are the Phase 7 adapter's (a link from HTML to an `.asp` page is a `File` edge); the real repository was not run.
 - **Exit evidence:** `designs/web-generators-pipelines-accuracy.md`. Web: 0 wrong of 391 audited edges, 89 of 89 sampled correct (Wilson lower bound 0.959), independent recall 100% on every count; web linker over the real codegraph: 0 wrong of 829 audited edges, 76 of 77 sampled correct (one wrong, its rule removed), Dnn.Platform 166 of 166 `Inherits`, 110 of 110 custom controls and 26 of 26 handlers linked. Generators: 0 wrong of 899, 72 of 72 sampled correct, 13 of 13 and 529 of 529 templates, 17 of 17 `LastGenOutput`. Pipelines: 0 wrong of 53, 53 of 53 correct after fixing 13 wrong in the first draw. **Vendor noise:** 66% of Dnn.Platform's web edges and 68% of Orchard's came from vendor files or vendored libraries' demo pages; with the new classifier rules and vendor files skipped, 0 edges are cited in vendor files (Dnn.Platform 1,105 to 375 edges, Orchard 50 to 16), the other eight corpora are unchanged but for 2 files.
 
-### Phase 9: Cross-solution LLM linker (2-3 weeks) - stage 1 done, stage 2 gated
+### Phase 9: Cross-solution LLM linker (2-3 weeks) - stage 1 done (tag `phase-9`); stage 2 not started, gated on owner decisions
 
 - Interface summaries, unresolved-reference extraction, candidate generation, adjudicator, review queue.
 - Hand-label a calibration set first; choose the threshold from measured precision.
@@ -755,7 +755,7 @@ Status (2026-11-24; details and numbers in `designs/phase-0-results.md`):
 - **Stage 2 (gated, not started):** a real provider behind `adjudicate.get_adjudicator`, and a calibration set labelled by a human. **No real call may be made before the project owner decides** the provider and pinned model, whether source snippets may leave the machine and which fields, the redaction rules, the spending limit and call count, who labels the calibration set, and how outputs are stored (the decision gate in `designs/llm-linker.md`).
 - **Evidence so far:** the 27 labels of the synthetic fixture were made by an AI assistant, the adjudicator is a mock, and the references were written to exercise the rules; the calibration report on it (30 references, 20 with candidates, candidate recall 17 of 18, 9 edges loaded at the placeholder threshold 0.9) demonstrates the tooling and is not evidence of model accuracy. The exit criterion on real data waits for stage 2.
 
-### Phase 10: Hardening (ongoing) - stage 1 done; MCP tool tuning and incremental indexing remain open
+### Phase 10: Hardening (ongoing) - stage 1 done (tag `phase-10`); MCP tool tuning and incremental indexing remain open
 
 - Incremental indexing, scheduled rebuilds, coverage dashboards, MCP tool tuning from agent-evaluation results, documentation.
 - **Stage 1 (done, nothing needed the real repository or a model):**
