@@ -29,7 +29,7 @@ All endpoints take the trust parameters of the MCP tools, with the same defaults
 |---|---|---|
 | `/api/meta` | none | versions, content hash, label/relationship/evidence/origin names, trust defaults, the endpoint list with argument schemas |
 | `/api/health` | none | status and content hash (the page polls it) |
-| `/api/coverage` | none | `graph_stats` totals, parse failures and unresolved references with examples, the build's `coverage.json` and `manifest.json` (and whether they match the database) |
+| `/api/coverage` | none | `graph_stats` totals, parse failures and unresolved references with examples, the per-adapter and per-technology `breakdown`, the build's `coverage.json` and `manifest.json` (and whether they match the database) |
 | `/api/hierarchy` | `parent`, `limit` (500), `cursor` | one level of repository, solution, project, file, symbol (databases: object, column) |
 | `/api/lineage` | `node`, `direction` (`in` what reaches it, `out`, `both`), `depth` (12), `rels`, `label`, `include_members`, `limit` (400) | nodes with `depth` and `side`, and every edge between them, with evidence |
 | `/api/search_nodes`, `get_node`, `resolve_name`, `neighbors`, `callers_of`, `callees_of`, `dependencies_of`, `dependents_of`, `trace_path`, `impact_of`, `table_usage`, `where_used_ibatis`, `explain_edge`, `graph_stats`, `get_schema`, `list_scopes` | as the MCP tool of the same name | the MCP tool's answer, unchanged |
@@ -47,7 +47,7 @@ All endpoints take the trust parameters of the MCP tools, with the same defaults
   and callers lie to the right: table, procedure, iBATIS statement, .NET method, controller. A text list of layers sits beside the canvas. Members of the start node
   (a table's columns) are start points too; members with no edges of their own are not drawn.
 * **Coverage.** Counts by technology and label, origin and producer, files by origin, edges by relationship, evidence class and confidence band, parse failures,
-  unresolved references by kind with examples, and the build report's adapter and linker statistics.
+  unresolved references by kind with examples, and the build report's adapter and linker statistics. Phase 10 added tables **by adapter** (nodes, edges, unresolved with their reasons, parse errors) and **by technology** (nodes, edges, unresolved with their reasons): `details.breakdown` of `/api/coverage`, computed by `query/breakdown.py`, the same numbers as `reports/coverage.md`.
 * **Edge inspector.** The evidence of one edge: file and line, snippet, producer, evidence class, confidence, model and prompt version for LLM edges, whether the
   edge passes the current filters and why not. Reached by clicking an edge or by edge id, or by the two ends.
 
