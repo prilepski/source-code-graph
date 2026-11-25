@@ -698,7 +698,7 @@ Status (2026-11-24; details and numbers in `designs/phase-0-results.md`):
 - `serve` command over `query/`; Cytoscape.js Explorer, Lineage, Coverage and edge-inspector views (section 9.6); copy the bundle into `output.dir/viewer/`; generate `mcp/mcp.json`.
 - **Exit:** a user opens the output directory, starts the viewer, and traces a table to its callers on the SQL/.NET/iBATIS data from earlier phases; schema-version mismatch is refused.
 
-**Built (branch `dev/phase-6b`; merged and tagged by the main session).**
+**Built (merged to main; tag `phase-6b`).**
 
 - `legacy-graph serve (--config FILE | --out DIR) [--host] [--port] [--immutable] [--open] [-v]`: a standard-library HTTP server over the query library, bound to 127.0.0.1, GET and HEAD only, serving a JSON API and `<output.dir>/viewer/`. Endpoints, views, security and limits: `designs/viewer.md`. The build copies the frontend into `output.dir/viewer/` (theme generated from `schema/`) and writes `mcp/mcp.json`; the manifest lists both.
 - `query/viewer.py`: `hierarchy` (repository, solution, project, file, symbol; database, object, column), `lineage` (transitive upstream or downstream with depth, side and the edges between the nodes shown), `viewer_meta`, `coverage_details`; trust filters, caps, cursors and redaction as for every other tool.
