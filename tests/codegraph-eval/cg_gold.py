@@ -98,9 +98,35 @@ def recall(nodes: list[dict], edges: list[dict], gold: dict) -> dict:
     return {"items": n, "found": found, "missed": misses, "recall": found / n if n else None, "ci95": (round(lo, 4), round(hi, 4))}
 
 
+def diagnose(stage_db: Path, stage: Path, lost: list[tuple]) -> list[str]:
+    """What codegraph itself recorded for each lost reviewed edge's source function (used to diagnose a platform difference)."""
+    import sqlite3
+    out = []
+    if not stage_db.is_file():
+        return ["no stage database kept"]
+    con = sqlite3.connect(f"file:{stage_db.as_posix()}?mode=ro", uri=True)
+    for item in lost:
+        src = item[1]                                   # js:<repo>/<path>:<name>
+        path, _, name = src[len("js:dnn/"):].rpartition(":")
+        f = stage / path
+        raw = f.read_bytes() if f.is_file() else b""
+        info = {"file": path, "crlf": raw.count(b"\r\n"), "lf": raw.count(b"\n"), "bytes": len(raw)}
+        ids = [r[0] for r in con.execute("select id from nodes where file_path=? and name=?", (path, name))]
+        info["nodes"] = len(ids)
+        for i in ids:
+            info["edges"] = [tuple(r) for r in con.execute("select e.kind, t.name, t.file_path, e.line from edges e join nodes t on t.id=e.target where e.source=? and e.kind<>'contains' limit 12", (i,))]
+            info["unresolved"] = [tuple(r) for r in con.execute("select reference_name, reference_kind, status, line from unresolved_refs where from_node_id=? limit 12", (i,))]
+        info["imports_of_file"] = [tuple(r) for r in con.execute("select reference_name, status from unresolved_refs where file_path=? and reference_kind='imports' limit 8", (path,))]
+        out.append(json.dumps(info, default=str))
+    con.close()
+    return out
+
+
 def run() -> dict:
     sys.path.insert(0, str(HERE.parent / "corpora"))
     import fetch
+    import os
+    os.environ["LEGACY_GRAPH_KEEP_STAGE"] = "1"                 # so a missing reviewed edge can be diagnosed from codegraph's own database
     from legacy_graph import config, orchestrator
     from legacy_graph.jsonl import read_jsonl
     for tech in ("csharp_dotnet", "vbnet", "javascript"):                # the C#, VB.NET and JavaScript files of the same repository (additive)
@@ -117,7 +143,9 @@ def run() -> dict:
         nodes = [r for _, r in read_jsonl(w / "nodes.jsonl")]
         edges = [r for _, r in read_jsonl(w / "edges.jsonl")]
         stats = json.loads((w / "stats.json").read_text(encoding="utf-8"))
-    return {"stats": stats, "precision": precision(edges, gold), "recall": recall(nodes, edges, gold), "rejected": len(res.assembled.rejections)}
+        prec = precision(edges, gold)
+        prec["diagnostics"] = diagnose(w / "stage" / ".codegraph" / "codegraph.db", w / "stage", prec["lost_true_positives"]) if prec["lost_true_positives"] else []
+    return {"stats": stats, "precision": prec, "recall": recall(nodes, edges, gold), "rejected": len(res.assembled.rejections)}
 
 
 if __name__ == "__main__":

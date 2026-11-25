@@ -33,7 +33,7 @@ def test_precision_and_recall_on_the_reviewed_sample(tech, corpus_verdict):
     r = cg_gold.run()
     p, q = r["precision"], r["recall"]
     assert r["rejected"] == 0
-    assert p["lost_true_positives"] == [], p["lost_true_positives"][:3]
+    assert p["lost_true_positives"] == [], (p["lost_true_positives"][:3], p["diagnostics"])
     assert p["wrong_still_claimed"] == [], p["wrong_still_claimed"][:3]               # every reviewed wrong edge is dropped or demoted below 0.5
     assert p["ci95"][0] >= PRECISION_LOWER_BOUND, p
     assert q["ci95"][0] >= RECALL_LOWER_BOUND, q

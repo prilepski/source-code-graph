@@ -255,7 +255,7 @@ def main(argv: list[str] | None = None) -> int:
     pf = Path(a.projects_from) if a.projects_from else None
     try:
         s = run(a.repo_name, Path(a.repo_path).resolve(), out, ff, pf, a.codegraph, a.include_vendor, a.timeout,
-                tuple(e.lower() for e in a.ext) if a.ext else EXTS, a.keep_stage)
+                tuple(e.lower() for e in a.ext) if a.ext else EXTS, a.keep_stage or bool(os.environ.get("LEGACY_GRAPH_KEEP_STAGE")))
     except (CodegraphError, OSError, ids.IdError, json.JSONDecodeError) as e:
         print(f"codegraph adapter: {e}", file=sys.stderr)
         return 2
