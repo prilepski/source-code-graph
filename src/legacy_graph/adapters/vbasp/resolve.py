@@ -14,7 +14,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 
 from ...progids import is_system
-from .vbparse import BUILTIN_TYPES, ClassInfo, FileModel, Unit
+from .vbparse import BUILTIN_TYPES, FileModel, Unit
 
 KEYWORDS = {"if", "then", "else", "elseif", "end", "is", "nothing", "not", "and", "or", "xor", "eqv", "imp", "mod", "true", "false", "empty",
             "null", "dim", "redim", "set", "let", "call", "for", "each", "in", "next", "to", "step", "while", "wend", "do", "loop", "until",

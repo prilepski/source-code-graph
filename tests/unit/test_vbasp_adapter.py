@@ -364,6 +364,23 @@ def test_vbscript_is_case_insensitive_everywhere(tmp_path):
     assert set(a.rel("INSTANTIATES")) == set(b.rel("INSTANTIATES")) and [(u["text"].casefold(), u.get("method")) for u in a.unres] == [(u["text"].casefold(), u.get("method")) for u in b.unres]
 
 
+def test_truncated_and_scrambled_sources_never_raise_in_any_layer():
+    """The reader is lexical and must survive anything a legacy repository holds: every prefix of the fixtures, and seeded character noise."""
+    import random
+    from legacy_graph.adapters.vbasp import aspsplit, vblex, vbparse
+    rng = random.Random(7)
+    texts = [t for t in vbasp_repo.FILES.values() if t.strip()]
+    for text in texts:
+        cuts = list(range(0, len(text), max(1, len(text) // 40))) + [len(text)]
+        noisy = [text[:i] + "".join(rng.choice('"\'<%>_:()&.\n\r\t#=,') for _ in range(rng.randrange(1, 6))) + text[i:] for i in cuts[::3]]
+        for src in [text[:i] for i in cuts] + noisy:
+            vblex.tokenize(src)
+            page = aspsplit.split(src)
+            vbparse.parse_blocks([(b.text, b.line) for b in page.blocks], "asp")
+            for kind in ("cls", "bas", "vbs"):
+                vbparse.parse(src, kind)
+
+
 def test_a_file_that_cannot_be_read_is_an_error_record_not_a_failure(tmp_path):
     repo = vbasp_repo.write_repo(tmp_path / "repo", {"a.asp": "<% x = 1 %>", "b.asp": "<% y = 1 %>"})
     ff = tmp_path / "files.jsonl"                       # the classifier lists a file that is gone

@@ -445,9 +445,9 @@ def chain_lab_files(n: int, seed: int) -> tuple[dict[str, str], list[dict]]:
             body = f'    rs.Open "SELECT Id " & vbCrLf & _\n            "  FROM dbo.{table}", m_cn'
             kind, target = "READS", f"sqltable:_.dbo.{table.lower()}"
         elif sqls == "helper_private":
-            body, kind, target = f"    Helper id", "WRITES", f"sqltable:_.dbo.{table.lower()}"
+            body, kind, target = "    Helper id", "WRITES", f"sqltable:_.dbo.{table.lower()}"
         elif sqls == "dynamic_name":
-            body, kind, target = f'    m_cn.Execute "DELETE FROM " & tbl & " WHERE Id = " & id', None, None
+            body, kind, target = '    m_cn.Execute "DELETE FROM " & tbl & " WHERE Id = " & id', None, None
         else:
             body = f'    m_cn.Execute "DELETE FROM [dbo].[{table}] WHERE [Id] = " & id'
             kind, target = "WRITES", f"sqltable:_.dbo.{table.lower()}"

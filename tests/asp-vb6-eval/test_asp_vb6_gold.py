@@ -5,7 +5,6 @@ Thresholds are PROPOSED values, to be confirmed by the project owner; the lower 
 from __future__ import annotations
 
 import sys
-import tempfile
 from pathlib import Path
 
 import pytest
