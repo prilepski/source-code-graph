@@ -253,7 +253,7 @@ def test_the_review_page_lists_commands_counts_and_candidates():
     q = queue.queue_entries(sample(), [], CFG)
     md = queue.render_markdown(q, accepted=2, cfg=CFG, no_candidates=4)
     assert "# LLM linker review queue" in md and "llm review approve" in md and "2 accepted" in md and "references with no candidate" in md
-    assert "## low_confidence (2)" in md and "| bucket | unresolved kind | count |" in md and "not evidence of model accuracy" in md
+    assert "## low_confidence (2)" in md and "| bucket | unresolved kind | count |" in md and "not evidence of how a model would judge" in md
 
 
 # ------------------------------------------------------------------------------------------------------------------ loading guardrails

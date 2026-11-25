@@ -413,7 +413,7 @@ def test_loaded_likely_edges_stay_hidden_by_default_in_query_and_mcp(work):
 # ------------------------------------------------------------------------------------------------------------------- calibration on the fixture
 def test_the_committed_labels_match_the_fixture_table_and_every_label_is_a_real_reference(work):
     here = Path(__file__).resolve().parents[1] / "llm-eval" / "labels.jsonl"
-    assert here.read_bytes().decode("utf-8") == llm_repo.labels_jsonl()
+    assert here.read_bytes().decode("utf-8").replace("\r\n", "\n") == llm_repo.labels_jsonl()          # a Windows checkout may have converted the line endings
     labels = calibrate.load_labels(here)
     pipeline.run_all(work.cfg)
     known = {r["id"] for r in read_jsonl_list(llm_dir(work.out) / "references.jsonl")}

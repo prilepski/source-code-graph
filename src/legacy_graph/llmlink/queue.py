@@ -99,7 +99,7 @@ def render_markdown(entries: list[dict], accepted: int, cfg: LlmCfg, no_candidat
            "```", "legacy-graph llm review approve --config CONFIG --ids ID [ID ...] [--candidate NODE_ID]",
            "legacy-graph llm review approve --config CONFIG --bucket low_confidence --min-confidence 0.8 --kind sql_object_not_found",
            "legacy-graph llm review reject  --config CONFIG --bucket none", "legacy-graph llm apply --config CONFIG", "```", "",
-           "Labels, verdicts and the mock adjudicator of stage 1 are not evidence of model accuracy.", "",
+           "Stage 1 has no real model: with the mock adjudicator these verdicts are not evidence of how a model would judge.", "",
            "## Summary", "", f"- pending: {len(entries)}"] + [f"- {b}: {c[b]}" for b in BUCKETS if c[b]]
     if no_candidates is not None:
         out.append(f"- references with no candidate (not queued; see llm/no-candidates.jsonl): {no_candidates}")
