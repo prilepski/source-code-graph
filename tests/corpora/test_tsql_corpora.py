@@ -156,7 +156,7 @@ def test_real_files_are_invariant_under_reformatting(tech, wwi, corpus_verdict):
 
 @pytest.mark.corpus
 @pytest.mark.parametrize("tech", ["tsql_ssdt"])
-@pytest.mark.skipif(not fluff.available(), reason="sqlfluff (extra tsql-parser) is not installed")
+@pytest.mark.skipif(not fluff.available(), reason="sqlfluff is not importable")
 def test_with_sqlfluff_most_files_parse_and_most_references_are_confirmed(tech, tmp_path_factory, corpus_verdict):
     c = fetch.fetch_technology(tech)
     out = tmp_path_factory.mktemp("wwi-fluff")
@@ -235,7 +235,7 @@ def test_dynamic_sql_stress_corpus_scanner_only(tech, corpus_verdict, tmp_path):
 
 @pytest.mark.corpus
 @pytest.mark.parametrize("tech", ["tsql_dynamic_sql"])
-@pytest.mark.skipif(not fluff.available(), reason="sqlfluff (extra tsql-parser) is not installed")
+@pytest.mark.skipif(not fluff.available(), reason="sqlfluff is not importable")
 def test_dynamic_sql_stress_corpus_with_sqlfluff_never_crashes(tech, corpus_verdict, tmp_path):
     c = fetch.fetch_technology(tech)
     s = adapter.run("ola", c.path, tmp_path, parser="auto", workers=1, cap_kb=200)

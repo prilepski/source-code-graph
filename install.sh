@@ -6,7 +6,6 @@
 #   ./install.sh --yes               do not ask before installing missing system software with the package manager
 #   ./install.sh --with-codegraph    also make sure Node.js is present and install the pinned codegraph
 #   ./install.sh --with-antlr        also make sure Java is present and install the pinned ANTLR tool
-#   ./install.sh --with-tsql-parser  also install sqlfluff (optional T-SQL parser; two MPL-2.0 dependencies)
 #   ./install.sh --python PATH       use this Python interpreter
 #
 #   ./install.sh --dev               also install the development and test requirements (requirements-dev.txt)

@@ -56,7 +56,6 @@ leave the `codegraph` adapter out of the configuration to build without .NET and
 
 | Extra | What for | How |
 |---|---|---|
-| sqlfluff | A second opinion for the T-SQL adapter (`evidence_class` parser instead of only the token scanner). MIT, but it pulls two MPL-2.0 packages, which is why it is never installed by default. Without it the adapter runs on its own scanner and says so in the coverage report. | `pip install -e ".[tsql-parser]"` or `install.py --with-tsql-parser` |
 | ANTLR | Only for the Phase 0 grammar checks; not needed by any command here. | `install.py --with-antlr` (needs Java 11+) |
 | Development tools | pytest and the test and benchmark tools. | `./install.sh --dev` or `pip install -e . -r requirements-dev.txt` |
 
