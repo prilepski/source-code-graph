@@ -1,7 +1,7 @@
-"""Optional second opinion from sqlfluff's T-SQL parser (an extra: `pip install legacy-graph[tsql-parser]`).
+"""Second opinion from sqlfluff's T-SQL parser (a core dependency).
 
-sqlfluff is MIT-licensed but pulls in two MPL-2.0 packages (pathspec, tqdm), so it is not a core dependency of this product (the
-project is held to permissive licenses). Without it the adapter runs on the token scanner alone and says so in its statistics.
+sqlfluff is MIT-licensed and pulls in two MPL-2.0 packages (pathspec, tqdm), installed unmodified from PyPI (see THIRD_PARTY_NOTICES.md). If
+the import ever fails (a broken environment) the adapter runs on the token scanner alone and says so in its statistics.
 Per batch it reports whether the batch parsed cleanly and which objects the parse tree references, writes and executes; the merge
 step uses that to confirm or contradict what the scanner found. Only the last name part is compared (case-insensitively).
 """

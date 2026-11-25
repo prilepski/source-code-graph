@@ -68,9 +68,15 @@ def test_license_classifier(text, expected):
     assert classify(text) == expected
 
 
+# sqlfluff (MIT) is a core dependency and brings two MPL-2.0 packages (file-level copyleft; installed unmodified from PyPI and never copied into this repository,
+# so nothing is owed by this project's own code: THIRD_PARTY_NOTICES.md lists them). They are named here on purpose: any OTHER package whose license is not
+# permissive still fails the test, and so does a named package whose license text changes to something else.
+KNOWN_MPL_DEPENDENCIES = {"pathspec": "MPL", "tqdm": "MPL"}
+
+
 def test_runtime_dependencies_have_permissive_licenses():
     deps = runtime_closure()
-    assert "legacy-graph" in deps and "pyyaml" in deps
+    assert "legacy-graph" in deps and "pyyaml" in deps and "sqlfluff" in deps
     problems = []
     for key, dist in sorted(deps.items()):
         if key == "legacy-graph":
@@ -79,41 +85,19 @@ def test_runtime_dependencies_have_permissive_licenses():
         verdict = classify(text)
         if key in VERIFIED_BY_HAND:
             continue
+        if key in KNOWN_MPL_DEPENDENCIES:
+            if not re.search(r"\bMPL\b|Mozilla Public", text, re.I) or re.search(r"\bA?L?GPL\b|GNU ", text):
+                problems.append(f"{key}: expected MPL-2.0 (a named exception), found {text[:80]!r}")
+            continue
         if verdict != "allowed":
             problems.append(f"{key}: {verdict} ({text[:80]!r})")
     assert not problems, "dependency license check failed:\n  " + "\n  ".join(problems)
 
 
-# ---- the optional T-SQL parser extra (`pip install legacy-graph[tsql-parser]`) is not part of the core closure above, so it is checked here.
-# sqlfluff itself is MIT; two of its dependencies are MPL-2.0 (file-level copyleft, unmodified use as a library). They are the reason it is
-# an extra and not a core dependency. Any NEW non-permissive package in its closure must fail this test, not slip in unnoticed.
-KNOWN_MPL_IN_TSQL_PARSER = {"pathspec", "tqdm"}
-
-
-def test_optional_tsql_parser_closure_has_no_unexpected_copyleft():
-    try:
-        deps = runtime_closure("sqlfluff")
-    except Exception:                                         # pragma: no cover
-        pytest.skip("sqlfluff is not installed")
-    if "sqlfluff" not in deps:
-        pytest.skip("sqlfluff is not installed")
-    problems, mpl = [], set()
-    for key, dist in sorted(deps.items()):
-        text = license_text(dist)
-        verdict = classify(text)
-        if verdict == "allowed":
-            continue
-        if key in KNOWN_MPL_IN_TSQL_PARSER and re.search(r"\bMPL\b|Mozilla Public", text, re.I):
-            mpl.add(key)
-            continue
-        problems.append(f"{key}: {verdict} ({text[:80]!r})")
-    assert not problems, "unexpected license in the sqlfluff closure:\n  " + "\n  ".join(problems)
-    assert mpl <= KNOWN_MPL_IN_TSQL_PARSER
-
-
-def test_sqlfluff_is_not_a_core_dependency():
+def test_the_license_exceptions_are_all_in_use():
+    """A named exception that no longer matches a dependency must be deleted, not left behind."""
     core = {re.sub(r"[-_.]+", "-", name).lower() for name in runtime_closure()}
-    assert "sqlfluff" not in core and "pathspec" not in core and "tqdm" not in core
+    assert set(KNOWN_MPL_DEPENDENCIES) <= core
 
 
 # ---- Phase 6: the query library's in-memory graph is numpy only. scipy is deliberately NOT a dependency (one fewer package whose wheels vendor GCC runtime

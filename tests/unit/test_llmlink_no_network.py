@@ -49,7 +49,8 @@ def test_no_runtime_dependency_was_added():
     text = (PKG_DIR.parents[2] / "pyproject.toml").read_text(encoding="utf-8")
     block = re.search(r"^dependencies\s*=\s*\[(.*?)\]", text, re.M | re.S).group(1)
     deps = {re.match(r"[A-Za-z0-9_.-]+", d).group(0).lower() for d in re.findall(r'"([^"]+)"', block)}
-    assert deps == {"pyyaml", "numpy"}, deps                                                 # nothing was added to the runtime dependencies
+    # no LLM or HTTP library was added (the point of this test). sqlfluff and the chardet floor are the T-SQL parser and its license floor (2026-11-25).
+    assert deps == {"pyyaml", "numpy", "sqlfluff", "chardet"}, deps
 
 
 def test_the_stub_and_the_mock_open_no_socket(monkeypatch, tmp_path):

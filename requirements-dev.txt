@@ -1,5 +1,4 @@
 # DEVELOPMENT AND TEST ONLY. Not part of a production install (`python install.py` does not read this file; `--dev` does, CI does).
-# It includes packages that are not permissively licensed: sqlfluff pulls in pathspec and tqdm (MPL-2.0). Nothing here is shipped.
 pytest>=8
 -r tests/tsql-eval/requirements.txt
 -r tests/spikes/requirements.txt

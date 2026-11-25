@@ -55,7 +55,7 @@ def test_precision_and_recall_meet_the_proposed_thresholds_scanner_only(tech, co
 
 @pytest.mark.corpus
 @pytest.mark.parametrize("tech", ["tsql_ssdt"])
-@pytest.mark.skipif(not fluff.available(), reason="sqlfluff (extra tsql-parser) is not installed")
+@pytest.mark.skipif(not fluff.available(), reason="sqlfluff is not importable")
 def test_adding_sqlfluff_loses_no_reviewed_edge_and_no_recall(tech, corpus_verdict):
     r = gold.run("auto", workers=2)
     assert r["precision"]["lost_true_positives"] == []

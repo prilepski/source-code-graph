@@ -114,7 +114,7 @@ def test_non_https_download_is_refused_before_any_network_use(tmp_path):
 
 # ---------------- plan ----------------
 def ns(tmp_path, **over):
-    d = dict(venv=str(tmp_path / "venv"), dev=False, with_codegraph=False, with_antlr=False, with_tsql_parser=False, check=False, dry_run=False)
+    d = dict(venv=str(tmp_path / "venv"), dev=False, with_codegraph=False, with_antlr=False, check=False, dry_run=False)
     d.update(over)
     return argparse.Namespace(**d)
 
@@ -174,11 +174,9 @@ def test_missing_optional_tools_do_not_block_a_default_install(tmp_path, monkeyp
     assert inst.main(["--check", "--venv", str(tmp_path / "venv")]) == 0
 
 
-def test_tsql_parser_extra_is_only_installed_on_request(tmp_path):
-    lock = inst.load_lock()
-    plain = [s for s in inst.build_plan(ns(tmp_path), lock) if s.argv and "-e" in s.argv][0].argv
-    extra = [s for s in inst.build_plan(ns(tmp_path, with_tsql_parser=True), lock) if s.argv and "-e" in s.argv][0].argv
-    assert plain[plain.index("-e") + 1] == str(inst.ROOT) and extra[extra.index("-e") + 1] == f"{inst.ROOT}[tsql-parser]"
+def test_the_package_is_installed_without_extras(tmp_path):
+    plain = [s for s in inst.build_plan(ns(tmp_path), inst.load_lock()) if s.argv and "-e" in s.argv][0].argv
+    assert plain[plain.index("-e") + 1] == str(inst.ROOT)             # sqlfluff is a core dependency now; there is no extra to ask for
 
 
 def test_dry_run_prints_the_plan_and_creates_nothing(tmp_path, capsys):
@@ -190,7 +188,7 @@ def test_dry_run_prints_the_plan_and_creates_nothing(tmp_path, capsys):
 
 # ---------------- a real installation (creates a virtual environment and uses the network for pip) ----------------
 @pytest.mark.installer
-def test_real_default_install_into_a_temporary_venv_has_no_copyleft_extras(tmp_path, capsys):
+def test_real_default_install_into_a_temporary_venv_has_exactly_the_documented_dependencies(tmp_path, capsys):
     venv = tmp_path / "venv"
     rc = inst.main(["--venv", str(venv)])
     out = capsys.readouterr()
@@ -200,7 +198,9 @@ def test_real_default_install_into_a_temporary_venv_has_no_copyleft_extras(tmp_p
     p = subprocess.run([str(py), "-m", "legacy_graph", "--version"], capture_output=True, text=True)
     assert p.returncode == 0 and p.stdout.startswith("legacy-graph ")
     frozen = subprocess.run([str(py), "-m", "pip", "freeze"], capture_output=True, text=True).stdout.lower()
-    assert "sqlfluff" not in frozen and "pathspec" not in frozen and "tqdm" not in frozen and "pytest" not in frozen
+    # sqlfluff is a core dependency; it brings pathspec and tqdm (MPL-2.0, listed in THIRD_PARTY_NOTICES.md) and, as its own hard requirement, pytest
+    assert all(name in frozen for name in ("sqlfluff", "pathspec", "tqdm", "pyyaml", "numpy"))
+    assert not any(name in frozen for name in ("scipy", "networkx", "igraph"))
     # the second run is idempotent
     assert inst.main(["--venv", str(venv)]) == 0
 
