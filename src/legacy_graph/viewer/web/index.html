@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Legacy code graph</title>
+  <!-- Cytoscape adds an inline style element unless an element with this id exists; the CSP forbids inline styles, so style.css carries that rule. -->
+  <link rel="stylesheet" href="style.css" id="__________cytoscape_stylesheet">
+</head>
+<body>
+  <header class="top">
+    <h1>Legacy code graph</h1>
+    <nav id="tabs" role="tablist" aria-label="Views">
+      <button type="button" role="tab" data-view="explorer" aria-selected="true">Explorer</button>
+      <button type="button" role="tab" data-view="lineage" aria-selected="false">Lineage</button>
+      <button type="button" role="tab" data-view="coverage" aria-selected="false">Coverage</button>
+      <button type="button" role="tab" data-view="inspector" aria-selected="false">Edge inspector</button>
+    </nav>
+    <p id="dbinfo" class="muted small"></p>
+  </header>
+
+  <div id="banner" class="banner" role="alert" hidden></div>
+  <noscript><p class="banner">This page needs JavaScript (it is served by your own machine and loads nothing from the network).</p></noscript>
+
+  <section id="filters" class="filters" aria-label="Trust filters"></section>
+
+  <main id="main">
+    <section id="view-explorer" class="view" role="tabpanel"></section>
+    <section id="view-lineage" class="view" role="tabpanel" hidden></section>
+    <section id="view-coverage" class="view" role="tabpanel" hidden></section>
+    <section id="view-inspector" class="view" role="tabpanel" hidden></section>
+  </main>
+
+  <div id="export-dialog" class="dialog" role="dialog" aria-modal="true" aria-labelledby="export-title" hidden>
+    <div class="dialog-body">
+      <h2 id="export-title">Export</h2>
+      <textarea id="export-text" readonly rows="18" cols="80" spellcheck="false" aria-label="Exported diagram text"></textarea>
+      <p id="export-status" class="muted small"></p>
+      <div class="actions">
+        <button type="button" id="export-copy">Copy</button>
+        <button type="button" id="export-download">Download</button>
+        <button type="button" id="export-close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="vendor/cytoscape.min.js"></script>
+  <script src="vendor/dagre.min.js"></script>
+  <script src="vendor/cytoscape-dagre.js"></script>
+  <script src="vendor/layout-base.js"></script>
+  <script src="vendor/cose-base.js"></script>
+  <script src="vendor/cytoscape-fcose.js"></script>
+  <script src="vendor/cytoscape-expand-collapse.js"></script>
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>

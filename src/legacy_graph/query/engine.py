@@ -17,7 +17,7 @@ from typing import Any
 
 from .. import SCHEMA_VERSION, __version__
 from ..schema_def import load_schema
-from . import relsets
+from . import relsets, viewer as _viewer
 from .db import (CHUNK, GraphStore, Session, clamp_limit, decode_cursor, edge_dict, encode_cursor, node_summary)
 from .errors import QueryError, Unresolved
 from .graph import HARD_MAX_DEPTH, HARD_MAX_NODES, CsrGraph
@@ -697,6 +697,26 @@ class QueryEngine:
             explanations.append({"edge_id": e["edge_id"], "text": text, "passes_current_filters": not reasons, "filtered_because": reasons})
         notes = [f"more edges match than limit={cap}; raise limit"] if len(ids) > cap else []
         return self._envelope(s, nodes, edges, truncated=len(ids) > cap, notes=notes, explanations=explanations)
+
+    # ====================================================================================================== viewer-only queries (query/viewer.py)
+    @_tool
+    def viewer_meta(self, s: Session) -> dict:
+        return _viewer.meta(self, s)
+
+    @_tool
+    def hierarchy(self, s: Session, parent: str | None = None, limit: int | None = None, cursor: str | None = None) -> dict:
+        """One level of the tree repository -> solution -> project -> file -> symbol (databases: object -> column)."""
+        return _viewer.hierarchy(self, s, parent, limit, cursor)
+
+    @_tool
+    def lineage(self, s: Session, node: str, direction: str = "in", depth: int | None = None, rels: list[str] | None = None, label: str | None = None,
+                include_members: bool = True, limit: int | None = None) -> dict:
+        """Upstream and downstream of a node as a subgraph: nodes with their depth, and every edge between them, with evidence."""
+        return _viewer.lineage(self, s, node, direction, depth, rels, label, include_members, limit)
+
+    @_tool
+    def coverage_details(self, s: Session, limit: int | None = None) -> dict:
+        return _viewer.coverage_details(self, s, limit)
 
     def read_sql(self, sql: str, params: list | None = None, limit: int | None = None, timeout_ms: int | None = None) -> dict:
         """Guarded escape hatch: one SELECT, read-only connection, authorizer, row limit, time limit."""
