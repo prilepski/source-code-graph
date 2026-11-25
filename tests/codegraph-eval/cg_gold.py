@@ -45,7 +45,11 @@ def precision(edges: list[dict], gold: dict) -> dict:
         strong = e is not None and e["confidence"] >= KEEP_CONFIDENCE
         if it["label"] == "TP":
             if not strong:
-                lost_tp.append((it["stratum"], it["from"], it["to"]))
+                # say what happened instead: absent, weaker, or resolved to something else (needed to diagnose platform differences)
+                tail = it["to"].rsplit(":", 1)[-1].rsplit(".", 1)[-1]
+                others = sorted((x["rel"], x["to"].rsplit("/", 1)[-1], x["confidence"]) for (f, r, t), x in by_key.items()
+                                if f == it["from"] and t.rsplit(":", 1)[-1].rsplit(".", 1)[-1] == tail)
+                lost_tp.append((it["stratum"], it["from"], it["to"], "present at %s" % e["confidence"] if e else "absent", others[:4]))
             else:
                 tp += 1
                 per.setdefault(it["stratum"], [0, 0])[0] += 1
