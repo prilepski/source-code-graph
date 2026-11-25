@@ -13,7 +13,11 @@ Design and plan: [designs/legacy-code-graph-design-and-plan.md](designs/legacy-c
 - Phase 3 (T-SQL): complete. The built-in `tsql` adapter reads `.sql` files into tables, columns, views, procedures, functions, triggers, foreign keys,
   reads/writes/executes between them, and SQLCMD includes, with per-edge evidence and confidence. Accuracy is measured without SQL Server:
   [designs/tsql-accuracy.md](designs/tsql-accuracy.md). 
-- Phase 4 (.NET and JavaScript): complete. The built-in `codegraph` adapter maps codegraph 1.6.2 (C#, VB.NET, JavaScript) into types, methods, calls, instantiation, inheritance and type use, checks cross-project edges against the project references, and runs on a staging copy so the repository is untouched. Accuracy: [designs/codegraph-accuracy.md](designs/codegraph-accuracy.md). Phase 5 (XML, iBATIS, services) is next.
+- Phase 4 (.NET and JavaScript): complete. The built-in `codegraph` adapter maps codegraph 1.6.2 (C#, VB.NET, JavaScript) into types, methods, calls, instantiation, inheritance and type use, checks cross-project edges against the project references, and runs on a staging copy so the repository is untouched. Accuracy: [designs/codegraph-accuracy.md](designs/codegraph-accuracy.md).
+- Phase 5 (XML, iBATIS, services): in progress on its own branch.
+- Phase 6 (MCP v1): built on `dev/phase-6` (merged and tagged only after Phase 5). `legacy-graph mcp` serves a built graph to MCP clients over stdio through
+  a shared query library (`legacy_graph.query`): 17 read-only tools, trust filters, cited evidence on every edge. Agent baseline: 31 questions, all answered
+  with cited evidence ([designs/agent-baseline.md](designs/agent-baseline.md)); the iBATIS data in that baseline is synthetic until Phase 5.
 
 ## Install
 
@@ -93,6 +97,39 @@ memory at about 5,000 files (codegraph's own).
 
 An adapter is any executable that writes `nodes.jsonl` and `edges.jsonl` (and optionally `errors.jsonl`, `unresolved.jsonl`) into the
 `{out_dir}` it is given; the record format is in section 5 of the design doc. A non-zero exit code fails the build.
+
+## Serve the graph to an agent (MCP)
+
+```
+legacy-graph mcp --config config.json          # reads output.dir from the build configuration
+legacy-graph mcp --out /path/to/output         # or a built output directory directly (no repositories needed)
+```
+
+The server speaks the Model Context Protocol over stdio (newline-delimited JSON-RPC; stdout carries protocol messages only). It is **read-only**: the
+database is opened with `mode=ro` per call and closed again (so a rebuild can replace it, also on Windows), `--immutable` is for a read-only share,
+and the server never writes a file. It refuses a database with a different `application_id` or schema version. Client configuration (Claude Code,
+Claude Desktop and others use the same shape):
+
+```json
+{"mcpServers": {"legacy-graph": {"command": "legacy-graph", "args": ["mcp", "--out", "/path/to/output"]}}}
+```
+
+Tools (all read-only; names resolve through `resolve_name`, an ambiguous name returns candidates and is never guessed):
+
+| Group | Tools |
+|---|---|
+| Orientation | `get_schema`, `graph_stats`, `list_scopes` |
+| Discovery | `search_nodes`, `get_node`, `resolve_name` |
+| Traversal | `callers_of`, `callees_of`, `dependencies_of`, `dependents_of`, `neighbors`, `trace_path` |
+| Domain analysis | `impact_of`, `table_usage`, `where_used_ibatis` |
+| Provenance | `explain_edge`, `read_sql` (one SELECT; read-only connection, authorizer, row and time limits) |
+
+Every traversal tool takes the trust filters `min_confidence` (default 0.8), `evidence_classes` (default: all but `llm`), `include_vendor` (default false),
+`include_likely` (default false) and `origins`; every result states the filters applied, and every edge carries file, line, snippet (when stored), producer,
+evidence class and confidence so an answer can be cited. Strings in results are passed through a redactor for credentials and connection strings (a
+second lock; adapters should never store them). Results are capped and paged (`limit`, `next_cursor`, `truncated`). `trace_request` (ASP page or service
+operation to tables) waits for Phases 7 and 5. The query library behind the tools is `legacy_graph.query` (`QueryEngine`), shared with the future viewer.
+The agent baseline questions, and how they are scored without a language model, are in [designs/agent-baseline.md](designs/agent-baseline.md).
 
 ## Development
 

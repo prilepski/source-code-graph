@@ -230,3 +230,16 @@ def test_a_larger_graph_gives_the_same_answers_on_both_paths(tmp_path):
     assert one["total_found"] == len(adj_in[hub]) == sum(1 for d in dist.values() if d == 1)
     far = max(dist, key=lambda k: (dist[k], k))
     assert eng.trace_path(far, hub, max_depth=3)["shortest_length"] == dist[far]
+
+
+def test_the_traversal_cap_truncates_and_says_so(tmp_path):
+    path, _, _ = build(tmp_path, 3)
+    eng = QueryEngine(GraphStore(path))
+    with eng.store.session(TrustFilter.from_args({"min_confidence": 0.5})) as s:
+        g = eng._csr(s)
+        mask = g.edge_mask(s.trust, None)
+        ok = g.allowed_nodes(s.trust, [1])
+        full = g.bfs([1], "out", mask, ok, 6)
+        capped = g.bfs([1], "out", mask, ok, 6, max_nodes=5)
+        assert len(full.order) > 5 and not full.truncated
+        assert capped.truncated and capped.order == full.order[:5]          # the cut keeps the nodes closest to the start, in id order

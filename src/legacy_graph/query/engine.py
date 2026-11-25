@@ -113,9 +113,6 @@ class QueryEngine:
     def graph_loaded(self) -> bool:
         return self._graph is not None
 
-    def _notes_base(self, s: Session) -> list[str]:
-        return []
-
     def _pack(self, s: Session, node_ids: Sequence[int], edge_ids: Iterable[int], detail: bool = False,
               annotate: Mapping[int, dict] | None = None) -> tuple[list[dict], list[dict]]:
         edge_rows = s.edges_by_ids(edge_ids)
@@ -330,7 +327,7 @@ class QueryEngine:
         rows = s.nodes_by_ids(ids)
         nodes = [node_summary(rows[i], detail) for i in ids]
         if not nodes:
-            notes.append("no nodes match; try fewer words, resolve_name for exact names, or include_vendor / a lower min_confidence is irrelevant here (search filters origin only)")
+            notes.append("no nodes match; try fewer words or part of the name, or include_vendor=true if it may be third-party code")
         return self._envelope(s, nodes, [], truncated=more, next_cursor=encode_cursor(offset + cap, s.content_hash, used) if more else None,
                               notes=notes, match_mode=used)
 
@@ -380,7 +377,7 @@ class QueryEngine:
         nodes, edges, nxt = self._reach_page(s, reach, cap, offset, "", with_scope=with_scope)
         notes = self._seed_notes(seed, s)
         if reach.truncated:
-            notes.append(f"the expansion stopped at its hard limit; narrow it with a smaller depth or a rels list")
+            notes.append("the expansion stopped at its hard limit; narrow it with a smaller depth or a rels list")
         if reach.open_ends:
             notes.append(f"{reach.open_ends} node(s) at depth {d} have further edges that were not followed; raise depth to continue")
         if not reach.found:
@@ -536,7 +533,7 @@ class QueryEngine:
 
     @_tool
     def table_usage(self, s: Session, node: str, include_columns: bool = True, chain_depth: int | None = None, max_chains: int = 3,
-                    max_accessors: int = 200, limit: int | None = None, cursor: str | None = None) -> dict:
+                    limit: int | None = None, cursor: str | None = None) -> dict:
         """Readers and writers of a table, view or column, each with call chains up to the code that triggers it."""
         seed = s.resolve_one(node, labels=("Table", "View", "Column"))
         if isinstance(max_chains, bool) or not isinstance(max_chains, int) or not 1 <= max_chains <= 10:

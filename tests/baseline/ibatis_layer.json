@@ -1,0 +1,28 @@
+{
+  "comment": "SYNTHETIC iBATIS layer for the agent baseline. The xml-ibatis adapter does not exist yet (Phase 5); this is hand-written data in the schema's shape (label IbatisStatement; CALLS caller->statement; MAPS_TO / READS / EXECUTES statement->SQL object) that cites real lines of the fixture repository (tests/baseline_repo.py). Replace it with the real adapter's output when Phase 5 lands; the questions stay the same.",
+  "producer": "synthetic-ibatis@0",
+  "nodes": [
+    {"id": "ibatis:Orders.SaveOrder", "name": "Orders.SaveOrder", "file": "src/Orders/Maps/Orders.xml", "line": 4, "props": {"namespace": "Orders", "statement": "SaveOrder", "kind": "procedure"}},
+    {"id": "ibatis:Orders.GetOrder", "name": "Orders.GetOrder", "file": "src/Orders/Maps/Orders.xml", "line": 5, "props": {"namespace": "Orders", "statement": "GetOrder", "kind": "select"}},
+    {"id": "ibatis:Orders.ArchiveOrder", "name": "Orders.ArchiveOrder", "file": "src/Orders/Maps/Orders.xml", "line": 6, "props": {"namespace": "Orders", "statement": "ArchiveOrder", "kind": "update"}}
+  ],
+  "edges": [
+    {"rel": "CALLS", "from": "dotnet:shop.orders:Shop.Orders.OrderRepository.Save(Order)", "to": "ibatis:Orders.SaveOrder", "evidence_class": "regex", "confidence": 0.9,
+     "file": "src/Orders/Orders.cs", "line": 19, "snippet": "Mapper.Update(\"Orders.SaveOrder\", order);", "needs_dotnet": true},
+    {"rel": "CALLS", "from": "dotnet:shop.orders:Shop.Orders.OrderRepository.Get(int)", "to": "ibatis:Orders.GetOrder", "evidence_class": "regex", "confidence": 0.9,
+     "file": "src/Orders/Orders.cs", "line": 24, "snippet": "return (Order)Mapper.Get(\"Orders.GetOrder\", id);", "needs_dotnet": true},
+    {"rel": "CALLS", "from": "dotnet:shop.orders:Shop.Orders.OrderRepository.Archive(int)", "to": "ibatis:Orders.ArchiveOrder", "evidence_class": "regex", "confidence": 0.9,
+     "file": "src/Orders/Orders.cs", "line": 29, "snippet": "Mapper.Update(\"Orders.ArchiveOrder\", id);", "needs_dotnet": true},
+    {"rel": "MAPS_TO", "from": "ibatis:Orders.SaveOrder", "to": "sqlproc:shop.dbo.usp_saveorder", "evidence_class": "config", "confidence": 1.0,
+     "file": "src/Orders/Maps/Orders.xml", "line": 4, "snippet": "<procedure id=\"SaveOrder\" parameterClass=\"Order\">dbo.usp_SaveOrder</procedure>"},
+    {"rel": "EXECUTES", "from": "ibatis:Orders.SaveOrder", "to": "sqlproc:shop.dbo.usp_saveorder", "evidence_class": "config", "confidence": 1.0,
+     "file": "src/Orders/Maps/Orders.xml", "line": 4, "snippet": "<procedure id=\"SaveOrder\" parameterClass=\"Order\">dbo.usp_SaveOrder</procedure>"},
+    {"rel": "MAPS_TO", "from": "ibatis:Orders.GetOrder", "to": "sqlview:shop.dbo.ordersummary", "evidence_class": "config", "confidence": 1.0,
+     "file": "src/Orders/Maps/Orders.xml", "line": 5, "snippet": "<select id=\"GetOrder\" parameterClass=\"int\" resultClass=\"Order\">select * from dbo.OrderSummary where OrderId = #value#</select>"},
+    {"rel": "READS", "from": "ibatis:Orders.GetOrder", "to": "sqlview:shop.dbo.ordersummary", "evidence_class": "regex", "confidence": 0.9,
+     "file": "src/Orders/Maps/Orders.xml", "line": 5, "snippet": "<select id=\"GetOrder\" parameterClass=\"int\" resultClass=\"Order\">select * from dbo.OrderSummary where OrderId = #value#</select>"}
+  ],
+  "unresolved": [
+    {"from": "ibatis:Orders.ArchiveOrder", "text": "dbo.OrdersArchive", "kind": "ibatis_sql_object_not_found", "file": "src/Orders/Maps/Orders.xml", "line": 6}
+  ]
+}

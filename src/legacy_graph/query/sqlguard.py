@@ -13,15 +13,18 @@ from .errors import QueryError
 
 DEFAULT_ROWS, MAX_ROWS = 200, 2000
 DEFAULT_TIMEOUT_MS, MAX_TIMEOUT_MS = 5000, 30000
-_ALLOWED = {sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ, sqlite3.SQLITE_FUNCTION, sqlite3.SQLITE_RECURSIVE}
+# Authorizer action codes. Python 3.10 does not export all of them as module constants (3.11 added them), so fall back to SQLite's fixed values.
+_SELECT, _READ, _FUNCTION, _RECURSIVE, _PRAGMA = (getattr(sqlite3, n, v) for n, v in (
+    ("SQLITE_SELECT", 21), ("SQLITE_READ", 20), ("SQLITE_FUNCTION", 31), ("SQLITE_RECURSIVE", 33), ("SQLITE_PRAGMA", 19)))
+_ALLOWED = {_SELECT, _READ, _FUNCTION, _RECURSIVE}
 # Functions that would reach outside the database even though they are built in or loadable.
 _DENIED_FUNCTIONS = {"load_extension", "readfile", "writefile", "edit", "fts3_tokenizer"}
 
 
 def _authorizer(action, arg1, arg2, dbname, source):
-    if action == sqlite3.SQLITE_PRAGMA:                # FTS5 reads `data_version` while it runs a MATCH; nothing else
+    if action == _PRAGMA:                # FTS5 reads `data_version` while it runs a MATCH; nothing else
         return sqlite3.SQLITE_OK if arg1 == "data_version" and arg2 is None else sqlite3.SQLITE_DENY
-    if action == sqlite3.SQLITE_FUNCTION:
+    if action == _FUNCTION:
         return sqlite3.SQLITE_DENY if (arg2 or "").lower() in _DENIED_FUNCTIONS else sqlite3.SQLITE_OK
     return sqlite3.SQLITE_OK if action in _ALLOWED else sqlite3.SQLITE_DENY
 

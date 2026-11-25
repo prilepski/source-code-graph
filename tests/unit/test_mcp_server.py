@@ -69,7 +69,7 @@ def test_the_tool_list_is_complete_read_only_and_well_formed(srv):
         assert re.fullmatch(r"[a-z]+(_[a-z]+)*", t["name"]) and len(t["description"]) > 40
         assert t["annotations"]["readOnlyHint"] is True and t["annotations"]["destructiveHint"] is False
         sch = t["inputSchema"]
-        assert sch["type"] == "object" and sch["additionalProperties"] is False and set(sch["required"]) <= set(sch["properties"])
+        assert sch["type"] == "object" and sch["additionalProperties"] is False and set(sch.get("required", [])) <= set(sch["properties"])
         json.dumps(sch)
     by = {t["name"]: t for t in tools}
     for name in ("callers_of", "callees_of", "dependencies_of", "dependents_of", "neighbors", "trace_path", "impact_of", "table_usage", "where_used_ibatis", "get_node"):

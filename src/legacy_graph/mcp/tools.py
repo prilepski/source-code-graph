@@ -51,7 +51,10 @@ class Tool:
             props.update(TRUST_PROPS)
         elif self.origin_only:
             props.update(ORIGIN_PROPS)
-        return {"type": "object", "properties": props, "required": list(self.required), "additionalProperties": False}
+        schema = {"type": "object", "properties": props, "additionalProperties": False}
+        if self.required:
+            schema["required"] = list(self.required)
+        return schema
 
     def describe(self) -> dict:
         return {"name": self.name, "title": self.title, "description": self.description, "inputSchema": self.input_schema(),
@@ -182,7 +185,7 @@ def validate_args(tool: Tool, args: Any) -> dict:
     unknown = sorted(set(args) - set(props))
     if unknown:
         raise QueryError(f"unknown argument(s) {unknown} for {tool.name}; accepted: {sorted(props)}")
-    missing = [r for r in schema["required"] if r not in args]
+    missing = [r for r in schema.get("required", []) if r not in args]
     if missing:
         raise QueryError(f"missing required argument(s) {missing} for {tool.name}")
     for k, v in args.items():
