@@ -6,6 +6,7 @@ import os
 import shutil
 import stat
 import sys
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -39,10 +40,8 @@ class Layout:
     @property
     def mcp(self) -> Path: return self.root / "mcp"
 
-    def generated_dirs(self) -> list[Path]:
-        """Directories this tool owns and recreates on every build (viewer/ and mcp/ are written by their own phases).
-        work/ is cleaned except for work/cache."""
-        return [self.db_dir, self.reports]
+    @property
+    def stage(self) -> Path: return self.work / "stage"            # a build is finished here (database, reports) and only then published
 
 
 def prepare(root: Path) -> Layout:
@@ -99,17 +98,37 @@ def clean_work(layout: Layout) -> None:
             child.unlink()
 
 
-def clean_generated(layout: Layout) -> None:
-    for d in layout.generated_dirs():
-        if d.exists():
-            rmtree(d)
-    clean_work(layout)
-    for f in (layout.manifest,):
-        if f.exists():
-            try:
-                f.unlink()
-            except OSError as e:
-                raise _in_use(f, e) from None
+def _replace_with_retry(src: Path, dst: Path, what: str) -> None:
+    """os.replace with a short retry: Windows refuses to replace a file another process has open at this moment (the MCP server and the viewer
+    open the database per call and close it again, so the window is short). On failure `dst` is untouched and the message says how to proceed."""
+    delay = 0.05
+    for attempt in range(12):
+        try:
+            os.replace(src, dst)
+            return
+        except PermissionError as e:
+            if attempt == 11:
+                raise OutputError(f"cannot replace {what} {dst}: {e.strerror or e}. A program has it open (a database browser, a long query). "
+                                  f"The previous {what} was left in place and the new one was not published; close the program and build again.") from None
+            time.sleep(delay)
+            delay = min(delay * 1.5, 0.5)
+        except OSError as e:
+            raise OutputError(f"cannot replace {what} {dst}: {e.strerror or e}. The previous {what} was left in place.") from None
+
+
+def publish_file(src: Path, dst: Path, what: str = "file") -> None:
+    """Move a finished file into place; an existing `dst` is replaced in one step (readers see the old file or the new one, never a mix)."""
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    _replace_with_retry(src, dst, what)
+
+
+def publish_dir(src: Path, dst: Path, what: str = "directory") -> None:
+    """Replace the directory `dst` by the finished directory `src`. Not atomic (a directory cannot be replaced by a rename on every system):
+    the old one is removed first, then the new one is renamed into place, so `dst` is missing for an instant at most."""
+    if dst.exists():
+        rmtree(dst)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    _replace_with_retry(src, dst, what)
 
 
 def atomic_write_text(path: Path, text: str) -> None:

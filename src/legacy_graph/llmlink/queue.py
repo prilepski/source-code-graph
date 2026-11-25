@@ -120,13 +120,14 @@ def render_markdown(entries: list[dict], accepted: int, cfg: LlmCfg, no_candidat
     return "\n".join(out) + "\n"
 
 
-def write_queue(out_dir: Path, cfg: LlmCfg, no_candidates: int | None = None) -> dict:
-    """(Re)write reports/review/queue.jsonl and queue.md from the stored verdicts and decisions. Returns the counts."""
+def write_queue(out_dir: Path, cfg: LlmCfg, no_candidates: int | None = None, reports_dir: Path | None = None) -> dict:
+    """(Re)write reports/review/queue.jsonl and queue.md from the stored verdicts and decisions. Returns the counts.
+    `reports_dir` (default `<out_dir>/reports`) lets a build write them into the directory it is staging."""
     verdicts, decisions = load_verdicts(out_dir), load_decisions(out_dir)
     entries = queue_entries(verdicts, decisions, cfg)
     idx = index_decisions(decisions)
     accepted = sum(1 for v in verdicts if bucket_of(v, cfg.threshold) is None and decision_state(v, idx) == "open")
-    d = Path(out_dir) / "reports" / "review"
+    d = (Path(reports_dir) if reports_dir else Path(out_dir) / "reports") / "review"
     write_jsonl_atomic(d / "queue.jsonl", entries)
     atomic_write_bytes(d / "queue.md", render_markdown(entries, accepted, cfg, no_candidates).encode("utf-8"))
     c = Counter(e["bucket"] for e in entries)
